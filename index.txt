@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3教科 20分ずつ 検証用ページ</title>
+<meta name="claude:search" content="小学4年生向けのAI家庭教師の試作で、算数・国語・英語をそれぞれ20分の流れ（準備運動、前回の1問、本題、まとめ問題、ふりかえり）で解いて試せる練習ページ。まちがえると3段階のヒントが出て、英語はお手本の読み上げを聞いてから言う。おうちの人の画面で、問題ごとの結果、ヒントの段階、かかった時間を見られる。ドリル、学習記録、家庭学習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10182b);--ink:light-dark(#14213d,#f2f4fb);--sub:light-dark(#4a5778,#b6c0dc);
+--blue:light-dark(#2457d6,#2f55b8);--onblue:#ffffff;--tape:light-dark(#ffd23f,#f0c419);--onTape:#14213d;
+--coral:light-dark(#e8433f,#ff7a76);--ok:light-dark(#137a47,#45d08f);
+--card:light-dark(#f3f6ff,#18223d);--line:light-dark(#c9d4f0,#33416a);--key:light-dark(#ffffff,#22305a);--mark:light-dark(#fff3b0,#4a3f0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+header{background:var(--blue);color:var(--onblue);padding:14px 16px 16px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1;font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:rgb(0 0 0/.18);padding:4px;border-radius:18px}
+.tabs button{background:none;color:var(--onblue);min-height:44px;font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--onblue);color:#2457d6}
+.subj{margin-top:12px}
+.subj button small{display:block;font-size:12px;font-weight:500;line-height:1.2}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dots span{min-height:30px;min-width:30px;padding:0 6px;border-radius:10px;background:rgb(255 255 255/.22);font-size:13px;font-weight:800;display:grid;place-items:center}
+.dots span.ok{background:var(--tape);color:var(--onTape)}
+.dots span.mom{background:#ffb3b1;color:#14213d}
+.dots span.skip{background:rgb(0 0 0/.3)}
+.dots span.cur{outline:3px solid var(--onblue);outline-offset:1px}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.num{font-size:15px;color:var(--sub);font-weight:800}
+.q{font-size:clamp(20px,3.4vw,25px);line-height:1.7;margin:4px 0 14px;font-weight:800}
+.big{font-size:clamp(34px,7vw,52px);font-weight:800;margin:6px 0 14px}
+.en{font-family:Nunito,system-ui,sans-serif}
+.ansbox{display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 14px;min-height:76px}
+.ansbox .v{font-size:40px;font-weight:800;letter-spacing:.04em;min-width:1.5em}
+.ansbox .u{font-size:26px;font-weight:800;color:var(--blue)}
+.ansbox .ph{color:var(--sub);font-size:17px}
+.units{display:flex;gap:10px;margin:12px 0}
+.units button{flex:1;background:var(--card);border:3px solid var(--line);font-size:22px;font-weight:800;min-height:56px}
+.units button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pad button{background:var(--key);border:2px solid var(--line);font-size:28px;font-weight:800;min-height:62px}
+.pad button.sm{font-size:18px}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.go{background:var(--coral);color:#fff;font-size:24px;font-weight:800;min-height:64px}
+.hint{background:var(--tape);color:var(--onTape);font-size:20px;font-weight:800;min-height:64px}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--key);border:3px solid var(--line);font-size:21px;font-weight:800;text-align:start;min-height:64px;padding:12px 16px}
+.opts button.tried{border-color:var(--coral)}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.listen{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.listen button{background:var(--blue);color:var(--onblue);font-size:20px;font-weight:800;min-height:56px}
+.listen button.slow{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.msg{margin:6px 0 12px;font-weight:800;font-size:20px;min-height:1.6em}
+.msg.bad{color:var(--coral)}.msg.good{color:var(--ok)}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 12px;border-left:8px solid var(--tape)}
+.card b{display:block;font-size:15px;color:var(--sub)}
+.card p{margin:4px 0 0;font-size:20px;font-weight:800;line-height:1.6}
+.card.mom{border-left-color:var(--coral)}
+.card.mom p{font-size:24px}
+.card svg{width:100%;height:auto;display:block;margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-top:10px}
+.days span{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:15px}
+.days b{display:inline;font-family:Nunito,system-ui,sans-serif;font-size:17px;color:var(--ink)}
+.story{background:var(--card);border-radius:18px;padding:12px 16px;margin:0 0 14px;max-height:62vh;overflow:auto}
+.story h3{margin:2px 0 6px}
+.story p{margin:0 0 8px;line-height:1.9;font-size:18px}
+.story p i{font-style:normal;font-size:13px;color:var(--sub);margin-inline-end:6px}
+.story p.hl{background:var(--mark);border-radius:8px;padding:2px 6px}
+.next{background:var(--blue);color:var(--onblue);font-size:22px;font-weight:800;min-height:60px;width:100%;margin-top:4px}
+.ghost{background:none;border:2px solid var(--line);color:var(--sub);font-size:15px;min-height:44px}
+.done{text-align:center;padding:30px 10px}
+.done h2{font-size:34px;margin:0 0 6px}
+.pick{display:grid;gap:8px;margin:6px 0 16px}
+.pick button{background:var(--key);border:3px solid var(--line);text-align:start;font-weight:800;min-height:52px}
+.pick button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.faces{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.faces button{background:var(--key);border:3px solid var(--line);padding:8px 12px;display:grid;justify-items:center;gap:2px;font-weight:800;font-size:15px}
+.faces button[aria-pressed=true]{border-color:var(--blue);background:var(--card)}
+.faces svg{width:54px;height:54px}
+footer{max-width:1100px;margin:0 auto;padding:4px 16px 24px;color:var(--sub);font-size:13px}
+h2.p{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:4px 0 6px}
+.lead{color:var(--sub);margin:0 0 14px}
+.sec{border-top:3px solid var(--line);padding-top:12px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;padding:12px 14px}
+.stat span{display:block;font-size:13px;color:var(--sub)}
+.stat strong{font-size:28px;line-height:1.2}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-size:13px;font-weight:800}
+.tagok{color:var(--ok);font-weight:800}.tagmom{color:var(--coral);font-weight:800}
+.prow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.danger{background:var(--coral);color:#fff;font-weight:800}
+.rules{margin:0 0 10px;padding-inline-start:1.2em;color:var(--sub);font-size:15px}
+h3{font-size:18px;margin:18px 0 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>きょうのミッション</h1>
+   <div class="tabs" role="group" aria-label="画面">
+    <button id="tKid" aria-pressed="true">こども</button>
+    <button id="tPar" aria-pressed="false">おうちの人</button>
+   </div>
+  </div>
+  <div class="tabs subj" id="subj" role="group" aria-label="教科"></div>
+  <div class="dots" id="dots" aria-label="問題の進み方"></div>
+ </div>
+</header>
+<main id="kid"></main>
+<main id="par" hidden></main>
+<footer>検証用の試作です。AIはまだ使っておらず、ログインもありません。記録はこのブラウザの中だけにあります。国語は光村図書4年の単元「白いぼうし」のねらい、英語は文部科学省の教材 Let's Try! 2 のUnit 3（曜日）の表現をもとに作った問題で、文章はすべて新しく書いたものです。実際の教科書とはちがうことがあります。</footer>
+<script>
+{
+const SEG={warm:'じゅんび運動',prev:'前回の1問',main:'本題',mix:'まとめ問題',res:'おかわり問題',refl:'ふりかえり'};
+const MAIN_END=14*60, RES_END=18*60, LATE=180;
+// ---------- 算数 ----------
+const BAI=[
+{id:'1-1',t:1,a:4,n:6,c:24,u:'cm',A:'赤いリボン',C:'青いリボン',q:'赤いリボンの長さは4cmです。青いリボンは、赤いリボンの6倍の長さです。青いリボンは何cmでしょうか。',h2:'4cmのリボンを6本ならべたところを思いうかべてみよう。'},
+{id:'1-2',t:1,a:3,n:8,c:24,u:'kg',A:'子犬',C:'親犬',q:'子犬の体重は3kgです。親犬の体重は、子犬の体重の8倍です。親犬は何kgでしょうか。',h2:'3kgのおもりを8こ、はかりにのせたところを思いうかべてみよう。'},
+{id:'1-3',t:1,a:7,n:4,c:28,u:'回',A:'妹',C:'姉',q:'なわとびで、妹は7回とびました。姉は妹の4倍の回数をとびました。姉は何回とんだでしょうか。',h2:'妹がとんだ7回を、4つ分あわせたところを思いうかべてみよう。'},
+{id:'2-1',t:2,a:4,n:6,c:24,u:'cm',A:'緑のテープ',C:'黄色のテープ',q:'黄色のテープは24cm、緑のテープは4cmです。黄色のテープは、緑のテープの何倍でしょうか。'},
+{id:'2-2',t:2,a:8,n:9,c:72,u:'円',A:'あめのねだん',C:'ジュースのねだん',q:'ジュースは72円、あめは8円です。ジュースのねだんは、あめのねだんの何倍でしょうか。'},
+{id:'2-3',t:2,a:2,n:8,c:16,u:'m',A:'すべり台の高さ',C:'木の高さ',q:'すべり台の高さは2m、となりの木の高さは16mです。木の高さは、すべり台の高さの何倍でしょうか。'},
+{id:'3-1',t:3,a:5,n:9,c:45,u:'L',A:'バケツ',C:'水そう',q:'水そうには水が45L入ります。これは、バケツに入る水のかさの9倍です。バケツには何L入るでしょうか。'},
+{id:'3-2',t:3,a:7,n:4,c:28,u:'こ',A:'ぼくが拾った数',C:'兄が拾った数',q:'兄はどんぐりを28こ拾いました。これは、ぼくが拾ったどんぐりの数の4倍です。ぼくは何こ拾ったでしょうか。'},
+{id:'3-3',t:3,a:7,n:8,c:56,u:'本',A:'白い花',C:'赤い花',q:'花だんに赤い花が56本さいています。これは、白い花の本数の8倍です。白い花は何本でしょうか。'},
+{id:'まぜ1',t:1,a:6,n:5,c:30,u:'cm',A:'ひもA',C:'ひもB',q:'ひもAは6cmです。ひもBは、ひもAの5倍の長さです。ひもBは何cmでしょうか。',h2:'6cmのひもを5本ならべたところを思いうかべてみよう。'},
+{id:'まぜ2',t:2,a:6,n:7,c:42,u:'cm',A:'ひもA',C:'ひもC',q:'ひもCは42cm、ひもAは6cmです。ひもCは、ひもAの何倍でしょうか。'},
+{id:'まぜ3',t:3,a:6,n:7,c:42,u:'cm',A:'ひもE',C:'ひもD',q:'ひもDは42cmです。これは、ひもEの7倍の長さです。ひもEは何cmでしょうか。'},
+{id:'まぜ4',t:3,a:2,n:3,c:6,u:'cm',A:'ひもG',C:'ひもF',q:'ひもFは6cmです。これは、ひもGの3倍の長さです。ひもGは何cmでしょうか。'}
+].map(p=>({...p,k:'bai'}));
+const CALC=[['m-w1','6 × 7',42],['m-w2','32 ÷ 4',8],['m-w3','9 × 3',27],['m-w4','54 ÷ 9',6]].map(([id,q,a])=>({id,k:'calc',q,a}));
+const CAT={add_sub:'たし算・ひき算にした',op_swap:'かけ算とわり算の取りちがえ',base_swap:'もとの量の取りちがえ',calc:'計算ミス（式は合っていそう）',unit:'単位のまちがい',other:'見分けられない'};
+const bAns=p=>p.t===1?[p.c,p.u]:p.t===2?[p.n,'倍']:[p.a,p.u];
+function classify(p,v,u){
+ const [r,ru]=bAns(p);
+ if(v===r) return u===ru?null:'unit';
+ const {a,n,c}=p;
+ if(p.t===1){if(v===a+n||v===Math.abs(a-n))return'add_sub';if(v===a/n||v===n/a)return'op_swap';if(v===a*(n+1)||v===a*(n-1)||v===(a+1)*n||v===(a-1)*n)return'calc';}
+ else if(p.t===2){if(v===c-a||v===c+a)return'add_sub';if(v===c*a)return'op_swap';if(v===n+1||v===n-1)return'calc';}
+ else{if(v===c*n)return'base_swap';if(v===c-n||v===c+n)return'add_sub';if(v===a+1||v===a-1)return'calc';}
+ return'other';
+}
+function baiHints(p){
+ if(p.t===1)return['もとにする量（1つ分）はどれかな？ それが何こ分あるのかな？',p.h2,'1つ分 × いくつ分 で、全体になるよ。'];
+ if(p.t===2)return[`「${p.A}の何倍」の${p.A}が、もとにする量だよ。どっちかな？`,`${p.a}${p.u}がいくつ分あったら${p.c}${p.u}になるかな？ ${p.a}×□＝${p.c} と考えてもいいよ。`,'いくつ分をもとめるのは、わり算だね。'];
+ return[`わからないのはどっちの量かな？ 「${p.A}の${p.n}倍」の${p.A}がわからないね。`,`わからない量を□にして、かけ算の式にしてみよう。□×${p.n}＝${p.c}。`,'□をもとめるには、どうする？'];
+}
+// ---------- 国語 ----------
+const STORY={title:'青いかさ',p:[
+'雨の日の夕方、ゆうたは、バスのりばのベンチに、青いかさが一本たてかけてあるのを見つけました。まわりを見ても、だれもいません。',
+'「だれかのわすれ物かな。」ゆうたがかさを手に取ると、持ち手がほんのりあたたかく感じられました。',
+'そのとき、ベンチのうしろから小さな声がしました。「それ、わたしのです。」ふり向くと、黄色い長ぐつをはいた女の子が立っていました。',
+'ゆうたがかさをわたすと、女の子はにっこり笑って言いました。「ありがとう。お礼に、いいものを見せてあげる。」',
+'女の子がかさを開いて、くるりと回しました。すると、雨の音がぴたりとやんで、あたりがしんと静かになりました。空を見上げると、雲のすき間に、うすいにじがかかっていました。',
+'「わあ。」ゆうたは思わず声を上げました。もう一度ふり向くと、女の子のすがたは、もうどこにもありませんでした。ベンチの上で、小さな水たまりが一つ、きらきら光っているだけでした。',
+'ゆうたは、しばらくその場に立ちつくしていました。それから、なんだか体が軽くなったような気がして、家まで走って帰りました。']};
+const jh=(h1,para)=>[h1,`${para}番目のまとまりを、もう一度ゆっくり読んでみよう。`,'色がついた文を読んでから、えらんでみよう。'];
+const JA=[
+{id:'j-w1',q:'「静か」の読み方はどれ？',big:'静か',o:['しずか','せいか','じょうか']},
+{id:'j-w2',q:'「笑う」の読み方はどれ？',big:'笑う',o:['わらう','えらう','しょうう']},
+{id:'j-w3',q:'「季節」の読み方はどれ？',big:'季節',o:['きせつ','きせち','しせつ']},
+{id:'j-w4',q:'「伝える」の読み方はどれ？',big:'伝える',o:['つたえる','つかえる','でんえる']},
+{id:'j-1',story:1,para:1,q:'ゆうたが青いかさを見つけたのは、いつですか。',o:['雨の日の夕方','晴れた日の朝','雪の日の夜'],h:jh('「いつ」をあらわす言葉は、お話のはじめのほうに出てくるよ。',1)},
+{id:'j-2',story:1,para:2,q:'かさの持ち手は、どんなようすでしたか。',o:['ほんのりあたたかかった','つめたくぬれていた','こわれていた'],h:jh('「持ち手」という言葉が出てくる文をさがしてみよう。',2)},
+{id:'j-3',story:1,para:4,q:'女の子がにっこり笑ったのは、どんな気持ちだったからだと考えられますか。',o:['かさがもどってきて、うれしかったから','かさをとられて、おこっていたから','ゆうたのことが、こわかったから'],h:jh('にっこり笑ったあとに、女の子が何と言ったかを見てみよう。',4)},
+{id:'j-4',story:1,para:5,q:'女の子がかさを回すと、何が起こりましたか。',o:['雨がやんで静かになり、にじが見えた','雨がもっと強くなった','かさが風で飛んでいった'],h:jh('「くるりと回しました」のあとの文を読んでみよう。',5)},
+{id:'j-5',story:1,para:6,q:'女の子がいなくなったことがわかる文はどれですか。',o:['女の子のすがたは、もうどこにもありませんでした。','黄色い長ぐつをはいた女の子が立っていました。','女の子はにっこり笑って言いました。'],h:jh('「いなくなった」と同じことを、ちがう言い方で書いている文をさがそう。',6)},
+{id:'j-6',story:1,para:7,q:'「しばらくその場に立ちつくしていました」から、ゆうたのどんな気持ちがわかりますか。',o:['おどろいて、すぐには動けなかった','つかれて、ねむくなった','女の子のことをおこっていた'],h:jh('その前に、ゆうたは何を見たかな。そのとき、どんな気持ちになりそうかな。',7)},
+{id:'j-m1',story:1,para:6,q:'「思わず声を上げました」の「思わず」は、どんな意味ですか。',o:['考えるより前に、ついそうしてしまう','よく考えてから、わざとそうする','小さな声で、そっとそうする'],h:jh('ゆうたは、声を上げようと前から決めていたかな？',6)},
+{id:'j-m2',story:1,para:2,q:'「ほんのりあたたかい」の「ほんのり」と、いちばん近い意味の言葉はどれですか。',o:['かすかに','たっぷりと','はげしく'],h:jh('「ほんのりあたたかい」は、とてもあつい？ 少しだけあたたかい？',2)},
+{id:'j-m3',q:'（　）に合う気持ちの言葉はどれですか。「なくしたかさが見つかって、女の子は（　）した。」',o:['ほっと','むっと','ぞっと'],h:['かさが見つかったとき、女の子はうれしい？ いやな気持ち？','うれしくて、安心したときに使う言葉はどれかな。','それぞれの言葉を入れて、声に出して読んでみよう。']},
+{id:'j-r1',story:1,para:7,q:'ゆうたが家まで走って帰ったのは、どんな気持ちになったからですか。',o:['体が軽くなったような気がしたから','また雨がふってきたから','女の子をさがしたかったから'],h:jh('「走って帰りました」の前に、どんなことが書いてあるかな。',7)},
+{id:'j-r2',story:1,para:5,q:'雨がやんだとき、あたりはどうなりましたか。',o:['しんと静かになった','にぎやかになった','まっくらになった'],h:jh('「雨の音がぴたりとやんで」のすぐあとを読んでみよう。',5)},
+{id:'j-r3',q:'「希望」の読み方はどれ？',big:'希望',o:['きぼう','きもう','けぼう']}
+].map(x=>({...x,k:'choice'}));
+const WONDER=['かさの持ち手が、ほんのりあたたかかったこと','かさを回すと、雨がやんでにじが出たこと','女の子が、いつのまにかいなくなったこと'];
+// ---------- 英語 ----------
+const DAYS=[['Monday','月'],['Tuesday','火'],['Wednesday','水'],['Thursday','木'],['Friday','金'],['Saturday','土'],['Sunday','日']];
+const eh=(h2,extra)=>({h:['「ゆっくり」で、もう一度きいてみよう。',h2,extra==='days'?'曜日の表を見ながら、もう一度きいてみよう。':'英語の文を見ながら、もう一度きいてみよう。'],extra});
+const EN=[
+{id:'e-w1',k:'choice',tts:'Monday',q:'きこえた曜日はどれ？',o:['月曜日','水曜日','金曜日']},
+{id:'e-w2',k:'choice',tts:'Friday',q:'きこえた曜日はどれ？',o:['金曜日','火曜日','日曜日']},
+{id:'e-w3',k:'choice',tts:'Tuesday',q:'きこえた曜日はどれ？',o:['火曜日','木曜日','土曜日']},
+{id:'e-w4',k:'choice',tts:'Sunday',q:'きこえた曜日はどれ？',o:['日曜日','月曜日','土曜日']},
+{id:'e-1',k:'choice',tts:"What day is it? It's Wednesday.",q:'きょうは何曜日と言っている？',o:['水曜日','月曜日','木曜日'],...eh('曜日の英語は、さいごが「デイ」だよ。「イッツ」のあとをよく聞こう。','days')},
+{id:'e-2',k:'choice',tts:"It's Saturday.",q:'何曜日と言っている？',o:['土曜日','日曜日','火曜日'],...eh('「イッツ」のあとの言葉が曜日だよ。はじめの音をよく聞こう。','days')},
+{id:'e-3',k:'choice',tts:'Do you like Mondays? Yes, I do.',q:'答えた人は、どう思っている？',o:['月曜日がすき','月曜日はすきではない','火曜日がすき'],...eh('さいごの答えに注目しよう。「イエス」かな、「ノー」かな？ Yes は「はい」、No は「いいえ」だよ。','text')},
+{id:'e-4',k:'choice',tts:"Do you like Thursdays? No, I don't. I like Fridays.",q:'この人がすきな曜日は？',o:['金曜日','木曜日','月曜日'],...eh('「ノー」と言ったあと、「アイ ライク」のあとに何と言ったかな？','days')},
+{id:'e-5',k:'say',tts:'What day is it?',ja:'きょうは何曜日？'},
+{id:'e-6',k:'say',tts:'I like Sundays.',ja:'日曜日がすきです。'},
+{id:'e-m1',k:'choice',tts:'Do you like Tuesdays?',q:'どんな意味？',o:['火曜日はすき？','きょうは何曜日？','火曜日です。'],...eh('「ドゥー ユー ライク」は「〜はすき？」とたずねる言い方だよ。','text')},
+{id:'e-m2',k:'choice',tts:"It's Thursday.",q:'何曜日と言っている？',o:['木曜日','火曜日','土曜日'],...eh('「イッツ」のあとの言葉が曜日だよ。はじめの音をよく聞こう。','days')},
+{id:'e-m3',k:'say',tts:'Yes, I do.',ja:'はい、すきです。'},
+{id:'e-r1',k:'choice',tts:"No, I don't.",q:'どんな意味？',o:['いいえ、すきではありません。','はい、すきです。','月曜日です。'],...eh('「ノー」は「いいえ」だよ。','text')},
+{id:'e-r2',k:'say',tts:'I like Mondays.',ja:'月曜日がすきです。'},
+{id:'e-r3',k:'choice',tts:"What day is it? It's Sunday.",q:'きょうは何曜日と言っている？',o:['日曜日','土曜日','月曜日'],...eh('「イッツ」のあとの言葉が曜日だよ。','days')}
+];
+const SUBJ={
+ math:{name:'さんすう',unit:'倍の計算',items:[...CALC,...BAI],warm:CALC.map(x=>x.id),main:['1-1','1-2','2-1','2-2','3-1','3-2'],mix:['まぜ1','まぜ2','まぜ4'],res:['1-3','2-3','3-3','まぜ3'],prev0:'1-3'},
+ ja:{name:'こくご',unit:'ふしぎな出来事を読む',items:JA,warm:['j-w1','j-w2','j-w3','j-w4'],main:['j-1','j-2','j-3','j-4','j-5','j-6'],mix:['j-m1','j-m2','j-m3'],res:['j-r1','j-r2','j-r3'],prev0:'j-r1'},
+ en:{name:'えいご',unit:'I like Mondays.（曜日）',items:EN,warm:['e-w1','e-w2','e-w3','e-w4'],main:['e-1','e-2','e-3','e-4','e-5','e-6'],mix:['e-m1','e-m2','e-m3'],res:['e-r1','e-r2','e-r3'],prev0:'e-r3'}
+};
+const ORDER=['math','ja','en'];
+for(const k of ORDER){SUBJ[k].by={};SUBJ[k].items.forEach((it,i)=>{SUBJ[k].by[it.id]=it;if(it.o)it.rot=(it.id.split('').reduce((a,c)=>a+c.charCodeAt(0),0))%it.o.length})}
+const hintsOf=it=>it.k==='bai'?baiHints(it):(it.h||[]);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const short=it=>it.k==='bai'?it.id+'：'+it.q:it.k==='calc'?it.q:it.k==='say'?'言う：'+it.tts:(it.tts?'きく：'+it.tts+'（'+it.q+'）':it.q);
+function tape(p){
+ const L=20,W=540,u=W/p.n,yA=44,yB=136,H=36;
+ const va=p.t===3?'□':p.a, vc=p.t===1?'□':p.c;
+ let s=`<svg viewBox="0 0 600 236" role="img" aria-label="テープ図">`;
+ s+=`<text x="${L}" y="${yA-10}" font-size="22" fill="currentColor">${esc(p.A)}　${va}${esc(p.u)}</text>`;
+ s+=`<rect x="${L}" y="${yA}" width="${u}" height="${H}" rx="4" fill="${p.t===3?'none':'var(--tape)'}" stroke="currentColor" stroke-width="2"/>`;
+ s+=`<text x="${L+u/2}" y="${yA+H/2+8}" font-size="18" text-anchor="middle" fill="${p.t===3?'currentColor':'#14213d'}" font-weight="800">1つ分</text>`;
+ s+=`<text x="${L}" y="${yB-10}" font-size="22" fill="currentColor">${esc(p.C)}　${vc}${esc(p.u)}</text>`;
+ s+=`<rect x="${L}" y="${yB}" width="${W}" height="${H}" rx="4" fill="var(--tape)" stroke="currentColor" stroke-width="2"/>`;
+ s+=`<line x1="${L+u}" y1="${yA+H}" x2="${L+u}" y2="${yB}" stroke="currentColor" stroke-dasharray="4 4"/>`;
+ if(p.t===2){
+  s+=`<line x1="${L+u}" y1="${yB}" x2="${L+u}" y2="${yB+H}" stroke="currentColor" stroke-width="2"/>`;
+  s+=`<text x="${L+u/2}" y="${yB+H/2+7}" font-size="18" text-anchor="middle" fill="#14213d">${p.a}${esc(p.u)}</text>`;
+  s+=`<text x="${L+u+(W-u)/2}" y="${yB+H/2+8}" font-size="22" text-anchor="middle" fill="#14213d">・・・</text>`;
+ }else{
+  for(let i=1;i<p.n;i++)s+=`<line x1="${L+u*i}" y1="${yB}" x2="${L+u*i}" y2="${yB+H}" stroke="currentColor" stroke-width="2"/>`;
+  const lab=p.t===1?p.a:'□';
+  for(let i=0;i<p.n;i++)s+=`<text x="${L+u*i+u/2}" y="${yB+H/2+7}" font-size="17" text-anchor="middle" fill="#14213d">${lab}</text>`;
+ }
+ s+=`<path d="M${L} ${yB+H+8} v10 H${L+W} v-10" fill="none" stroke="currentColor" stroke-width="2"/>`;
+ s+=`<text x="${L+W/2}" y="${yB+H+44}" font-size="22" text-anchor="middle" fill="currentColor" font-weight="800">${p.t===2?'□こ分（□倍）':p.n+'こ分（'+p.n+'倍）'}</text>`;
+ return s+'</svg>';
+}
+const FACE=[['good','よくできた','M18 34q14 12 28 0'],['ok','まあまあ','M20 38h24'],['hard','むずかしかった','M18 42q14 -10 28 0']];
+const face=d=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="var(--tape)" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="26" r="3.5" fill="#14213d"/><circle cx="41" cy="26" r="3.5" fill="#14213d"/><path d="${d}" fill="none" stroke="#14213d" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+// ---------- 状態 ----------
+const KEY='ai-tutor-3subj-v1';
+const blank=()=>({status:'todo',hints:0,mom:false,stage:null,tries:[],t0:null,secs:null,listens:0,said:0});
+function newRun(k,last){
+ const d=SUBJ[k],prev=last||d.prev0;
+ const plan=[...d.warm.map(id=>({id,seg:'warm'})),{id:prev,seg:'prev'},...d.main.map(id=>({id,seg:'main'})),...d.mix.map(id=>({id,seg:'mix'})),{id:'refl',seg:'refl'}];
+ return{plan,r:plan.map(blank),cur:0,started:null,ended:null,refl:{hard:null,face:null,wonder:null},entry:'',unit:null,msg:'',msgc:'',runNo:1};
+}
+function fresh(){return{view:'kid',subj:'math',off:0,last:{},runs:Object.fromEntries(ORDER.map(k=>[k,newRun(k)]))}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.runs||!ORDER.every(k=>S.runs[k]&&S.runs[k].plan))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const now=()=>Date.now()+S.off;
+const R=()=>S.runs[S.subj];
+const D=()=>SUBJ[S.subj];
+const el=run=>run.started?Math.floor(((run.ended||now())-run.started)/1000):0;
+const mmss=s=>s==null?'':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const $=id=>document.getElementById(id);
+// ---------- 読み上げ ----------
+let voices=[];
+const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if('speechSynthesis' in window){loadV();speechSynthesis.addEventListener?.('voiceschanged',loadV)}
+function speak(text,rate){
+ if(!('speechSynthesis' in window)){R().msg='この端末では読み上げが使えません';R().msgc='bad';return false}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
+  const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}
+}
+// ---------- 進み方 ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let inFrame=true;try{inFrame=window.self!==window.top}catch(e){}
+const canMic=!!SR&&!inFrame;
+let recOn=false;
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\bit's\b/g,'it is').replace(/\bdon't\b/g,'do not').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+const score=(heard,target)=>{const h=new Set(norm(heard).split(' '));const t=norm(target).split(' ').filter(Boolean);if(!t.length)return 0;return t.filter(w=>h.has(w)||h.has(w.replace(/s$/,''))||h.has(w+'s')).length/t.length};
+function micTry(){
+ const run=R(),i=run.cur,it=D().by[run.plan[i].id];
+ if(recOn)return;
+ let rec;try{rec=new SR()}catch(e){run.msg='この端末ではマイクの聞き取りが使えません。「言ってみた」をおしてね';run.msgc='bad';return render()}
+ rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
+ recOn=true;run.msg='きいています。英語で言ってみて';run.msgc='';render();
+ let got=false;
+ rec.onresult=e=>{got=true;const alts=[];for(let k=0;k<e.results[0].length;k++)alts.push(e.results[0][k].transcript);
+  let best=alts[0]||'',bs=-1;alts.forEach(a=>{const sc=score(a,it.tts);if(sc>bs){bs=sc;best=a}});
+  const rr=R().r[i];(rr.heard=rr.heard||[]).push(best);rr.mic=(rr.mic||0)+1;
+  if(bs>=0.75){rr.tries.push({v:'mic',ok:true});finish(i,true);R().msg='よく言えたね！ きこえた英語：'+best;R().msgc='good'}
+  else{rr.tries.push({v:'mic',ok:false});R().msg='きこえた英語：'+(best||'（なし）')+'。お手本をもう一度きいて、言ってみよう';R().msgc='bad'}
+  render()};
+ rec.onerror=e=>{got=true;recOn=false;const er=e.error;R().msg=(er==='not-allowed'||er==='service-not-allowed')?'マイクが使えません。「言ってみた」をおしてね':er==='no-speech'?'声がきこえなかったよ。もう一度ためしてね':er==='network'?'インターネットにつながっていないので、きけませんでした。「言ってみた」をおしてね':'うまくきけませんでした。もう一度ためすか、「言ってみた」をおしてね';R().msgc='bad';render()};
+ rec.onend=()=>{recOn=false;if(!got){R().msg='声がきこえなかったよ。もう一度ためしてね';R().msgc='bad'}render()};
+ try{rec.start()}catch(e){recOn=false;run.msg='うまくきけませんでした。「言ってみた」をおしてね';run.msgc='bad';render()}
+}
+function finish(i,ok){const run=R(),r=run.r[i];if(r.t0!=null&&r.secs==null)r.secs=Math.round((now()-r.t0)/1000);if(ok){r.status='ok';r.stage=r.mom?4:r.hints}}
+function advance(){
+ const run=R(),d=D();let i=run.cur+1;const t=el(run);
+ if(t>=MAIN_END)while(i<run.plan.length&&run.plan[i].seg==='main'){run.r[i].status='time';i++}
+ if(run.plan[i]?.seg==='refl'&&t<RES_END){
+  const used=new Set(run.plan.map(p=>p.id));const nx=d.res.find(id=>!used.has(id));
+  if(nx){run.plan.splice(i,0,{id:nx,seg:'res'});run.r.splice(i,0,blank())}
+ }
+ run.cur=i;run.entry='';run.unit=null;run.msg='';run.msgc='';
+ if(run.plan[i]?.seg==='mix'&&run.plan[i-1]?.seg==='main'&&run.r.some(x=>x.status==='time'))run.msg='時間になったので、まとめ問題にすすもう';
+ render();window.scrollTo(0,0);
+}
+// ---------- こども画面 ----------
+function subjBar(){
+ $('subj').innerHTML=ORDER.map(k=>{const run=S.runs[k];const st=run.ended?'おわり':run.started?'とちゅう':'まだ';return`<button data-s="${k}" aria-pressed="${S.subj===k}">${SUBJ[k].name}<small>${st}</small></button>`}).join('');
+ const run=R();
+ $('dots').innerHTML=S.view!=='kid'||!run.started?'':run.plan.map((p,i)=>{const r=run.r[i];let c=r.status==='ok'?(r.stage===4?'mom':'ok'):(r.status==='skip'||r.status==='time')?'skip':'';if(i===run.cur&&!run.ended)c+=' cur';return`<span class="${c}" title="${SEG[p.seg]}">${p.seg==='refl'?'ふ':i+1}</span>`}).join('');
+}
+function segPos(run){const sg=run.plan[run.cur].seg;const list=run.plan.map((p,i)=>[p,i]).filter(([p])=>p.seg===sg);return`${SEG[sg]}　${list.findIndex(([,i])=>i===run.cur)+1} / ${list.length}`}
+function storyHtml(it,r){
+ const hl=it.para&&r.hints>=3?it.para:0;
+ return`<div class="story"><h3>${esc(STORY.title)}</h3>${STORY.p.map((t,i)=>`<p class="${hl===i+1?'hl':''}"><i>${i+1}</i>${esc(t)}</p>`).join('')}</div>`;
+}
+function hintCards(it,r){
+ const h=hintsOf(it);let s='';
+ for(let k=0;k<r.hints;k++){
+  let ex='';
+  if(k===2&&it.k==='bai')ex=tape(it);
+  if(k===2&&it.extra==='days')ex=`<div class="days">${DAYS.map(([e,j])=>`<span><b>${e}</b>　${j}曜日</span>`).join('')}</div>`;
+  if(k===2&&it.extra==='text')ex=`<p class="en">${esc(it.tts)}</p>`;
+  s+=`<div class="card${k===r.hints-1?' pop':''}"><b>ヒント${k+1}</b><p>${esc(h[k])}</p>${ex}</div>`;
+ }
+ if(r.mom)s+=`<div class="card mom pop"><b>ヒントはここまで</b><p>お母さんと一緒に考えよう</p></div>`;
+ return s;
+}
+function kid(){
+ const m=$('kid'),run=R(),d=D();
+ if(!run.started){m.innerHTML=`<div class="done pop"><h2>${esc(d.name)}：${esc(d.unit)}</h2><p class="q">20分のミッションだよ。じゅんびができたら、はじめよう。</p><button class="next" id="start" style="max-width:420px">はじめる</button></div>`;return}
+ if(run.ended){const ni=ORDER.find(k=>!S.runs[k].ended);m.innerHTML=`<div class="done pop"><h2>${esc(d.name)}、おわり！</h2><p class="q">よくがんばったね。</p>${ni?`<button class="next" data-s="${ni}" style="max-width:420px">つぎは ${esc(SUBJ[ni].name)}</button>`:''}<p><button class="ghost" id="toPar">おうちの人に見てもらう</button></p></div>`;return}
+ const p=run.plan[run.cur],r=run.r[run.cur];
+ if(p.seg==='refl')return refl(m,run,d);
+ const it=d.by[p.id];
+ if(r.t0==null)r.t0=now();
+ const solved=r.status==='ok',late=!solved&&(now()-r.t0)/1000>=LATE;
+ const noHint=!hintsOf(it).length,wrong=r.tries.filter(t=>!t.ok).length;
+ const canSkip=!solved&&(r.mom||late||(noHint&&wrong>=2));
+ const lateMsg=late&&!run.msg?'時間がかかっているね。「あとでやる」にして、つぎへすすんでもいいよ':'';
+ const head=`<div class="num">${esc(segPos(run))}</div>`;
+ const left=[];const right=[];
+ if(it.story)left.push(storyHtml(it,r));
+ if(it.k==='bai'||it.k==='calc'){
+  left.push(head,it.k==='calc'?`<p class="q">けいさんしよう</p><p class="big">${esc(it.q)} ＝ ？</p>`:`<p class="q">${esc(it.q)}</p>`);
+  const units=it.k==='bai'?[it.u,'倍']:[];
+  const shown=run.entry===''?'<span class="ph">数字をおしてね</span>':esc(run.entry);
+  right.push(`<div class="ansbox" aria-label="こたえ"><span class="v">${shown}</span><span class="u">${run.unit?esc(run.unit):''}</span></div>`);
+  if(units.length)right.push(`<div class="units" role="group" aria-label="たんい">${units.map(x=>`<button data-u="${esc(x)}" aria-pressed="${run.unit===x}"${solved?' disabled':''}>${esc(x)}</button>`).join('')}</div>`);
+  right.push(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}"${solved?' disabled':''}>${n}</button>`).join('')}<button class="sm" data-d="c"${solved?' disabled':''}>けす</button><button data-d="0"${solved?' disabled':''}>0</button><button class="sm" data-d="b"${solved?' disabled':''}>1つもどす</button></div>`);
+  right.push(`<div class="acts"${noHint?' style="grid-template-columns:minmax(0,1fr)"':''}><button class="go" id="go"${solved?' disabled':''}>こたえる</button>${noHint?'':`<button class="hint" id="hb"${solved||r.mom?' disabled':''}>ヒント</button>`}</div>`);
+ }else if(it.k==='choice'){
+  left.push(head);
+  if(it.tts)left.push(`<div class="listen"><button data-say="1">きく</button><button class="slow" data-say=".6">ゆっくり</button></div>`);
+  left.push(`<p class="q">${esc(it.q)}</p>`);
+  if(it.big)left.push(`<p class="big">${esc(it.big)}</p>`);
+  const n=it.o.length,idx=it.o.map((_,k)=>(k+it.rot)%n);
+  const tried=new Set(r.tries.map(t=>t.v));
+  right.push(`<div class="opts">${idx.map(k=>`<button data-o="${k}" class="${solved&&k===0?'right':tried.has(k)?'tried':''}"${solved?' disabled':''}>${esc(it.o[k])}</button>`).join('')}</div>`);
+  if(!noHint)right.push(`<div class="acts" style="grid-template-columns:minmax(0,1fr)"><button class="hint" id="hb"${solved||r.mom?' disabled':''}>ヒント</button></div>`);
+ }else if(it.k==='say'){
+  left.push(head,`<p class="q">お手本をきいてから、声に出して言ってみよう</p><p class="big en">${esc(it.tts)}</p><p class="q" style="color:var(--sub)">${esc(it.ja)}</p>`);
+  right.push(`<div class="listen"><button data-say="1"${solved?' disabled':''}>お手本をきく</button><button class="slow" data-say=".6"${solved?' disabled':''}>ゆっくり</button></div>`);
+  if(!solved&&r.listens>0&&r.said===0&&canMic)right.push(`<button class="go" id="mic" style="width:100%"${recOn?' disabled':''}>${recOn?'きいています…':'マイクで言ってみる'}</button>`);
+  if(!solved&&r.listens>0&&r.said===0)right.push(`<button class="${canMic?'hint':'go'}" id="said" style="width:100%">${canMic?'マイクなしで「言ってみた」':'言ってみた'}</button>`);
+  if(!solved&&r.listens===0)right.push(`<p class="msg">まずはお手本をきいてね</p>`);
+  if(!solved&&r.said>0)right.push(`<p class="q">うまく言えたかな？</p><div class="acts" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button class="go" id="sayok">言えた</button><button class="hint" id="saymore">もう一度</button></div>`);
+ }
+ left.push(`<div class="msg ${run.msgc||(lateMsg?'bad':'')}" role="status">${esc(run.msg||lateMsg)}</div>`,hintCards(it,r));
+ if(solved)left.push(`<button class="next" id="next">つぎへ</button>`);
+ if(canSkip)right.push(`<div class="prow"><button class="ghost" id="skip">あとでやる（つぎへ）</button></div>`);
+ m.innerHTML=`<div class="grid"><section>${left.join('')}</section><section>${right.join('')}</section></div>`;
+ r.late=late;
+}
+function refl(m,run,d){
+ const done=run.plan.map((p,i)=>[p,i]).filter(([p,i])=>p.seg!=='warm'&&p.seg!=='refl'&&(run.r[i].status==='ok'||run.r[i].status==='skip'));
+ const f=run.refl;
+ m.innerHTML=`<div class="grid"><section>
+ <div class="num">ふりかえり</div>
+ <p class="q">いちばんむずかしかった問題はどれ？</p>
+ <div class="pick">${done.map(([p,i])=>`<button data-hard="${i}" aria-pressed="${f.hard===i}">${i+1}. ${esc(short(d.by[p.id]).slice(0,40))}</button>`).join('')||'<p class="lead">まだ問題をといていないよ</p>'}</div>
+ ${S.subj==='ja'?`<p class="q">お話の中で、いちばんふしぎだと思ったところは？</p><div class="pick">${WONDER.map((w,i)=>`<button data-w="${i}" aria-pressed="${f.wonder===i}">${esc(w)}</button>`).join('')}</div>`:''}
+ </section><section>
+ <p class="q">きょうの手ごたえは？</p>
+ <div class="faces">${FACE.map(([k,l,dd])=>`<button data-f="${k}" aria-pressed="${f.face===k}">${face(dd)}${l}</button>`).join('')}</div>
+ <button class="next" id="endRun"${f.face?'':' disabled'}>おわる</button>
+ </section></div>`;
+}
+// ---------- おうちの人画面 ----------
+function parent(){
+ const m=$('par');
+ m.innerHTML=`<h2 class="p">きょうの記録</h2>
+ <p class="lead">ヒント段階は 0＝ヒントなし、1〜3＝そのヒントで正解、4＝お母さんと一緒に正解。時間はこども画面には出していません。</p>
+ <ul class="rules"><li>1問に3分かかると、こども画面に「あとでやる」が出ます。</li><li>本題が14分までに終わらないときは、残りを次の回に回して、まとめ問題に進みます。</li><li>まとめ問題が18分より前に終わったら、おかわり問題を出します。</li><li>ふりかえりで選んだ「いちばんむずかしかった問題」が、次の回の「前回の1問」になります。</li></ul>
+ <div class="prow"><span>時間の決まりを試す：</span><button class="ghost" id="ff">時間を1分すすめる</button><span>（すすめた合計 ${Math.round(S.off/60000)}分）</span></div>
+ ${ORDER.map(k=>subjRec(k)).join('')}
+ <div class="prow sec"><button class="ghost" id="rs">全部の記録を消す</button>
+ <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span></div>`;
+}
+function subjRec(k){
+ const run=S.runs[k],d=SUBJ[k];
+ const rs=run.r.filter((_,i)=>run.plan[i].seg!=='refl');
+ const ok=rs.filter(r=>r.status==='ok'),noH=ok.filter(r=>r.stage===0).length,mom=ok.filter(r=>r.stage===4).length,later=rs.filter(r=>r.status==='skip'||r.status==='time').length;
+ const nextPrev=run.ended?(S.last[k]||d.prev0):null;
+ const rows=run.plan.map((p,i)=>{
+  if(p.seg==='refl')return'';
+  const r=run.r[i],it=d.by[p.id];
+  const st=r.status==='ok'?(r.stage===0?'ヒントなしで正解':r.stage===4?'お母さんと一緒に正解':`ヒント${r.stage}で正解`):r.status==='skip'?'あとでやる':r.status==='time'?'時間で次回へ':(r.tries.length||r.hints)?'とちゅう':'まだ';
+  const cls=r.status==='ok'?(r.stage===4?'tagmom':'tagok'):'';
+  let tr='';
+  if(it.k==='bai')tr=r.tries.filter(t=>!t.ok).map(t=>esc(t.v+t.u)+(t.cat?'（'+CAT[t.cat]+'）':'')).join('、');
+  else if(it.k==='calc')tr=r.tries.filter(t=>!t.ok).map(t=>esc(t.v)).join('、');
+  else if(it.k==='choice')tr=r.tries.filter(t=>!t.ok).map(t=>esc(it.o[t.v])).join('、');
+  else if(it.k==='say')tr=`お手本 ${r.listens}回、言った ${r.said+(r.mic||0)}回`+(r.heard&&r.heard.length?`、きこえた英語「${r.heard.map(esc).join('」「')}」`:'');
+  if(it.tts&&it.k==='choice')tr=(tr?tr+'／':'')+`きいた ${r.listens}回`;
+  return`<tr><td>${SEG[p.seg]}</td><td>${esc(short(it).slice(0,46))}</td><td class="${cls}">${st}</td><td>${r.status==='ok'?r.stage:(r.mom?4:r.hints||'')}</td><td>${mmss(r.secs)}</td><td>${tr}</td></tr>`}).join('');
+ const f=run.refl,fl=FACE.find(x=>x[0]===f.face);
+ return`<div class="sec"><h3>${esc(d.name)}：${esc(d.unit)}${run.runNo>1?`（${run.runNo}回目）`:''}</h3>
+ <div class="stats"><div class="stat"><span>かかった時間</span><strong>${run.started?mmss(el(run)):'－'}</strong></div><div class="stat"><span>正解</span><strong>${ok.length} / ${rs.length}</strong></div><div class="stat"><span>ヒントなしで正解</span><strong>${noH}</strong></div><div class="stat"><span>お母さんと一緒に</span><strong>${mom}</strong></div><div class="stat"><span>次回に回した</span><strong>${later}</strong></div></div>
+ ${run.started?`<table class="stack"><thead><tr><th>区切り</th><th>問題</th><th>結果</th><th>ヒント段階</th><th>時間</th><th>まちがえた答えなど</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="lead">まだはじめていません。</p>'}
+ ${run.ended?`<p class="lead">ふりかえり：手ごたえ「${fl?fl[1]:'－'}」${f.hard!=null?`、むずかしかった問題「${esc(short(d.by[run.plan[f.hard].id]).slice(0,30))}」`:''}${k==='ja'&&f.wonder!=null?`、ふしぎだと思ったところ「${esc(WONDER[f.wonder])}」`:''}。次の回の「前回の1問」は ${esc(nextPrev)} です。</p><div class="prow"><button class="ghost" data-again="${k}">${esc(d.name)}を次の回としてはじめる</button></div>`:''}
+ </div>`;
+}
+// ---------- 描きなおし ----------
+function render(){
+ $('tKid').setAttribute('aria-pressed',S.view==='kid');$('tPar').setAttribute('aria-pressed',S.view==='par');
+ $('kid').hidden=S.view!=='kid';$('par').hidden=S.view!=='par';
+ S.view==='kid'?kid():parent();subjBar();save();
+}
+// ---------- 答える ----------
+function answerNum(){
+ const run=R(),i=run.cur,r=run.r[i],it=D().by[run.plan[i].id];
+ if(run.entry===''){run.msg='数字を入れてね';run.msgc='bad';return render()}
+ const v=Number(run.entry);
+ if(it.k==='calc'){
+  if(v===it.a){r.tries.push({v,ok:true});finish(i,true);run.msg='せいかい！';run.msgc='good'}
+  else{r.tries.push({v,ok:false});run.entry='';run.msg='もう一度けいさんしてみよう';run.msgc='bad'}
+  return render();
+ }
+ if(!run.unit){run.msg='たんいをえらんでね（'+it.u+' か 倍）';run.msgc='bad';return render()}
+ const cat=classify(it,v,run.unit);
+ r.tries.push({v,u:run.unit,cat,ok:!cat});
+ if(!cat){finish(i,true);run.msg=r.stage===0?'せいかい！ ヒントなしでできたね':'せいかい！ よく考えたね';run.msgc='good';return render()}
+ if(cat==='unit'){run.msg='数はあっているよ。たんいをもう一度見てみよう';run.msgc='bad';return render()}
+ run.entry='';run.unit=null;wrongStep(r,run);
+}
+function wrongStep(r,run){
+ if(r.hints<3){r.hints++;run.msg=`ちがうみたい。ヒント${r.hints}を見てみよう`}
+ else if(!r.mom){r.mom=true;run.msg='ちがうみたい。ここからはお母さんと一緒にね'}
+ else run.msg='まだちがうみたい。お母さんと一緒にもう一度';
+ run.msgc='bad';render();
+}
+function answerOpt(k){
+ const run=R(),i=run.cur,r=run.r[i],it=D().by[run.plan[i].id];
+ if(it.tts&&r.listens===0){run.msg='まずは「きく」をおして、英語をきいてね';run.msgc='bad';return render()}
+ r.tries.push({v:k,ok:k===0});
+ if(k===0){finish(i,true);run.msg=r.stage===0?'せいかい！ ヒントなしでできたね':'せいかい！ よく考えたね';run.msgc='good';return render()}
+ if(!hintsOf(it).length){run.msg='ちがうみたい。もう一度えらんでみよう';run.msgc='bad';return render()}
+ wrongStep(r,run);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const run=R();
+ if(b.id==='tKid'){S.view='kid';return render()}
+ if(b.id==='tPar'||b.id==='toPar'){S.view='par';render();return window.scrollTo(0,0)}
+ if(b.dataset.s){S.subj=b.dataset.s;S.view='kid';return render()}
+ if(b.id==='start'){run.started=now();return render()}
+ if(b.dataset.d!==undefined){const d=b.dataset.d;if(d==='c')run.entry='';else if(d==='b')run.entry=run.entry.slice(0,-1);else if(run.entry.length<4)run.entry=(run.entry+d).replace(/^0+(?=\d)/,'');run.msg='';run.msgc='';return render()}
+ if(b.dataset.u!==undefined){run.unit=b.dataset.u;return render()}
+ if(b.id==='go')return answerNum();
+ if(b.dataset.o!==undefined)return answerOpt(+b.dataset.o);
+ if(b.id==='hb'){const r=run.r[run.cur];if(r.hints<3){r.hints++;run.msg=''}else r.mom=true;return render()}
+ if(b.dataset.say){const it=D().by[run.plan[run.cur].id];if(speak(it.tts,+b.dataset.say===1?.85:.6)){run.r[run.cur].listens++;run.msg='';run.msgc=''}return render()}
+ if(b.id==='mic')return micTry();
+ if(b.id==='said'){run.r[run.cur].said++;return render()}
+ if(b.id==='sayok'){finish(run.cur,true);run.msg='よく言えたね！';run.msgc='good';return render()}
+ if(b.id==='saymore'){const r=run.r[run.cur];r.tries.push({v:'more',ok:false});r.said=0;run.msg='もう一度お手本をきいて、言ってみよう';run.msgc='';return render()}
+ if(b.id==='next')return advance();
+ if(b.id==='skip'){run.r[run.cur].status='skip';finish(run.cur,false);return advance()}
+ if(b.dataset.hard!==undefined){run.refl.hard=+b.dataset.hard;return render()}
+ if(b.dataset.w!==undefined){run.refl.wonder=+b.dataset.w;return render()}
+ if(b.dataset.f){run.refl.face=b.dataset.f;return render()}
+ if(b.id==='endRun'){
+  run.ended=now();
+  let hi=run.refl.hard;
+  if(hi==null){let best=-1;run.plan.forEach((p,i)=>{if(p.seg==='warm'||p.seg==='refl')return;const r=run.r[i];const sc=r.status==='skip'||r.status==='time'?5:r.status==='ok'?r.stage:-1;if(sc>best&&sc>0){best=sc;hi=i}})}
+  if(hi!=null)S.last[S.subj]=run.plan[hi].id;
+  return render();
+ }
+ if(b.dataset.again){const k=b.dataset.again,n=S.runs[k].runNo+1;S.runs[k]=newRun(k,S.last[k]);S.runs[k].runNo=n;S.subj=k;S.view='kid';return render()}
+ if(b.id==='ff'){S.off+=60000;return render()}
+ if(b.id==='rs'){$('cf').classList.add('on');return}
+ if(b.id==='rsN'){$('cf').classList.remove('on');return}
+ if(b.id==='rsY'){S=fresh();S.view='par';return render()}
+});
+document.addEventListener('keydown',e=>{
+ if(S.view!=='kid')return;const run=R();if(!run.started||run.ended)return;
+ const p=run.plan[run.cur];if(!p||p.seg==='refl')return;const it=D().by[p.id];
+ if(!(it.k==='bai'||it.k==='calc')||run.r[run.cur].status==='ok')return;
+ if(/^[0-9]$/.test(e.key)&&run.entry.length<4){run.entry=(run.entry+e.key).replace(/^0+(?=\d)/,'');render()}
+ else if(e.key==='Backspace'){run.entry=run.entry.slice(0,-1);render()}
+ else if(e.key==='Enter'&&!e.target.closest('button'))answerNum();
+});
+setInterval(()=>{if(S.view!=='kid')return;const run=R();if(!run.started||run.ended)return;const r=run.r[run.cur],p=run.plan[run.cur];if(!r||!p||p.seg==='refl'||r.status==='ok'||r.t0==null)return;const late=(now()-r.t0)/1000>=LATE;if(late!==!!r.late)render()},5000);
+render();
+}
+</script>
+</body>
+</html>
