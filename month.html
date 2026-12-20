@@ -992,12 +992,12 @@ const sbWhen=t=>{if(!t)return'－';const d=new Date(t);return`${d.getMonth()+1}�
 SB={mode:inFrame?'frame':'off',msg:'',msgc:'',cl:null,cfg:sbGet(),busy:false,t:null,gen:0,kids:[],choose:null,email:'',saved:0};
 SB.back=/access_token=|error_description=|error_code=/.test(location.hash)?(/access_token=/.test(location.hash)?'ok':'bad'):'';
 if(!SB.cfg.url&&SB.back){SB.msg=SB.back==='ok'?'メールアドレスの確認ができました。このページは、メールのアプリから開いた別のブラウザで開いているようです。この画面は閉じて、お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をおしてください。':'確認のリンクは、もう使えないようです。お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をためしてください。';SB.msgc='good';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-function sbLoadLib(){return new Promise((ok,ng)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SBV}/dist/umd/supabase.js`;s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
+function sbLoadLib(){return new Promise((ok,ng)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SBV}/dist/umd/supabase.js`;s.onload=()=>window.supabase&&window.supabase.createClient?ok():ng(new Error('部品を読みこめませんでした'));s.onerror=()=>ng(new Error('部品（cdn.jsdelivr.net）を読みこめませんでした'));document.head.appendChild(s)})}
 function sbSet(mode,msg,msgc){const was=SB.mode==='on';SB.mode=mode;if(msg!=null){SB.msg=msg;SB.msgc=msgc||''}if(was!==(mode==='on')&&view==='par')render();else sbDraw()}
 function sbDraw(){const b=$('sbBox');if(b)b.outerHTML=sbBox();const f=$('sbFoot');if(f)f.textContent=SB.mode==='on'?'（いまはSupabaseにつながっています。）':''}
 function sbBox(){
  const M=SB.msg?`<p class="msg ${SB.msgc}" role="status">${esc(SB.msg)}</p>`:'<p class="msg" role="status"></p>';
- const h='<h3 style="margin-top:0">どの端末でも同じ記録にする（Supabase）</h3>';
+ const h='<h3 style="margin-top:0">どの端末でも同じ記録にする（Supabase）<small style="font-weight:500;color:var(--sub);font-size:12px">　版 12/20-3</small></h3>';
  const box=x=>`<div class="box sbf" id="sbBox">${h}${x}${M}</div>`;
  const m=SB.mode;
  if(m==='frame')return box('<p class="lead" style="margin:0">この画面（claude.ai）からは、Supabaseにつなげません。どの端末でも同じ記録にするときは、GitHubの公開ページを使ってください。この画面の記録は、このブラウザの中だけにあります。</p>');
@@ -1024,7 +1024,7 @@ async function sbStart(){
  if(SB.mode==='frame')return;
  SB.cfg=sbGet();const c=SB.cfg;if(c.url)c.url=String(c.url).replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,'');if(!c.url||!c.key)return sbSet('off');
  sbSet('busy');
- try{await sbLoadLib();
+ try{SB.step='ライブラリ';await sbLoadLib();SB.step='ログイン状態';
   if(!SB.cl)SB.cl=window.supabase.createClient(c.url,c.key,{auth:{storageKey:'ai-tutor-month-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const{data,error}=await SB.cl.auth.getSession();
   if(error||!data.session)return sbSet('login',SB.back==='ok'?'メールアドレスの確認ができました。「ログイン」をおしてください。':SB.back==='bad'?'確認のリンクは、もう使えないようです。メールアドレスとパスワードで「ログイン」をおしてください。':'',SB.back?'good':'');
@@ -1032,7 +1032,8 @@ async function sbStart(){
  catch(e){sbSet('err','つなげませんでした。ネットのつながりと、URLと鍵をたしかめてください。'+sbWhy(e),'bad')}}
 async function sbFamily(){
  const cl=SB.cl,c=SB.cfg;
- const{data:fam,error}=await cl.rpc('my_family_id');if(error)throw error;
+ SB.step='家族の確認';const{data:fam,error}=await cl.rpc('my_family_id');if(error)throw error;
+ SB.step='こどもの一覧';
  if(!fam)return sbSet('family','');
  const r=await cl.from('members').select('id,display_name').eq('kind','child').order('created_at');if(r.error)throw r.error;
  SB.kids=r.data||[];if(!SB.kids.length)return sbSet('child','');
@@ -1046,8 +1047,9 @@ function sbAdopt(st,rev){
  S=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  const c=SB.cfg;c.rev=rev;c.pushed=sbN(st);c.dirty=false;sbPut();SB.saved=Date.now();resetUi();render()}
 async function sbFirst(){
- const cl=SB.cl,c=SB.cfg;
+ const cl=SB.cl,c=SB.cfg;SB.step='記録の読みこみ';
  const{data:r,error}=await cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(error)throw error;
+ SB.step='記録の保存';
  if(!r){const n=sbN(S);
   const ins=await cl.from('month_states').insert({member_id:c.member,family_id:c.fam,state:S}).select('rev').single();
   if(ins.error){if(ins.error.code==='23505')return sbFirst();throw ins.error}
@@ -1101,7 +1103,7 @@ async function sbAddChild(name,pin){
  const ins=await cl.from('members').insert({family_id:fam,kind:'child',display_name:name,grade:3});
  await cl.rpc('lock_parent');if(ins.error)throw ins.error;
  await sbFamily()}
-const sbWhy=e=>{const t=e&&(e.message||e.error_description||e.msg||e.code)||'';return t?`（${String(e.code||'').slice(0,20)} ${String(t).slice(0,120)}）`:''};
+const sbWhy=e=>{let t='';try{t=e&&(e.message||e.error_description||e.msg||e.hint||e.details)||'';if(!t&&e)t=typeof e==='string'?e:JSON.stringify(e)}catch(x){}const code=e&&(e.code||e.status)||'';return`（${SB.step||'?'}：${String(code).slice(0,20)} ${String(t||'理由なし').slice(0,140)}）`};
 const sbVal=id=>($(id)?.value||'').trim();
 function sbKeyBad(k){if(/^sb_secret_/.test(k))return'それは秘密の鍵（sb_secret_）です。ここには貼らないでください。';
  if(/^sb_publishable_[\w-]+$/.test(k))return'';
@@ -1125,10 +1127,10 @@ document.addEventListener('click',async e=>{
    if(id==='sbUp'){const{data,error}=await cl.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});SB.busy=false;
     if(error)return sbSet('login','登録できませんでした：'+error.message,'bad');
     if(!data.session)return sbSet('login','確認のメールを送りました。メールのリンクをおしてから、ここで「ログイン」をおしてください。','good');
-    SB.email=email;return sbFamily()}
+    SB.email=email;return await sbFamily()}
    const{data,error}=await cl.auth.signInWithPassword({email,password});SB.busy=false;
    if(error)return sbSet('login',/confirm/i.test(error.message)?'メールの確認がまだです。届いたメールのリンクをおしてから、もう一度ログインしてください。':'メールアドレスかパスワードがちがいます。','bad');
-   SB.email=data.user?.email||email;return sbFamily()}
+   SB.email=data.user?.email||email;return await sbFamily()}
   if(id==='sbFam'||id==='sbAdd'){const name=sbVal('sbKid'),pin=sbVal('sbPin');
    if(!name)return sbSet(SB.mode,'こどもの呼び名を入れてください。','bad');
    if(!/^\d{4}$/.test(pin))return sbSet(SB.mode,'暗証番号は4けたの数字です。','bad');
