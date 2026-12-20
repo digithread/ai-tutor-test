@@ -15,6 +15,7 @@
 --coral:light-dark(#e8433f,#ff7a76);--ok:light-dark(#137a47,#45d08f);--hintc:light-dark(#b7791f,#f2b94b);
 --card:light-dark(#f3f6ff,#18223d);--line:light-dark(#c9d4f0,#33416a);--key:light-dark(#ffffff,#22305a);--mute:light-dark(#9aa6c4,#5d6a8f)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
 button,select{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:8px 16px}
 select{background:var(--key);border:2px solid var(--line);min-height:44px;padding:6px 10px;border-radius:12px}
@@ -301,7 +302,7 @@ function buildPlan(S,subj,date){
  const over=due.length-rev.length,base=type==='matome'?3:NEW_CAP[subj];
  const newCap=over>=5?Math.max(2,base-2):base;
  let nw=[];
- if(newCap>0)nw=BY[subj].filter(c=>!st(c.id)?.reps&&c.day<=sd).sort((a,b)=>a.day-b.day||(a.type==='sent')-(b.type==='sent')||a.id.localeCompare(b.id)).slice(0,newCap);
+ if(newCap>0)nw=BY[subj].filter(c=>!st(c.id)?.reps&&c.day<=sd).sort((a,b)=>a.day-b.day||(a.type==='sent')-(b.type==='sent')||a.k-b.k||a.id.localeCompare(b.id)).slice(0,newCap);
  let ex=[];
  if(type!=='new'){const inRev=new Set(rev.map(c=>c.id));const lo=type==='matome'?sd-6:1;
   ex=BY[subj].filter(c=>{const s=st(c.id);return s?.reps&&!inRev.has(c.id)&&c.day>=lo&&(s.lapses>0||s.last!=='ok'||s.ng>0)}).sort((a,b)=>st(b.id).lapses-st(a.id).lapses||st(b.id).ng-st(a.id).ng||a.day-b.day).slice(0,EXTRA_CAP)}
