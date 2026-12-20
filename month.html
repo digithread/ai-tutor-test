@@ -117,6 +117,13 @@ h3{font-size:19px;margin:18px 0 8px}
 .confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
 .confirm.on{display:flex}
 .danger{background:var(--coral);color:#fff;font-weight:800}
+.lock{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px}
+.lbox{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px 18px 14px;width:min(380px,100%);max-height:100%;overflow:auto;text-align:center}
+.pinDots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}
+.pinDots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--blue)}
+.pinDots i.on{background:var(--blue)}
+.lans{font-size:32px;font-weight:800;min-height:1.5em;background:var(--card);border:3px solid var(--line);border-radius:16px;font-family:Nunito,system-ui,sans-serif}
+.lock .pad button.primary{background:var(--blue);color:var(--onblue)}
 .primary{background:var(--blue);color:var(--onblue);font-weight:800}
 .rules{margin:0 0 10px;padding-inline-start:1.2em;color:var(--sub);font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -147,7 +154,8 @@ th{color:var(--sub);font-size:13px;font-weight:800}
 </header>
 <main id="kid"></main>
 <main id="par" hidden></main>
-<footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っておらず、ログインもありません。記録はこのブラウザの中だけにあります。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。</footer>
+<div id="lock" class="lock" hidden></div>
+<footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っておらず、ログインもありません。記録はこのブラウザの中だけにあります。おうちの人の画面は4けたの暗証番号で開きます（番号はこの端末の中だけに保存します）。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。</footer>
 <script>
 /*ENGINE-START*/
 const ENGINE=(()=>{
@@ -799,7 +807,8 @@ function choose(k){
 // ---------- おうちの人画面 ----------
 function parent(){
  const m=$('par'),d=today(),P=ui.par;
- m.innerHTML=`<h2 class="p">1か月の記録</h2>
+ const pm=ui.pinMsg;ui.pinMsg='';
+ m.innerHTML=`${pm?`<p class="msg good" role="status">${esc(pm)}</p>`:''}<h2 class="p">1か月の記録</h2>
  <p class="lead">きょう（試しの日付）は ${esc(fmtD(d))} です。1日の目安は各教科20分。こども画面には時間を出していません。</p>
  <div class="box"><h3 style="margin-top:0">試すための道具</h3>
   <div class="prow"><span>日付：</span><button class="primary" data-adv="1">1日すすめる</button><button class="ghost" data-adv="7">7日すすめる</button><button class="ghost" id="dayReset"${S.dayOff?'':' disabled'}>端末の日付にもどす</button></div>
@@ -822,7 +831,7 @@ function parent(){
  <li>7・14・21・28日目は「まとめの日」（その週のにがてチャレンジ。あたらしい問題は、前の日までに出しきれなかったものを3つまで）。29・30日目は「そうふくしゅう」で、まだ出していない問題があれば出しきります。</li><li>復習が上限より5つ以上あふれている日は、あたらしい問題を2つへらして、たまった復習を先にします。</li>
  <li>17分をこえたら、あたらしい問題をやめて「もう一回」に進みます。20分でおわりです。出せなかったあたらしい問題は、次の日に出します。</li>
  <li>学習日は、学習した日だけ数えます。休んだ日があっても、内容は飛ばしません。復習の日付はカレンダーの日付で数えます。</li></ul>
- <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="rs">全部の記録を消す</button>
+ <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変える</button><button class="ghost" id="rs">全部の記録を消す</button>
  <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span></div>
  <p class="lead">この記録は、あとで記録の入れ物（Supabase）に移すときの形です（問題ごとの状態、日ごとの学習、1問ずつの結果）。</p>`}
 function summary(k,d){
@@ -852,11 +861,79 @@ function cardTable(k,stf,d){
  const list=E.BY[k].filter(c=>{const st=S.cs[c.id];if(stf==='all')return true;if(stf==='due')return st?.reps&&st.due<=d;return E.status(st)===stf});
  if(!list.length)return'<p class="lead">あてはまる問題はありません。</p>';
  return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>習う日</th><th>状態</th><th>次の復習</th><th>これまで（○できた △ヒント ×できなかった）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${esc(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間かく${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+// ---------- おうちの人の暗証番号（学習の記録とは別に、この端末に保存） ----------
+const PKEY='ai-tutor-month-pin';
+const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}};
+const pinPut=p=>{try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}};
+const rnd=n=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+async function pinHash(pin,salt,how){
+ if(how!=='fnv'){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){if(how==='sha256')return null}}
+ let h=salt+':'+pin;for(let i=0;i<2000;i++)h=String(hash(h+'|'+i));return'fnv:'+h}
+const lk={mode:null,buf:'',first:'',msg:'',bad:false,q:null,after:'par',busy:false};
+let lkTimer=null;
+const waitLeft=()=>{const p=pinGet();return p&&p.until?Math.max(0,Math.ceil((p.until-Date.now())/1000)):0};
+const newQ=()=>{lk.q={a:23+rnd(67),b:13+rnd(37)}};
+function openLock(mode,after){const p=pinGet();lk.mode=mode||(p&&p.h?'enter':'set1');lk.after=after||'par';lk.buf='';lk.first='';lk.msg='';lk.bad=false;lk.q=null;drawLock('[data-pk="1"]')}
+function closeLock(){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';$(lk.after==='chg'?'pinChg':'tPar')?.focus()}
+function drawLock(fs){
+ const L=$('lock');clearTimeout(lkTimer);if(!lk.mode){L.hidden=true;return}
+ const w=lk.mode==='enter'?waitLeft():0,dis=w?' disabled':'',isPin=lk.mode!=='forgot';
+ const T={set1:['おうちの人の暗証番号を決めます','4けたの数字を入れてください。お子さんに見られないところで決めてね。'],
+  set2:['もう一度入れてください','たしかめのため、同じ番号をもう一度入れてください。'],
+  enter:['おうちの人の画面','暗証番号（4けた）を入れてください。'],
+  forgot:['番号を決め直す','おうちの人の確認です。計算の答えを入れて「決定」をおしてください。']}[lk.mode];
+ L.hidden=false;
+ L.innerHTML=`<div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lkT" aria-describedby="lkD">
+ <h2 id="lkT" style="margin:0 0 4px;font-size:22px">${T[0]}</h2><p class="lead" id="lkD" style="margin:0">${T[1]}</p>
+ ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}けた入力ずみ">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
+  :`<p class="q" style="margin:12px 0 6px">${lk.q.a} × ${lk.q.b} ＝ ？</p><div class="lans" aria-live="polite">${lk.buf?esc(lk.buf):'&nbsp;'}</div>`}
+ <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`5回ちがったので、${w}秒まってからもう一度ためしてください`:esc(lk.msg)}</p>
+ <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1つけす</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
+ <div class="prow" style="justify-content:center;margin-bottom:0">${lk.mode==='enter'?'<button class="ghost" id="lkForgot">番号を忘れた</button>':''}<button class="ghost" id="lkCancel">やめる</button></div></div>`;
+ const f=(fs&&L.querySelector(fs+':not(:disabled)'))||L.querySelector('#lkCancel');f?.focus();
+ if(w)lkTimer=setTimeout(()=>drawLock(fs),1000)}
+function unlocked(msg){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';view='par';ui.pinMsg=msg;render();$('tPar').focus()}
+async function lockSubmit(fs){
+ const v=lk.buf;lk.buf='';
+ if(lk.mode==='forgot'){
+  if(v&&Number(v)===lk.q.a*lk.q.b){lk.mode='set1';lk.msg='あたり。新しい番号を決めてください';lk.bad=false}
+  else{newQ();lk.msg=v?'答えがちがいます。べつの問題になりました':'答えを入れてください';lk.bad=true}
+  return drawLock('[data-pk="1"]')}
+ if(lk.mode==='set1'){lk.first=v;lk.mode='set2';lk.msg='';lk.bad=false;return drawLock(fs)}
+ if(lk.mode==='set2'){
+  if(v!==lk.first){lk.mode='set1';lk.first='';lk.msg='2回の番号がちがいました。はじめから決めてください';lk.bad=true;return drawLock(fs)}
+  lk.busy=true;const salt=Array.from({length:4},()=>rnd(1e9).toString(36)).join('');const h=await pinHash(v,salt);lk.busy=false;
+  pinPut({v:1,salt,h,fails:0,until:0});return unlocked(lk.after==='chg'?'暗証番号を変えました':'暗証番号を決めました。次からはこの番号で開きます')}
+ if(lk.mode==='enter'){
+  const p=pinGet();if(!p||!p.h){lk.mode='set1';return drawLock(fs)}
+  if(waitLeft())return drawLock(fs);
+  lk.busy=true;const h=await pinHash(v,p.salt,String(p.h).split(':')[0]);lk.busy=false;
+  if(h&&h===p.h){p.fails=0;p.until=0;pinPut(p);return unlocked('')}
+  p.fails=(p.fails||0)+1;if(p.fails>=5){p.fails=0;p.until=Date.now()+60000;lk.msg=''}else lk.msg='番号がちがいます';lk.bad=true;pinPut(p);return drawLock(fs)}}
+function lockClick(b){
+ if(lk.busy||!lk.mode)return;
+ if(b.id==='lkCancel')return closeLock();
+ if(b.id==='lkForgot'){lk.mode='forgot';lk.buf='';lk.msg='';lk.bad=false;newQ();return drawLock('[data-pk="1"]')}
+ if(b.id==='lkBack'){lk.buf=lk.buf.slice(0,-1);lk.msg='';return drawLock('#lkBack')}
+ if(b.id==='lkOk')return lockSubmit('#lkOk');
+ if(b.dataset.pk!=null){const fs=`[data-pk="${b.dataset.pk}"]`;if(lk.buf.length<4)lk.buf+=b.dataset.pk;lk.msg='';
+  if(lk.mode!=='forgot'&&lk.buf.length===4)return lockSubmit(fs);return drawLock(fs)}}
+document.addEventListener('keydown',e=>{if(!lk.mode)return;
+ if(e.key==='Escape'){e.preventDefault();return closeLock()}
+ const L=$('lock');
+ if(/^[0-9]$/.test(e.key)){e.preventDefault();const b=L.querySelector(`[data-pk="${e.key}"]`);if(b&&!b.disabled)lockClick(b)}
+ else if(e.key==='Backspace'){e.preventDefault();const b=$('lkBack');if(b&&!b.disabled)lockClick(b)}
+ else if(e.key==='Enter'&&lk.mode==='forgot'&&!e.target.closest?.('button')){e.preventDefault();lockClick($('lkOk'))}
+ else if(e.key==='Tab'){const fs=[...L.querySelectorAll('button:not(:disabled)')];if(!fs.length)return;const i=fs.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();fs[fs.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===fs.length-1)){e.preventDefault();fs[0].focus()}}});
 // ---------- 操作 ----------
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.closest('#lock'))return lockClick(b);
+ if(lk.mode)return;
  if(b.id==='tKid'){view='kid';return render()}
- if(b.id==='tPar'||b.id==='toPar'){view='par';return render()}
+ if(b.id==='tPar'||b.id==='toPar'){if(view!=='par')openLock();return}
+ if(b.id==='pinChg')return openLock('set1','chg');
  if(b.dataset.s){subj=b.dataset.s;view='kid';resetUi();ui.face=null;return render()}
  if(b.id==='start'){E.startSession(S,subj,today(),now());resetUi();save();return render()}
  const s=ses();
