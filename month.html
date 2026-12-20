@@ -887,7 +887,7 @@ function drawLock(fs){
  <h2 id="lkT" style="margin:0 0 4px;font-size:22px">${T[0]}</h2><p class="lead" id="lkD" style="margin:0">${T[1]}</p>
  ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}けた入力ずみ">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
   :`<p class="q" style="margin:12px 0 6px">${lk.q.a} × ${lk.q.b} ＝ ？</p><div class="lans" aria-live="polite">${lk.buf?esc(lk.buf):'&nbsp;'}</div>`}
- <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`5回ちがったので、${w}秒まってからもう一度ためしてください`:esc(lk.msg)}</p>
+ <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`3回ちがったので、10分まってからもう一度ためしてください（あと${Math.floor(w/60)}分${String(w%60).padStart(2,'0')}秒）`:esc(lk.msg)}</p>
  <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1つけす</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
  <div class="prow" style="justify-content:center;margin-bottom:0">${lk.mode==='enter'?'<button class="ghost" id="lkForgot">番号を忘れた</button>':''}<button class="ghost" id="lkCancel">やめる</button></div></div>`;
  const f=(fs&&L.querySelector(fs+':not(:disabled)'))||L.querySelector('#lkCancel');f?.focus();
@@ -909,7 +909,7 @@ async function lockSubmit(fs){
   if(waitLeft())return drawLock(fs);
   lk.busy=true;const h=await pinHash(v,p.salt,String(p.h).split(':')[0]);lk.busy=false;
   if(h&&h===p.h){p.fails=0;p.until=0;pinPut(p);return unlocked('')}
-  p.fails=(p.fails||0)+1;if(p.fails>=5){p.fails=0;p.until=Date.now()+60000;lk.msg=''}else lk.msg='番号がちがいます';lk.bad=true;pinPut(p);return drawLock(fs)}}
+  p.fails=(p.fails||0)+1;if(p.fails>=3){p.fails=0;p.until=Date.now()+600000;lk.msg=''}else lk.msg='番号がちがいます';lk.bad=true;pinPut(p);return drawLock(fs)}}
 function lockClick(b){
  if(lk.busy||!lk.mode)return;
  if(b.id==='lkCancel')return closeLock();
