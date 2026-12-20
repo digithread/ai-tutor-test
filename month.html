@@ -990,7 +990,8 @@ const sbN=st=>(st&&st.log||[]).length;
 const sbLast=st=>{let m=0;for(const l of (st&&st.log)||[])if(l.at>m)m=l.at;for(const x of Object.values((st&&st.ses)||{})){if(x.ended>m)m=x.ended;if(x.started>m)m=x.started}return m};
 const sbWhen=t=>{if(!t)return'－';const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 SB={mode:inFrame?'frame':'off',msg:'',msgc:'',cl:null,cfg:sbGet(),busy:false,t:null,gen:0,kids:[],choose:null,email:'',saved:0};
-if(!SB.cfg.url&&/access_token=|error_description=/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+SB.back=/access_token=|error_description=|error_code=/.test(location.hash)?(/access_token=/.test(location.hash)?'ok':'bad'):'';
+if(!SB.cfg.url&&SB.back){SB.msg=SB.back==='ok'?'メールアドレスの確認ができました。このページは、メールのアプリから開いた別のブラウザで開いているようです。この画面は閉じて、お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をおしてください。':'確認のリンクは、もう使えないようです。お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をためしてください。';SB.msgc='good';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function sbLoadLib(){return new Promise((ok,ng)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SBV}/dist/umd/supabase.js`;s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
 function sbSet(mode,msg,msgc){const was=SB.mode==='on';SB.mode=mode;if(msg!=null){SB.msg=msg;SB.msgc=msgc||''}if(was!==(mode==='on')&&view==='par')render();else sbDraw()}
 function sbDraw(){const b=$('sbBox');if(b)b.outerHTML=sbBox();const f=$('sbFoot');if(f)f.textContent=SB.mode==='on'?'（いまはSupabaseにつながっています。）':''}
@@ -1018,17 +1019,17 @@ function sbBox(){
  if(m==='on'){const kids=SB.kids.length>1?`<label for="sbMem">こども</label><select id="sbMem">${SB.kids.map(k=>`<option value="${esc(k.id)}"${k.id===SB.cfg.member?' selected':''}>${esc(k.display_name)}</option>`).join('')}</select>`:'';
   return box(`<p class="lead" style="margin:0">つながっています（${esc(SB.email)}）。${SB.kids.length===1?esc(SB.kids[0].display_name)+'さんの記録を、':''}この端末とSupabaseの両方に保存します。最後にSupabaseに保存：${esc(sbWhen(SB.saved))}${SB.cfg.dirty?'（まだ保存していない記録があります）':''}</p>${kids}
   <div class="prow"><button class="ghost" id="sbNow">いま保存する</button><button class="ghost" id="sbOut">ログアウト</button></div>`)}
- return box(`<div class="prow"><button class="primary" id="sbRetry">もう一度つなぐ</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`)}
+ return box(`<div class="prow"><button class="primary" id="sbRetry">もう一度つなぐ</button><button class="ghost" id="sbOutE">ログインし直す</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`)}
 async function sbStart(){
  if(SB.mode==='frame')return;
- SB.cfg=sbGet();const c=SB.cfg;if(!c.url||!c.key)return sbSet('off');
+ SB.cfg=sbGet();const c=SB.cfg;if(c.url)c.url=String(c.url).replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,'');if(!c.url||!c.key)return sbSet('off');
  sbSet('busy');
  try{await sbLoadLib();
   if(!SB.cl)SB.cl=window.supabase.createClient(c.url,c.key,{auth:{storageKey:'ai-tutor-month-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const{data,error}=await SB.cl.auth.getSession();if(error)throw error;
-  if(!data.session)return sbSet('login','');
+  const{data,error}=await SB.cl.auth.getSession();
+  if(error||!data.session)return sbSet('login',SB.back==='ok'?'メールアドレスの確認ができました。「ログイン」をおしてください。':SB.back==='bad'?'確認のリンクは、もう使えないようです。メールアドレスとパスワードで「ログイン」をおしてください。':'',SB.back?'good':'');
   SB.email=data.session.user.email||'';await sbFamily()}
- catch(e){sbSet('err','つなげませんでした。ネットのつながりと、URLと鍵をたしかめてください。','bad')}}
+ catch(e){sbSet('err','つなげませんでした。ネットのつながりと、URLと鍵をたしかめてください。'+sbWhy(e),'bad')}}
 async function sbFamily(){
  const cl=SB.cl,c=SB.cfg;
  const{data:fam,error}=await cl.rpc('my_family_id');if(error)throw error;
@@ -1054,6 +1055,7 @@ async function sbFirst(){
   return sbSet('on',n?`この端末の記録（${n}問分）をSupabaseに入れました。`:'つながりました。','good')}
  if(c.rev==null){
   if(!sbN(S)||sbJ(r.state)===sbJ(S)){sbAdopt(r.state,r.rev);return sbSet('on','Supabaseの記録を読みこみました。','good')}
+  if(!sbN(r.state)){const rev=await sbUpd(S,null);if(rev==null)throw new Error('save');c.rev=rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();await sbRows(S);return sbSet('on',`この端末の記録（${sbN(S)}問分）をSupabaseに入れました。`,'good')}
   SB.choose={l:sbN(S),r:sbN(r.state),ld:sbLast(S),rd:sbLast(r.state),rev:r.rev,state:r.state};return sbSet('choose','')}
  if(r.rev!==c.rev&&!c.dirty){sbAdopt(r.state,r.rev);return sbSet('on','')}
  sbSet('on','');if(c.dirty)sbPush()}
@@ -1099,6 +1101,7 @@ async function sbAddChild(name,pin){
  const ins=await cl.from('members').insert({family_id:fam,kind:'child',display_name:name,grade:3});
  await cl.rpc('lock_parent');if(ins.error)throw ins.error;
  await sbFamily()}
+const sbWhy=e=>{const t=e&&(e.message||e.error_description||e.msg||e.code)||'';return t?`（${String(e.code||'').slice(0,20)} ${String(t).slice(0,120)}）`:''};
 const sbVal=id=>($(id)?.value||'').trim();
 function sbKeyBad(k){if(/^sb_secret_/.test(k))return'それは秘密の鍵（sb_secret_）です。ここには貼らないでください。';
  if(/^sb_publishable_[\w-]+$/.test(k))return'';
@@ -1108,11 +1111,12 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('#sbBox button');if(!b||b.disabled||SB.busy)return;
  const id=b.id,cl=SB.cl;
  try{
-  if(id==='sbCfg'){const url=sbVal('sbUrl').replace(/\/+$/,''),key=sbVal('sbKey');
+  if(id==='sbCfg'){const url=sbVal('sbUrl').replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,''),key=sbVal('sbKey').replace(/\s+/g,'');
    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))return sbSet('off','Project URL は https:// で始まり .supabase.co で終わるアドレスです。','bad');
    const bad=sbKeyBad(key);if(bad)return sbSet('off',bad,'bad');
    SB.cfg={...SB.cfg,url,key};SB.cl=null;sbPut();return sbStart()}
   if(id==='sbRetry'){SB.cl=null;return sbStart()}
+  if(id==='sbOutE'){try{if(cl)await cl.auth.signOut({scope:'local'})}catch(x){}return sbSet('login','')}
   if(id==='sbReset'){try{if(cl)await cl.auth.signOut({scope:'local'})}catch(x){}SB.cl=null;SB.cfg={};sbPut();return sbSet('off','')}
   if(id==='sbIn'||id==='sbUp'){const email=sbVal('sbEm'),password=$('sbPw')?.value||'';
    if(!/^\S+@\S+\.\S+$/.test(email))return sbSet('login','メールアドレスをたしかめてください。','bad');
@@ -1138,7 +1142,7 @@ document.addEventListener('click',async e=>{
    return sbSet('on',`この端末の記録（${sbN(S)}問分）をSupabaseに入れました。Supabaseにあった記録は、この端末に控えを残しました。`,'good')}
   if(id==='sbNow'){if(!SB.cfg.dirty){SB.cfg.dirty=true;sbPut()}return sbPush()}
   if(id==='sbOut'){if(SB.cfg.dirty)await sbPush();await cl.auth.signOut({scope:'local'});SB.kids=[];return sbSet('login','ログアウトしました。この端末の記録はそのまま残っています。','good')}
- }catch(x){SB.busy=false;sbSet(SB.mode==='busy'?'err':SB.mode,'うまくいきませんでした。もう一度ためしてください。','bad')}});
+ }catch(x){SB.busy=false;sbSet(SB.mode==='busy'?'err':SB.mode,'うまくいきませんでした。もう一度ためしてください。'+sbWhy(x),'bad')}});
 document.addEventListener('change',e=>{if(e.target.id==='sbMem'&&SB.mode==='on'){SB.cfg.member=e.target.value;SB.cfg.rev=null;SB.cfg.pushed=0;SB.cfg.dirty=false;sbPut();sbSet('busy');sbFirst().catch(()=>sbSet('err','読みこめませんでした。','bad'))}});
 window.addEventListener('pagehide',()=>sbPush());
 setInterval(()=>{if(view==='par'&&document.visibilityState==='visible')sbCheck()},60000);
