@@ -94,6 +94,9 @@ rt{font-size:.5em;font-weight:500}
 .faces button{background:var(--key);border:3px solid var(--line);padding:8px 12px;display:grid;justify-items:center;gap:2px;font-weight:800;font-size:15px}
 .faces button[aria-pressed=true]{border-color:var(--blue);background:var(--card)}
 .faces svg{width:54px;height:54px}
+.sbf label{display:block;font-size:14px;color:var(--sub);margin:8px 0 2px}
+.sbf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--key);color:inherit;width:100%;max-width:440px}
+.sbf .msg{font-size:16px;min-height:0}
 footer{max-width:1100px;margin:0 auto;padding:4px 16px 24px;color:var(--sub);font-size:13px}
 h2.p{font-size:clamp(22px,4vw,28px);line-height:1.2;margin:4px 0 6px}
 h3{font-size:19px;margin:18px 0 8px}
@@ -155,7 +158,7 @@ th{color:var(--sub);font-size:13px;font-weight:800}
 <main id="kid"></main>
 <main id="par" hidden></main>
 <div id="lock" class="lock" hidden></div>
-<footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っておらず、ログインもありません。記録はこのブラウザの中だけにあります。おうちの人の画面は4けたの暗証番号で開きます（番号はこの端末の中だけに保存します）。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。</footer>
+<footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っていません。記録はこのブラウザの中にあり、おうちの人画面からSupabaseにつなぐと、どの端末でも同じ記録になります。<span id="sbFoot"></span>おうちの人の画面は4けたの暗証番号で開きます（番号はこの端末の中だけに保存します）。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。</footer>
 <script>
 /*ENGINE-START*/
 const ENGINE=(()=>{
@@ -619,7 +622,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||S.v!==1)S=E.fresh(realToday());
 let view='kid',subj='en';
 const ui={entry:[],fi:0,msg:'',msgc:'',recOn:false,par:{subj:'en',st:'all'}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};sbSaved()};
 // ほかのタブ・前に開いたままの画面で記録が古くならないよう、保存されている最新の記録を読み直す
 const reload=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1){S=x;return true}}catch(e){}return false};
 const today=()=>E.addDays(realToday(),S.dayOff);
@@ -811,13 +814,14 @@ function parent(){
  const m=$('par'),d=today(),P=ui.par;
  const pm=ui.pinMsg;ui.pinMsg='';
  m.innerHTML=`${pm?`<p class="msg good" role="status">${esc(pm)}</p>`:''}<h2 class="p">1か月の記録</h2>
+ ${sbBox()}
  <p class="lead">きょう（試しの日付）は ${esc(fmtD(d))} です。1日の目安は各教科20分。こども画面には時間を出していません。</p>
- <div class="box"><h3 style="margin-top:0">試すための道具</h3>
+ ${SB&&SB.mode==='on'?'<p class="lead">Supabaseにつないでいる間は「試すための道具」と「全部の記録を消す」を出しません。お子さんの記録が変わってしまうためです。</p>':` <div class="box"><h3 style="margin-top:0">試すための道具</h3>
   <div class="prow"><span>日付：</span><button class="primary" data-adv="1">1日すすめる</button><button class="ghost" data-adv="7">7日すすめる</button><button class="ghost" id="dayReset"${S.dayOff?'':' disabled'}>端末の日付にもどす</button></div>
   <div class="prow"><span>自動で学習（正答率）：</span><select id="acc" aria-label="自動で学習するときの正答率"><option value=".9">よくできる 90%</option><option value=".7" selected>ふつう 70%</option><option value=".5">にがて 50%</option></select>
    <button class="ghost" data-sim="0">きょうの分だけ</button><button class="primary" data-sim="1">きょうの分をやって1日すすめる</button><button class="ghost" data-sim="7">7日分</button><button class="ghost" data-sim="30">30日目まで</button></div>
   <div class="prow"><span>20分の決まり：</span><button class="ghost" id="ff">時間を5分すすめる</button><span>（すすめた合計 ${Math.round(S.msOff/60000)}分）</span></div>
-  <p class="lead" style="margin:0">自動の学習は、問題ごとに結果をくじ引きで決めて記録します（記録に「自動」と出ます）。もどした日付より先の記録は、そのまま残ります。</p></div>
+  <p class="lead" style="margin:0">自動の学習は、問題ごとに結果をくじ引きで決めて記録します（記録に「自動」と出ます）。もどした日付より先の記録は、そのまま残ります。</p></div>`}
  ${ORDER.map(k=>summary(k,d)).join('')}
  <h3 class="sec">学習カレンダー</h3>${calendar()}
  <h3 class="sec">問題ごとの状態</h3>
@@ -833,8 +837,8 @@ function parent(){
  <li>7・14・21・28日目は「まとめの日」（その週のにがてチャレンジ。あたらしい問題は、前の日までに出しきれなかったものを3つまで）。29・30日目は「そうふくしゅう」で、まだ出していない問題があれば出しきります。</li><li>復習が上限より5つ以上あふれている日は、あたらしい問題を2つへらして、たまった復習を先にします。</li>
  <li>17分をこえたら、あたらしい問題をやめて「もう一回」に進みます。20分でおわりです。出せなかったあたらしい問題は、次の日に出します。</li>
  <li>学習日は、学習した日だけ数えます。休んだ日があっても、内容は飛ばしません。復習の日付はカレンダーの日付で数えます。</li></ul>
- <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変える</button><button class="ghost" id="rs">全部の記録を消す</button>
- <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span></div>
+ <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変える</button>${SB&&SB.mode==='on'?'':`<button class="ghost" id="rs">全部の記録を消す</button>
+ <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span>`}</div>
  <p class="lead">この記録は、あとで記録の入れ物（Supabase）に移すときの形です（問題ごとの状態、日ごとの学習、1問ずつの結果）。</p>`}
 function summary(k,d){
  const c=E.counts(S,k),tot=E.BY[k].length,fc=E.forecast(S,k,d,8),mx=Math.max(1,...fc.map(x=>x.count));
@@ -894,7 +898,7 @@ function drawLock(fs){
  <div class="prow" style="justify-content:center;margin-bottom:0">${lk.mode==='enter'?'<button class="ghost" id="lkForgot">番号を忘れた</button>':''}<button class="ghost" id="lkCancel">やめる</button></div></div>`;
  const f=(fs&&L.querySelector(fs+':not(:disabled)'))||L.querySelector('#lkCancel');f?.focus();
  if(w)lkTimer=setTimeout(()=>drawLock(fs),1000)}
-function unlocked(msg){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';reload();view='par';ui.pinMsg=msg;render();$('tPar').focus()}
+function unlocked(msg){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';reload();sbCheck();view='par';ui.pinMsg=msg;render();$('tPar').focus()}
 async function lockSubmit(fs){
  const v=lk.buf;lk.buf='';
  if(lk.mode==='forgot'){
@@ -971,9 +975,175 @@ document.addEventListener('click',e=>{
  if(b.id==='rsY'){S=E.fresh(realToday());view='kid';resetUi();save();return render()}
 });
 window.addEventListener('storage',e=>{if(e.key===KEY&&reload()){if(view==='par')render();else{resetUi();render()}}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!lk.mode){const before=JSON.stringify(S);if(reload()&&JSON.stringify(S)!==before){resetUi();render()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sbPush();if(document.visibilityState==='visible')sbCheck();if(document.visibilityState==='visible'&&!lk.mode){const before=JSON.stringify(S);if(reload()&&JSON.stringify(S)!==before){resetUi();render()}}});
 document.addEventListener('change',e=>{if(e.target.id==='pS'){ui.par.subj=e.target.value;render()}if(e.target.id==='pT'){ui.par.st=e.target.value;render()}});
+
+// ---------- どの端末でも同じ記録（Supabase） ----------
+// 接続の設定（URL と公開してよい鍵）はおうちの人がこの画面で貼り、この端末に保存する。
+// 記録はまるごと month_states に1行、あわせて card_states / card_sessions / card_reviews にも入れる。
+var SB;
+const SBK='ai-tutor-month-sb',SBV='2.120.0',BKP='ai-tutor-month-v1-backup-';
+const sbGet=()=>{try{return JSON.parse(localStorage.getItem(SBK))||{}}catch(e){return{}}};
+const sbPut=()=>{try{localStorage.setItem(SBK,JSON.stringify(SB.cfg))}catch(e){}};
+const sbJ=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
+const sbN=st=>(st&&st.log||[]).length;
+const sbLast=st=>{let m=0;for(const l of (st&&st.log)||[])if(l.at>m)m=l.at;for(const x of Object.values((st&&st.ses)||{})){if(x.ended>m)m=x.ended;if(x.started>m)m=x.started}return m};
+const sbWhen=t=>{if(!t)return'－';const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+SB={mode:inFrame?'frame':'off',msg:'',msgc:'',cl:null,cfg:sbGet(),busy:false,t:null,gen:0,kids:[],choose:null,email:'',saved:0};
+if(!SB.cfg.url&&/access_token=|error_description=/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function sbLoadLib(){return new Promise((ok,ng)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SBV}/dist/umd/supabase.js`;s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
+function sbSet(mode,msg,msgc){const was=SB.mode==='on';SB.mode=mode;if(msg!=null){SB.msg=msg;SB.msgc=msgc||''}if(was!==(mode==='on')&&view==='par')render();else sbDraw()}
+function sbDraw(){const b=$('sbBox');if(b)b.outerHTML=sbBox();const f=$('sbFoot');if(f)f.textContent=SB.mode==='on'?'（いまはSupabaseにつながっています。）':''}
+function sbBox(){
+ const M=SB.msg?`<p class="msg ${SB.msgc}" role="status">${esc(SB.msg)}</p>`:'<p class="msg" role="status"></p>';
+ const h='<h3 style="margin-top:0">どの端末でも同じ記録にする（Supabase）</h3>';
+ const box=x=>`<div class="box sbf" id="sbBox">${h}${x}${M}</div>`;
+ const m=SB.mode;
+ if(m==='frame')return box('<p class="lead" style="margin:0">この画面（claude.ai）からは、Supabaseにつなげません。どの端末でも同じ記録にするときは、GitHubの公開ページを使ってください。この画面の記録は、このブラウザの中だけにあります。</p>');
+ if(m==='off')return box(`<p class="lead">Supabaseのプロジェクトのアドレスと、公開してよい鍵（sb_publishable_ で始まる鍵）を貼ります。端末ごとに1回だけです。sb_secret_ で始まる鍵は貼らないでください。</p>
+  <label for="sbUrl">Project URL（https:// で始まり .supabase.co で終わる）</label><input id="sbUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+  <label for="sbKey">Publishable key</label><input id="sbKey" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_...">
+  <div class="prow"><button class="primary" id="sbCfg">保存してつなぐ</button></div>`);
+ if(m==='busy')return box('<p class="lead" style="margin:0">つないでいます…</p>');
+ if(m==='login')return box(`<p class="lead">おうちの人のメールアドレスとパスワードでログインします。はじめての家族は「はじめて登録する」をおします。</p>
+  <label for="sbEm">メールアドレス</label><input id="sbEm" type="email" autocomplete="username">
+  <label for="sbPw">パスワード（8文字以上）</label><input id="sbPw" type="password" autocomplete="current-password">
+  <div class="prow"><button class="primary" id="sbIn">ログイン</button><button class="ghost" id="sbUp">はじめて登録する</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`);
+ if(m==='family'||m==='child')return box(`<p class="lead">${m==='family'?'家族を作ります。':'こどもを足します。'}暗証番号は、Supabaseで家族の設定を変えるときに使います。いまのおうちの人画面と同じ番号にすると覚えやすいです。</p>
+  <label for="sbKid">こどもの呼び名（本名でなくてよい）</label><input id="sbKid" type="text" autocomplete="off" maxlength="20">
+  <label for="sbPin">暗証番号（4けた）</label><input id="sbPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="prow"><button class="primary" id="${m==='family'?'sbFam':'sbAdd'}">${m==='family'?'家族を作る':'こどもを足す'}</button><button class="ghost" id="sbOut">ログアウト</button></div>`);
+ if(m==='choose'&&SB.choose){const c=SB.choose;return box(`<p class="lead">この端末と、Supabaseの両方に記録があります。どちらを使いますか？ 使わなかった方も、この端末の中に控えを残します。</p>
+  <div class="prow"><button class="${c.l>=c.r?'primary':'ghost'}" id="sbUseL">この端末の記録（${c.l}問分・最後 ${esc(sbWhen(c.ld))}）</button><button class="${c.r>c.l?'primary':'ghost'}" id="sbUseR">Supabaseの記録（${c.r}問分・最後 ${esc(sbWhen(c.rd))}）</button></div>`)}
+ if(m==='on'){const kids=SB.kids.length>1?`<label for="sbMem">こども</label><select id="sbMem">${SB.kids.map(k=>`<option value="${esc(k.id)}"${k.id===SB.cfg.member?' selected':''}>${esc(k.display_name)}</option>`).join('')}</select>`:'';
+  return box(`<p class="lead" style="margin:0">つながっています（${esc(SB.email)}）。${SB.kids.length===1?esc(SB.kids[0].display_name)+'さんの記録を、':''}この端末とSupabaseの両方に保存します。最後にSupabaseに保存：${esc(sbWhen(SB.saved))}${SB.cfg.dirty?'（まだ保存していない記録があります）':''}</p>${kids}
+  <div class="prow"><button class="ghost" id="sbNow">いま保存する</button><button class="ghost" id="sbOut">ログアウト</button></div>`)}
+ return box(`<div class="prow"><button class="primary" id="sbRetry">もう一度つなぐ</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`)}
+async function sbStart(){
+ if(SB.mode==='frame')return;
+ SB.cfg=sbGet();const c=SB.cfg;if(!c.url||!c.key)return sbSet('off');
+ sbSet('busy');
+ try{await sbLoadLib();
+  if(!SB.cl)SB.cl=window.supabase.createClient(c.url,c.key,{auth:{storageKey:'ai-tutor-month-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const{data,error}=await SB.cl.auth.getSession();if(error)throw error;
+  if(!data.session)return sbSet('login','');
+  SB.email=data.session.user.email||'';await sbFamily()}
+ catch(e){sbSet('err','つなげませんでした。ネットのつながりと、URLと鍵をたしかめてください。','bad')}}
+async function sbFamily(){
+ const cl=SB.cl,c=SB.cfg;
+ const{data:fam,error}=await cl.rpc('my_family_id');if(error)throw error;
+ if(!fam)return sbSet('family','');
+ const r=await cl.from('members').select('id,display_name').eq('kind','child').order('created_at');if(r.error)throw r.error;
+ SB.kids=r.data||[];if(!SB.kids.length)return sbSet('child','');
+ const k=SB.kids.find(x=>x.id===c.member)||SB.kids[0];
+ if(c.member!==k.id||c.fam!==fam){c.member=k.id;c.fam=fam;c.rev=null;c.pushed=0;c.dirty=false}
+ sbPut();await sbFirst()}
+function sbBackup(st){if(!sbN(st))return;try{const ks=Object.keys(localStorage).filter(k=>k.startsWith(BKP)).sort();while(ks.length>=3)localStorage.removeItem(ks.shift());localStorage.setItem(BKP+Date.now(),JSON.stringify(st))}catch(e){}}
+function sbAdopt(st,rev){
+ if(!st||st.v!==1)return;
+ if(sbJ(S)!==sbJ(st))sbBackup(S);
+ S=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const c=SB.cfg;c.rev=rev;c.pushed=sbN(st);c.dirty=false;sbPut();SB.saved=Date.now();resetUi();render()}
+async function sbFirst(){
+ const cl=SB.cl,c=SB.cfg;
+ const{data:r,error}=await cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(error)throw error;
+ if(!r){const n=sbN(S);
+  const ins=await cl.from('month_states').insert({member_id:c.member,family_id:c.fam,state:S}).select('rev').single();
+  if(ins.error){if(ins.error.code==='23505')return sbFirst();throw ins.error}
+  c.rev=ins.data.rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();await sbRows(S);
+  return sbSet('on',n?`この端末の記録（${n}問分）をSupabaseに入れました。`:'つながりました。','good')}
+ if(c.rev==null){
+  if(!sbN(S)||sbJ(r.state)===sbJ(S)){sbAdopt(r.state,r.rev);return sbSet('on','Supabaseの記録を読みこみました。','good')}
+  SB.choose={l:sbN(S),r:sbN(r.state),ld:sbLast(S),rd:sbLast(r.state),rev:r.rev,state:r.state};return sbSet('choose','')}
+ if(r.rev!==c.rev&&!c.dirty){sbAdopt(r.state,r.rev);return sbSet('on','')}
+ sbSet('on','');if(c.dirty)sbPush()}
+function sbSaved(){if(!SB||SB.mode==='frame'||!SB.cfg.member)return;SB.gen++;if(!SB.cfg.dirty){SB.cfg.dirty=true;sbPut()}if(SB.mode!=='on')return;clearTimeout(SB.t);SB.t=setTimeout(sbPush,20000)}
+async function sbUpd(st,rev){let q=SB.cl.from('month_states').update({state:st}).eq('member_id',SB.cfg.member);if(rev!=null)q=q.eq('rev',rev);const{data,error}=await q.select('rev');if(error)throw error;return data&&data[0]?data[0].rev:null}
+async function sbPush(){
+ if(!SB||SB.mode!=='on'||SB.busy||!SB.cfg.dirty)return;
+ clearTimeout(SB.t);SB.busy=true;const c=SB.cfg,g=SB.gen,st=S;
+ try{let rev=await sbUpd(st,c.rev);
+  if(rev==null){// ほかの端末が先に保存していた
+   const{data:r,error}=await SB.cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(error)throw error;
+   if(r&&sbLast(r.state)>sbLast(st)){SB.busy=false;sbAdopt(r.state,r.rev);return sbSet('on','ほかの端末の新しい記録を読みこみました。','good')}
+   if(r){sbBackup(r.state);rev=await sbUpd(st,r.rev)}
+   if(rev==null)throw new Error('conflict')}
+  c.rev=rev;if(SB.gen===g)c.dirty=false;sbPut();SB.saved=Date.now();
+  await sbRows(st);
+  if(SB.msgc==='bad')SB.msg='';sbDraw();
+  if(c.dirty)SB.t=setTimeout(sbPush,20000)}
+ catch(e){SB.msg='まだSupabaseに保存できていません。ネットにつながると保存します。';SB.msgc='bad';sbDraw();SB.t=setTimeout(sbPush,60000)}
+ finally{SB.busy=false}}
+async function sbRows(st){
+ const cl=SB.cl,c=SB.cfg,add=x=>({...x,family_id:c.fam,member_id:c.member});
+ try{const R=E.exportRows(st);
+  const cs=R.card_states.filter(x=>x.subject).map(add);
+  if(cs.length){const{error}=await cl.from('card_states').upsert(cs,{onConflict:'member_id,card_id'});if(error)throw error}
+  const ss=R.study_sessions.filter(x=>x.subject).map(add);
+  if(ss.length){const{error}=await cl.from('card_sessions').upsert(ss,{onConflict:'member_id,subject,study_date'});if(error)throw error}
+  const from=Math.min(c.pushed||0,R.card_reviews.length);
+  const rv=R.card_reviews.slice(from).filter(x=>x.subject).map(add);
+  for(let i=0;i<rv.length;i+=500){const{error}=await cl.from('card_reviews').upsert(rv.slice(i,i+500),{onConflict:'member_id,card_id,answered_at',ignoreDuplicates:true});if(error)throw error}
+  c.pushed=R.card_reviews.length;sbPut()}
+ catch(e){/* 表の行は次の保存でもう一度送る */}}
+async function sbCheck(){
+ if(!SB||SB.mode!=='on'||SB.busy)return;
+ if(SB.cfg.dirty)return sbPush();
+ try{const c=SB.cfg;const{data,error}=await SB.cl.from('month_states').select('rev').eq('member_id',c.member).maybeSingle();if(error||!data||data.rev===c.rev)return;
+  const r=await SB.cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(r.error||!r.data)return;
+  if(!SB.cfg.dirty&&!SB.busy)sbAdopt(r.data.state,r.data.rev)}catch(e){}}
+async function sbAddChild(name,pin){
+ const cl=SB.cl;
+ const u=await cl.rpc('unlock_parent',{pin});if(u.error)throw u.error;if(!u.data)return sbSet(SB.mode,'暗証番号がちがいます。','bad');
+ const fam=(await cl.rpc('my_family_id')).data;
+ const ins=await cl.from('members').insert({family_id:fam,kind:'child',display_name:name,grade:3});
+ await cl.rpc('lock_parent');if(ins.error)throw ins.error;
+ await sbFamily()}
+const sbVal=id=>($(id)?.value||'').trim();
+function sbKeyBad(k){if(/^sb_secret_/.test(k))return'それは秘密の鍵（sb_secret_）です。ここには貼らないでください。';
+ if(/^sb_publishable_[\w-]+$/.test(k))return'';
+ if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k)){try{const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(p.role==='anon')return''}catch(e){}return'それは秘密の鍵かもしれません。sb_publishable_ で始まる鍵を貼ってください。'}
+ return'sb_publishable_ で始まる鍵を貼ってください。'}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#sbBox button');if(!b||b.disabled||SB.busy)return;
+ const id=b.id,cl=SB.cl;
+ try{
+  if(id==='sbCfg'){const url=sbVal('sbUrl').replace(/\/+$/,''),key=sbVal('sbKey');
+   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))return sbSet('off','Project URL は https:// で始まり .supabase.co で終わるアドレスです。','bad');
+   const bad=sbKeyBad(key);if(bad)return sbSet('off',bad,'bad');
+   SB.cfg={...SB.cfg,url,key};SB.cl=null;sbPut();return sbStart()}
+  if(id==='sbRetry'){SB.cl=null;return sbStart()}
+  if(id==='sbReset'){try{if(cl)await cl.auth.signOut({scope:'local'})}catch(x){}SB.cl=null;SB.cfg={};sbPut();return sbSet('off','')}
+  if(id==='sbIn'||id==='sbUp'){const email=sbVal('sbEm'),password=$('sbPw')?.value||'';
+   if(!/^\S+@\S+\.\S+$/.test(email))return sbSet('login','メールアドレスをたしかめてください。','bad');
+   if(password.length<8)return sbSet('login','パスワードは8文字以上にしてください。','bad');
+   SB.busy=true;sbSet('busy');
+   if(id==='sbUp'){const{data,error}=await cl.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});SB.busy=false;
+    if(error)return sbSet('login','登録できませんでした：'+error.message,'bad');
+    if(!data.session)return sbSet('login','確認のメールを送りました。メールのリンクをおしてから、ここで「ログイン」をおしてください。','good');
+    SB.email=email;return sbFamily()}
+   const{data,error}=await cl.auth.signInWithPassword({email,password});SB.busy=false;
+   if(error)return sbSet('login',/confirm/i.test(error.message)?'メールの確認がまだです。届いたメールのリンクをおしてから、もう一度ログインしてください。':'メールアドレスかパスワードがちがいます。','bad');
+   SB.email=data.user?.email||email;return sbFamily()}
+  if(id==='sbFam'||id==='sbAdd'){const name=sbVal('sbKid'),pin=sbVal('sbPin');
+   if(!name)return sbSet(SB.mode,'こどもの呼び名を入れてください。','bad');
+   if(!/^\d{4}$/.test(pin))return sbSet(SB.mode,'暗証番号は4けたの数字です。','bad');
+   const mode=SB.mode;SB.busy=true;sbSet('busy');
+   try{if(id==='sbFam'){const r=await cl.rpc('create_family',{family_name:'わが家',parent_name:'おうちの人',pin});if(r.error)throw r.error}
+    SB.mode=mode;await sbAddChild(name,pin)}finally{SB.busy=false}return}
+  if(id==='sbUseL'||id==='sbUseR'){const ch=SB.choose;SB.choose=null;
+   if(id==='sbUseR'){SB.mode='on';sbAdopt(ch.state,ch.rev);return sbSet('on','Supabaseの記録を読みこみました。この端末の記録は控えに残しました。','good')}
+   SB.busy=true;sbBackup(ch.state);const rev=await sbUpd(S,null);SB.busy=false;if(rev==null)throw new Error('save');
+   const c=SB.cfg;c.rev=rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();SB.mode='on';await sbRows(S);
+   return sbSet('on',`この端末の記録（${sbN(S)}問分）をSupabaseに入れました。Supabaseにあった記録は、この端末に控えを残しました。`,'good')}
+  if(id==='sbNow'){if(!SB.cfg.dirty){SB.cfg.dirty=true;sbPut()}return sbPush()}
+  if(id==='sbOut'){if(SB.cfg.dirty)await sbPush();await cl.auth.signOut({scope:'local'});SB.kids=[];return sbSet('login','ログアウトしました。この端末の記録はそのまま残っています。','good')}
+ }catch(x){SB.busy=false;sbSet(SB.mode==='busy'?'err':SB.mode,'うまくいきませんでした。もう一度ためしてください。','bad')}});
+document.addEventListener('change',e=>{if(e.target.id==='sbMem'&&SB.mode==='on'){SB.cfg.member=e.target.value;SB.cfg.rev=null;SB.cfg.pushed=0;SB.cfg.dirty=false;sbPut();sbSet('busy');sbFirst().catch(()=>sbSet('err','読みこめませんでした。','bad'))}});
+window.addEventListener('pagehide',()=>sbPush());
+setInterval(()=>{if(view==='par'&&document.visibilityState==='visible')sbCheck()},60000);
 render();
+sbStart();
 }
 </script>
 </body>
