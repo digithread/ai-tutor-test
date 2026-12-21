@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
+<title>【検証用 A あたたかく、すっきり】英語・算数・国語 1か月の予行演習</title>
+<meta name="claude:search" content="4月からのAI家庭教師の予行演習として、英語（基本の単語と短い英文）、算数（小学3年生）、国語（小学3年生向けに新しく作った物語・説明文・詩・俳句の読みとり、漢字、ことば）を1か月（30学習日）分、毎日20分ずつ学べる練習ページ。問題ごとに、できた・ヒントでできた・できなかったを記録し、エビングハウスの忘却曲線にそって1日後・3日後・7日後・14日後・30日後に出し直す。おうちの人の画面で、問題ごとの状態、次の復習日、学習カレンダー、にがてな問題を見られる。日付を進めたり自動で学習させたりして、1か月分の動きを試せる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Klee+One:wght@400;600&family=Andika:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* デザイン（2026-12-21）：明るいときは「学習ノート（方眼紙＋赤ペン）」、暗いときは「黒板」。
+   見出し=Zen Maru Gothic、問題と文章=Klee One（教科書に近い字の形）、英語=Andika（読み書きを習う子ども向けの字形）。
+   教科ごとの色はノートの表紙のように：えいご=みどり、さんすう=あお、こくご=かきいろ。 */
+:root{color-scheme:light dark;
+--paper:light-dark(#fbf7ee,#1d3530);--grid:light-dark(rgb(70 120 190/.13),rgb(255 255 255/.06));
+--bg:var(--paper);--ink:light-dark(#1f2a44,#eef0e4);--sub:light-dark(#5b6478,#b8c4b6);--mute:light-dark(#aab0bd,#6d8277);
+--red:light-dark(#d63c2a,#ff9a8b);--ok:light-dark(#2e7d4f,#a3e6b0);--hintc:light-dark(#a8670f,#f3d36b);
+--card:light-dark(#ffffff,#264239);--line:light-dark(#ddd5c4,#41605a);--key:light-dark(#ffffff,#2c4a42);
+--tape:light-dark(#ffd54a,#f3d36b);--onTape:#1f2a44;--coral:var(--red);
+--en:light-dark(#2f7d5b,#9be3b0);--math:light-dark(#2a5db0,#9cc8ff);--ja:light-dark(#c25a24,#ffb68f);
+--acc:var(--en);--onblue:light-dark(#ffffff,#12261f);--reddeep:color-mix(in srgb,var(--red) 72%,#000);
+--hand:"Klee One","Zen Maru Gothic",sans-serif;--round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+body[data-s=math]{--acc:var(--math)}body[data-s=ja]{--acc:var(--ja)}
+body{--blue:var(--acc);--deep:color-mix(in srgb,var(--acc) 72%,#000)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:500 17px/1.65 var(--round);overflow-x:clip;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 16px;-webkit-tap-highlight-color:transparent}
+select{background:var(--key);border:2px solid var(--line);min-height:44px;padding:6px 10px;border-radius:10px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+/* おしたときに沈むボタン */
+.go,.hint,.next,.listen button,.primary,.danger,.lock .pad button.primary{box-shadow:0 4px 0 var(--sh,var(--deep));transition:transform .06s,box-shadow .06s}
+.go:active:not(:disabled),.hint:active:not(:disabled),.next:active:not(:disabled),.listen button:active,.primary:active,.danger:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh,var(--deep))}
+/* 上の帯：ノートの表紙と見出しシール */
+header{background:var(--paper);color:var(--ink);padding:14px 16px 0;border-bottom:5px solid var(--acc);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:3px;background:var(--acc);opacity:.35}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(26px,6.4vw,38px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+h1 small{display:block;font:600 15px/1.4 var(--hand);color:var(--sub);letter-spacing:0;margin-top:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.top .tabs{border:2px solid var(--line);background:var(--card);padding:3px;border-radius:999px}
+.top .tabs button{background:none;color:var(--sub);min-height:40px;font-weight:700;font-size:15px;border-radius:999px;padding:4px 14px}
+.top .tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.subj{margin-top:14px;gap:4px;flex-wrap:nowrap;align-items:flex-end}
+.subj button{--c:var(--en);flex:1;max-width:190px;background:color-mix(in srgb,var(--c) 14%,var(--paper));color:var(--c);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-bottom:0;border-radius:14px 14px 0 0;min-height:52px;font-weight:900;font-size:18px;padding:6px 8px 5px;line-height:1.2}
+.subj button[data-s=math]{--c:var(--math)}.subj button[data-s=ja]{--c:var(--ja)}
+.subj button[aria-pressed=true]{background:var(--c);color:var(--onblue);border-color:var(--c);min-height:60px}
+.subj button small{display:block;font-size:12px;font-weight:700;line-height:1.3;opacity:.85}
+.dots{display:flex;flex-wrap:wrap;gap:4px;padding:10px 0 12px}
+.dots:empty{padding:0}
+.dots span{min-height:28px;min-width:28px;padding:0 4px;border-radius:6px;background:var(--card);border:2px solid var(--line);color:var(--sub);font:700 12px/1 var(--round);display:grid;place-items:center}
+.dots span.ok{border-color:var(--red);color:var(--red);border-radius:50%}
+.dots span.hint{border-color:var(--hintc);color:var(--hintc);background:color-mix(in srgb,var(--tape) 30%,var(--card))}
+.dots span.ng{border-color:var(--mute);color:var(--mute);background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--mute) 35%,transparent) 5px 6px)}
+.dots span.cut{opacity:.35;border-style:dashed}
+.dots span.cur{border-color:var(--acc);background:var(--acc);color:var(--onblue)}
+main{max-width:1100px;margin:0 auto;padding:26px 16px 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.num{font-size:15px;color:var(--sub);font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 9px;margin-inline-start:8px;background:var(--tape);color:var(--onTape);transform:rotate(-1.5deg)}
+.tag.rev{background:color-mix(in srgb,var(--acc) 20%,var(--card));color:var(--ink)}.tag.again{background:color-mix(in srgb,var(--red) 22%,var(--card));color:var(--ink)}.tag.new{background:var(--tape);color:var(--onTape)}
+.q{font:600 clamp(21px,3.6vw,26px)/1.75 var(--hand);margin:6px 0 14px}
+.big{font-size:clamp(40px,9vw,60px);font-weight:900;margin:6px 0 14px;line-height:1.2;letter-spacing:.02em}
+.emo{font-size:64px;line-height:1.1;margin:4px 0}
+.en{font-family:Andika,"Zen Maru Gothic",sans-serif}
+.fields{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:4px}
+.fields .t{font-size:22px;font-weight:900;color:var(--acc)}
+.fbox{background:var(--card);border:3px solid var(--line);border-radius:10px;min-height:68px;min-width:96px;font-size:36px;font-weight:900;padding:4px 12px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12px 12px}
+.fbox[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.fbox .ph{font-size:15px;color:var(--sub);font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pad button{background:var(--key);border:2px solid var(--line);border-bottom-width:5px;font-size:28px;font-weight:900;min-height:60px;border-radius:12px}
+.pad button:active{border-bottom-width:2px;transform:translateY(3px)}
+.pad button.sm{font-size:17px;font-weight:700}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.acts.one{grid-template-columns:minmax(0,1fr)}
+.acts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.go{--sh:var(--reddeep);background:var(--red);color:light-dark(#fff,#2a1210);font-size:23px;font-weight:900;min-height:62px}
+.hint{--sh:color-mix(in srgb,var(--tape) 60%,#000);background:var(--tape);color:var(--onTape);font-size:19px;font-weight:900;min-height:62px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:8px}
+.opt .o{flex:1;background:var(--key);border:2px solid var(--line);border-bottom-width:5px;font-size:21px;font-weight:700;text-align:start;min-height:62px;padding:10px 16px;border-radius:12px}
+.opt .o.tried{border-color:var(--mute);opacity:.5;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.opt .o.right{background:var(--card);border-color:var(--red);color:var(--ink);opacity:1;box-shadow:inset 0 0 0 2px var(--red)}
+.opt .sp{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;min-width:62px;font-size:22px;border-radius:12px}
+.listen{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.listen button{background:var(--acc);color:var(--onblue);font-size:20px;font-weight:900;min-height:56px}
+.listen button.slow{--sh:var(--line);background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.msg{margin:6px 0 12px;font:600 21px/1.6 var(--hand);min-height:1.6em}
+#kid .msg{display:flex;align-items:center;gap:10px}
+.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}#kid .msg.good{color:var(--red)}#kid .msg.bad{color:var(--ink)}
+#kid .msg.good:not(:empty)::before{content:"";flex:none;width:2.4em;height:2.4em;background:var(--red);-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23d63c2a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M90.0 50.0 L91.8 52.9 L93.3 56.1 L94.2 59.4 L94.5 62.8 L94.1 66.0 L92.9 69.1 L91.0 71.8 L88.6 74.1 L85.7 75.9 L82.5 77.3 L79.1 78.1 L77.7 80.8 L76.6 84.1 L75.1 87.2 L73.0 89.9 L70.5 92.1 L67.6 93.6 L64.4 94.4 L61.1 94.4 L57.7 93.8 L54.5 92.6 L51.4 90.9 L48.6 90.9 L45.5 92.6 L42.3 93.8 L38.9 94.4 L35.6 94.4 L32.4 93.6 L29.5 92.1 L27.0 89.9 L24.9 87.2 L23.4 84.1 L22.3 80.8 L20.9 78.1 L17.5 77.3 L14.3 75.9 L11.4 74.1 L9.0 71.8 L7.1 69.1 L5.9 66.0 L5.5 62.8 L5.8 59.4 L6.7 56.1 L8.2 52.9 L10.0 50.0 L8.2 47.1 L6.7 43.9 L5.8 40.6 L5.5 37.2 L5.9 34.0 L7.1 30.9 L9.0 28.2 L11.4 25.9 L14.3 24.1 L17.5 22.7 L20.9 21.9 L22.3 19.2 L23.4 15.9 L24.9 12.8 L27.0 10.1 L29.5 7.9 L32.4 6.4 L35.6 5.6 L38.9 5.6 L42.3 6.2 L45.5 7.4 L48.6 9.1 L51.4 9.1 L54.5 7.4 L57.7 6.2 L61.1 5.6 L64.4 5.6 L67.6 6.4 L70.5 7.9 L73.0 10.1 L75.1 12.8 L76.6 15.9 L77.7 19.2 L79.1 21.9 L82.5 22.7 L85.7 24.1 L88.6 25.9 L91.0 28.2 L92.9 30.9 L94.1 34.0 L94.5 37.2 L94.2 40.6 L93.3 43.9 L91.8 47.1 L90.0 50.0Z'/><path d='M54.0 50.0 L54.2 50.7 L54.2 51.5 L54.1 52.4 L53.8 53.2 L53.4 54.0 L52.8 54.8 L52.0 55.4 L51.0 55.9 L50.0 56.3 L48.9 56.4 L47.7 56.4 L46.5 56.1 L45.3 55.6 L44.2 54.9 L43.2 53.9 L42.4 52.8 L41.8 51.4 L41.4 50.0 L41.3 48.5 L41.5 46.9 L41.9 45.3 L42.6 43.8 L43.7 42.4 L44.9 41.2 L46.5 40.3 L48.2 39.5 L50.0 39.1 L51.9 39.0 L53.9 39.3 L55.8 39.9 L57.7 40.9 L59.3 42.2 L60.7 43.8 L61.9 45.7 L62.7 47.8 L63.2 50.0 L63.2 52.3 L62.9 54.7 L62.1 57.0 L60.9 59.1 L59.3 61.1 L57.4 62.7 L55.1 64.1 L52.6 65.0 L50.0 65.5 L47.3 65.5 L44.5 65.0 L41.9 64.1 L39.4 62.6 L37.2 60.8 L35.3 58.5 L33.8 55.9 L32.8 53.0 L32.2 50.0 L32.3 46.9 L32.8 43.7 L34.0 40.7 L35.6 37.9 L37.8 35.4 L40.4 33.3 L43.3 31.6 L46.6 30.5 L50.0 29.9 L53.5 30.0 L57.0 30.7 L60.4 32.0 L63.5 33.9 L66.3 36.3 L68.7 39.2 L70.5 42.5 L71.8 46.2 L72.4 50.0 L72.3 53.9 L71.5 57.8 L70.0 61.6 L67.9 65.0 L65.2 68.1 L61.9 70.7 L58.3 72.7 L54.2 74.0 L50.0 74.6 L45.7 74.5 L41.4 73.6 L37.3 72.0 L33.5 69.7 L30.1 66.7 L27.3 63.1 L25.2 59.0 L23.7 54.6 L23.1 50.0 L23.2 45.3 L24.2 40.6 L26.0 36.1 L28.6 32.0 L31.9 28.4 L35.8 25.3 L40.2 23.0 L45.0 21.5 L50.0 20.8 L55.1 21.0 L60.2 22.0'/></g></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23d63c2a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M90.0 50.0 L91.8 52.9 L93.3 56.1 L94.2 59.4 L94.5 62.8 L94.1 66.0 L92.9 69.1 L91.0 71.8 L88.6 74.1 L85.7 75.9 L82.5 77.3 L79.1 78.1 L77.7 80.8 L76.6 84.1 L75.1 87.2 L73.0 89.9 L70.5 92.1 L67.6 93.6 L64.4 94.4 L61.1 94.4 L57.7 93.8 L54.5 92.6 L51.4 90.9 L48.6 90.9 L45.5 92.6 L42.3 93.8 L38.9 94.4 L35.6 94.4 L32.4 93.6 L29.5 92.1 L27.0 89.9 L24.9 87.2 L23.4 84.1 L22.3 80.8 L20.9 78.1 L17.5 77.3 L14.3 75.9 L11.4 74.1 L9.0 71.8 L7.1 69.1 L5.9 66.0 L5.5 62.8 L5.8 59.4 L6.7 56.1 L8.2 52.9 L10.0 50.0 L8.2 47.1 L6.7 43.9 L5.8 40.6 L5.5 37.2 L5.9 34.0 L7.1 30.9 L9.0 28.2 L11.4 25.9 L14.3 24.1 L17.5 22.7 L20.9 21.9 L22.3 19.2 L23.4 15.9 L24.9 12.8 L27.0 10.1 L29.5 7.9 L32.4 6.4 L35.6 5.6 L38.9 5.6 L42.3 6.2 L45.5 7.4 L48.6 9.1 L51.4 9.1 L54.5 7.4 L57.7 6.2 L61.1 5.6 L64.4 5.6 L67.6 6.4 L70.5 7.9 L73.0 10.1 L75.1 12.8 L76.6 15.9 L77.7 19.2 L79.1 21.9 L82.5 22.7 L85.7 24.1 L88.6 25.9 L91.0 28.2 L92.9 30.9 L94.1 34.0 L94.5 37.2 L94.2 40.6 L93.3 43.9 L91.8 47.1 L90.0 50.0Z'/><path d='M54.0 50.0 L54.2 50.7 L54.2 51.5 L54.1 52.4 L53.8 53.2 L53.4 54.0 L52.8 54.8 L52.0 55.4 L51.0 55.9 L50.0 56.3 L48.9 56.4 L47.7 56.4 L46.5 56.1 L45.3 55.6 L44.2 54.9 L43.2 53.9 L42.4 52.8 L41.8 51.4 L41.4 50.0 L41.3 48.5 L41.5 46.9 L41.9 45.3 L42.6 43.8 L43.7 42.4 L44.9 41.2 L46.5 40.3 L48.2 39.5 L50.0 39.1 L51.9 39.0 L53.9 39.3 L55.8 39.9 L57.7 40.9 L59.3 42.2 L60.7 43.8 L61.9 45.7 L62.7 47.8 L63.2 50.0 L63.2 52.3 L62.9 54.7 L62.1 57.0 L60.9 59.1 L59.3 61.1 L57.4 62.7 L55.1 64.1 L52.6 65.0 L50.0 65.5 L47.3 65.5 L44.5 65.0 L41.9 64.1 L39.4 62.6 L37.2 60.8 L35.3 58.5 L33.8 55.9 L32.8 53.0 L32.2 50.0 L32.3 46.9 L32.8 43.7 L34.0 40.7 L35.6 37.9 L37.8 35.4 L40.4 33.3 L43.3 31.6 L46.6 30.5 L50.0 29.9 L53.5 30.0 L57.0 30.7 L60.4 32.0 L63.5 33.9 L66.3 36.3 L68.7 39.2 L70.5 42.5 L71.8 46.2 L72.4 50.0 L72.3 53.9 L71.5 57.8 L70.0 61.6 L67.9 65.0 L65.2 68.1 L61.9 70.7 L58.3 72.7 L54.2 74.0 L50.0 74.6 L45.7 74.5 L41.4 73.6 L37.3 72.0 L33.5 69.7 L30.1 66.7 L27.3 63.1 L25.2 59.0 L23.7 54.6 L23.1 50.0 L23.2 45.3 L24.2 40.6 L26.0 36.1 L28.6 32.0 L31.9 28.4 L35.8 25.3 L40.2 23.0 L45.0 21.5 L50.0 20.8 L55.1 21.0 L60.2 22.0'/></g></svg>") center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){#kid .msg.good:not(:empty)::before{animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}@keyframes stamp{from{transform:scale(1.8) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}}
+.psg{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px 18px;margin:0 0 14px;max-height:46vh;overflow:auto;box-shadow:3px 4px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.psg .pt{font-weight:700;font-size:15px;color:var(--sub);margin-bottom:4px}
+.psg .ptx{font:400 20px/2.05 var(--hand);background-image:repeating-linear-gradient(transparent 0 calc(2.05em - 1px),color-mix(in srgb,var(--acc) 22%,transparent) calc(2.05em - 1px) 2.05em)}
+.q .kind{display:inline-block;font:700 13px/1.7 var(--round);background:var(--tape);color:var(--onTape);border-radius:4px;padding:0 8px;margin-right:8px;vertical-align:3px;transform:rotate(-2deg)}
+.o.ja{font:600 18px/1.55 var(--hand);text-align:left}
+rt{font-size:.5em;font-weight:500}
+.card{background:var(--card);border-radius:6px;padding:12px 16px;margin:0 0 12px;border:2px solid var(--line);border-left:8px solid var(--tape)}
+.card b{display:block;font-size:14px;color:var(--sub)}
+.card p{margin:4px 0 0;font:600 20px/1.6 var(--hand)}
+.card.ans{border-left-color:var(--red)}
+.next{background:var(--acc);color:var(--onblue);font-size:22px;font-weight:900;min-height:60px;width:100%;margin-top:8px}
+.ghost{background:none;border:2px dashed var(--line);color:var(--sub);font-size:15px;min-height:44px}
+.done{text-align:center;padding:24px 10px}
+.done h2{font-size:clamp(28px,6vw,40px);font-weight:900;margin:0 0 6px;line-height:1.25}
+.plan{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0 20px}
+.plan div{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:10px 18px 8px;min-width:116px;position:relative;box-shadow:3px 4px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.plan div::before{content:"";position:absolute;top:-9px;left:50%;width:46px;height:16px;margin-left:-23px;background:color-mix(in srgb,var(--tape) 75%,transparent);transform:rotate(-3deg)}
+.plan div:nth-child(2)::before{transform:rotate(2deg)}
+.plan span{display:block;font-size:13px;color:var(--sub);font-weight:700}
+.plan strong{font-size:44px;line-height:1.1;font-weight:900}
+.faces{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.faces button{background:var(--key);border:2px solid var(--line);border-bottom-width:5px;padding:8px 12px;display:grid;justify-items:center;gap:2px;font-weight:700;font-size:15px}
+.faces button[aria-pressed=true]{border-color:var(--red);background:var(--card);box-shadow:inset 0 0 0 2px var(--red)}
+.faces svg{width:54px;height:54px}
+.sbf label{display:block;font-size:14px;color:var(--sub);margin:8px 0 2px}
+.sbf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--key);color:inherit;width:100%;max-width:440px}
+.sbf .msg{font:inherit;font-size:16px;min-height:0;display:block}
+.sbf #kid .msg.good:not(:empty)::before{display:none}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 28px;color:var(--sub);font-size:13px}
+h2.p{font-size:clamp(24px,4.4vw,32px);font-weight:900;line-height:1.2;margin:4px 0 6px}
+h3{font-size:19px;font-weight:900;margin:18px 0 8px}
+.lead{color:var(--sub);margin:0 0 12px}
+.sec{border-top:2px dashed var(--line);padding-top:12px;margin-top:22px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 12px}
+.stat{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--sub)}
+.stat strong{font-size:28px;font-weight:900;line-height:1.2}
+.sbar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line);margin:6px 0}
+.sbar i{display:block;height:100%}
+.c-new{background:var(--mute)}.c-weak{background:var(--red)}.c-learn{background:var(--acc)}.c-done{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.fc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:6px}
+.fc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--sub)}
+.fc i{display:block;width:70%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.fc b{font-size:13px;color:var(--ink)}
+.prow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;align-items:center}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.danger{--sh:var(--reddeep);background:var(--red);color:light-dark(#fff,#2a1210);font-weight:900}
+.lock{position:fixed;inset:0;z-index:10;background:rgb(20 26 40/.55);display:grid;place-items:center;padding:16px}
+.lbox{background:var(--paper);color:var(--ink);border-radius:14px;border:2px solid var(--line);padding:18px 18px 14px;width:min(380px,100%);max-height:100%;overflow:auto;text-align:center}
+.pinDots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}
+.pinDots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
+.pinDots i.on{background:var(--ink)}
+.lans{font-size:32px;font-weight:900;min-height:1.5em;background:var(--card);border:2px solid var(--line);border-radius:10px;font-family:Andika,var(--round)}
+.lock .pad button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);--sh:transparent}
+.primary{background:var(--acc);color:var(--onblue);font-weight:900}
+.rules{margin:0 0 10px;padding-inline-start:1.2em;color:var(--sub);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-size:13px;font-weight:700}
+.st{font-weight:900;white-space:nowrap}
+.st.new{color:var(--sub)}.st.weak{color:var(--red)}.st.learn{color:var(--acc)}.st.done{color:var(--ok)}
+.hist{font-family:Andika,var(--round);letter-spacing:.08em;white-space:nowrap}
+.scroll{max-height:520px;overflow:auto;border-radius:8px}
+/* 新しい版のおしらせ */
+.upd{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgb(0 0 0/.25);font-size:15px;font-weight:700}
+body:has(.upd:not([hidden])){padding-bottom:84px}
+.upd button{background:var(--tape);color:var(--onTape);min-height:40px;font-weight:900;flex:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sub)}.stack td:empty{display:none}
+ .subj button{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+ .done.pop .plan div{animation:pop .4s ease-out backwards}.done.pop .plan div:nth-child(2){animation-delay:.08s}.done.pop .plan div:nth-child(3){animation-delay:.16s}}
+/* ===== 検証用デザインA「あたたかく、すっきり」 =====
+   awesome-design-md（MIT）の、あたたかい消費者向けサイトの分析から、色・字・余白・部品のルールだけを借りた。
+   白い地／アクセントは1色（コーラル）だけ／角はまるく（ボタン8px・カード14px・タブはまる）／影は1段だけ／余白は4pxきざみ。 */
+:root{--paper:light-dark(#ffffff,#141414);--grid:transparent;--ink:light-dark(#222222,#f2f2f2);--sub:light-dark(#6a6a6a,#b0b0b0);--mute:light-dark(#b8b8b8,#5c5c5c);
+--red:light-dark(#e8435a,#ff7a8c);--ok:light-dark(#1f8a5b,#7fd8a8);--hintc:light-dark(#8a5a00,#f2c96b);
+--card:light-dark(#ffffff,#1f1f1f);--line:light-dark(#dddddd,#3a3a3a);--key:light-dark(#ffffff,#262626);
+--tape:light-dark(#f7f7f7,#2a2a2a);--onTape:var(--ink);
+--en:light-dark(#1f8a5b,#7fd8a8);--math:light-dark(#2f6fde,#8db4ff);--ja:light-dark(#c4561d,#ffb07f);
+--onblue:#fff;--hand:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;--round:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+--float:0 0 0 1px rgb(0 0 0/.02),0 2px 6px rgb(0 0 0/.04),0 4px 8px rgb(0 0 0/.1)}
+body{background-image:none;font-weight:500}
+.en{font-family:Nunito,"M PLUS Rounded 1c",sans-serif}
+.go,.hint,.next,.listen button,.primary,.danger,.lock .pad button.primary{box-shadow:none;transition:transform .08s,background-color .15s}
+.go:active:not(:disabled),.hint:active:not(:disabled),.next:active:not(:disabled),.listen button:active,.primary:active,.danger:active{transform:scale(.97);box-shadow:none}
+button{border-radius:8px}
+header{border-bottom:1px solid var(--line);padding-top:16px;box-shadow:none}
+header::after{display:none}
+h1{font-weight:800;letter-spacing:0;font-size:clamp(24px,6vw,30px)}
+h1 small{font:500 14px/1.4 var(--round)}
+.top .tabs{border:1px solid var(--line);box-shadow:var(--float)}
+.top .tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* 教科：カテゴリーの帯（下線で選ぶ） */
+.subj{gap:0;margin-top:10px;border:0}
+.subj button{background:none;border:0;border-radius:0;color:var(--sub);min-height:56px;max-width:none;font-weight:700;font-size:17px;border-bottom:3px solid transparent}
+.subj button[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--c);min-height:56px}
+.subj button small{font-weight:500}
+.dots span{border-width:1px;border-radius:999px;font-weight:700}
+.dots span.ok{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.dots span.hint{background:color-mix(in srgb,var(--hintc) 12%,var(--card))}
+.dots span.cur{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{padding-top:24px}
+.tag,.q .kind{transform:none;border-radius:999px;padding:1px 10px;font-weight:700;background:var(--tape);color:var(--ink)}
+.tag.new{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.q{font:700 clamp(21px,3.6vw,25px)/1.7 var(--hand)}
+.big{font-weight:800}
+.fields .t{color:var(--ink)}
+.fbox{background-image:none;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.fbox[aria-pressed=true]{border:2px solid var(--ink);box-shadow:none}
+.pad button,.opt .o,.opt .sp,.faces button{border:1px solid var(--line);border-bottom-width:1px;border-radius:14px;box-shadow:none}
+.pad button:active{transform:scale(.97);border-bottom-width:1px}
+.opt .o{font-weight:600}
+.opt .o.tried{text-decoration-color:var(--sub)}
+.opt .o.right,.faces button[aria-pressed=true]{border:2px solid var(--ok);box-shadow:none;background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.go{background:var(--red);color:#fff;font-weight:800}
+.hint{background:var(--card);color:var(--ink);border:1px solid var(--ink);font-weight:700}
+.listen button{background:var(--ink);color:var(--paper);font-weight:700}
+.listen button.slow{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.next,.primary{background:var(--ink);color:var(--paper);font-weight:800}
+.msg{font:700 20px/1.6 var(--hand)}
+#kid .msg.good{color:var(--ok)}#kid .msg.good:not(:empty)::before{background:var(--ok)}
+.psg,.card,.box,.plan div,.stat,.lbox{border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.psg{box-shadow:var(--float);border:0}
+.psg .ptx{font:500 19px/2 var(--hand);background-image:none}
+.card{border-left:4px solid var(--tape)}.card.ans{border-left-color:var(--ok)}
+.card p{font:600 19px/1.6 var(--hand)}
+.plan div{box-shadow:var(--float);border:0}.plan div::before{display:none}
+.plan strong{font-weight:800}
+.ghost{border:1px solid var(--line);border-style:solid;border-radius:8px}
+.sec{border-top:1px solid var(--line)}
+.stat{background:var(--card)}
+.sbar,.legend i{border-radius:999px}
+.danger{background:var(--red);color:#fff}
+.lock{background:rgb(0 0 0/.5)}
+.lbox{border:0;box-shadow:var(--float);border-radius:20px}
+.upd{border-radius:14px}.upd button{background:var(--red);color:#fff}
+
+/* 検証用の帯 */
+.dz{background:#1c1c1e;color:#fff;font:700 13px/1.4 system-ui,sans-serif;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.dz a{color:#fff;text-decoration:none;border:1px solid rgb(255 255 255/.4);border-radius:999px;padding:5px 12px;min-height:32px;display:inline-flex;align-items:center}
+.dz a[aria-current]{background:#ffd02f;color:#1c1c1e;border-color:#ffd02f}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-s="en">
+<nav class="dz" aria-label="デザインの見比べ"><span>検証用（記録は本番とべつ）</span><a href="month-design-note.html">いまのノート風</a><a href="month-design-a.html" aria-current="page">A あたたかく、すっきり</a><a href="month-design-b.html">B ふせん</a></nav>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>1か月チャレンジ<small id="hdate"></small></h1>
+   <div class="tabs" role="group" aria-label="画面">
+    <button id="tKid" aria-pressed="true">こども</button>
+    <button id="tPar" aria-pressed="false">おうちの人</button>
+   </div>
+  </div>
+  <div class="tabs subj" id="subj" role="group" aria-label="教科"></div>
+  <div class="dots" id="dots" aria-label="きょうの問題の進み方"></div>
+ </div>
+</header>
+<main id="kid"></main>
+<main id="par" hidden></main>
+<div id="lock" class="lock" hidden></div>
+<div id="upd" class="upd" role="status" hidden></div>
+<footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っていません。記録はこのブラウザの中にあり、おうちの人画面からSupabaseにつなぐと、どの端末でも同じ記録になります。<span id="sbFoot"></span>おうちの人の画面は4けたの暗証番号で開きます（番号はこの端末の中だけに保存します）。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。<br><span id="verFoot"></span></footer>
+<script>
+/*ENGINE-START*/
+const ENGINE=(()=>{
+// ===== 1か月の決まり =====
+const IV=[1,3,7,14,30];               // 復習の間かく（日）。段階0〜4
+const DONE_STAGE=3;                     // この段階まで来たら「おぼえた」（7日後の復習を2回続けてヒントなしで正解）
+const NEW_CAP={en:6,math:5,ja:5};            // 1日に出すあたらしい問題の上限（前の日の残りを含む）
+const REV_CAP={en:20,math:15,ja:15};          // 1日に出す復習の上限（まとめの日は1.5倍）
+const EXTRA_CAP=6;                      // まとめの日の「にがてチャレンジ」の数
+const SOFT=17*60, HARD=20*60;           // 17分をこえたら新しい問題をやめて「もう一回」へ。20分でおわり
+const DAYS=30;
+const dayType=d=>d>DAYS?'extra':d>=29?'sou':d%7===0?'matome':'new';
+const TYPE_NAME={new:'あたらしい問題の日',matome:'まとめの日',sou:'そうふくしゅうの日',extra:'おまけの日'};
+// ===== 英語：24日 × 単語5つ ＋ 短い文1つ =====
+const EN_DAYS=[
+[1,'あいさつ',[['hello','こんにちは','👋'],['goodbye','さようなら',''],['thank you','ありがとう','🙏'],['yes','はい','⭕'],['no','いいえ','❌']],['Nice to meet you.','はじめまして。']],
+[2,'数 1〜5',[['one','1','1️⃣'],['two','2','2️⃣'],['three','3','3️⃣'],['four','4','4️⃣'],['five','5','5️⃣']],['How old are you?','何さいですか。']],
+[3,'数 6〜10',[['six','6','6️⃣'],['seven','7','7️⃣'],['eight','8','8️⃣'],['nine','9','9️⃣'],['ten','10','🔟']],['How many apples?','りんごはいくつ？']],
+[4,'色 1',[['red','赤','🔴'],['blue','青','🔵'],['yellow','黄色','🟡'],['green','緑','🟢'],['white','白','⚪']],['I like blue.','わたしは青がすきです。']],
+[5,'色 2',[['black','黒','⚫'],['pink','ピンク','🩷'],['orange','オレンジ色','🟠'],['purple','むらさき','🟣'],['brown','茶色','🟤']],['What color do you like?','何色がすきですか。']],
+[6,'くだもの',[['apple','りんご','🍎'],['banana','バナナ','🍌'],['strawberry','いちご','🍓'],['grapes','ぶどう','🍇'],['melon','メロン','🍈']],['Do you like apples?','りんごはすきですか。']],
+[8,'食べ物 1',[['rice','ごはん','🍚'],['bread','パン','🍞'],['milk','牛乳','🥛'],['egg','たまご','🥚'],['water','水','💧']],['I want milk.','牛乳がほしいです。']],
+[9,'食べ物 2',[['pizza','ピザ','🍕'],['ice cream','アイスクリーム','🍨'],['juice','ジュース','🧃'],['cake','ケーキ','🍰'],['sandwich','サンドイッチ','🥪']],["I don't like cake.",'ケーキはすきではありません。']],
+[10,'動物 1',[['dog','犬','🐶'],['cat','ねこ','🐱'],['rabbit','うさぎ','🐰'],['bird','鳥','🐦'],['fish','魚','🐟']],['I have a dog.','わたしは犬をかっています。']],
+[11,'動物 2',[['lion','ライオン','🦁'],['elephant','ゾウ','🐘'],['monkey','サル','🐵'],['panda','パンダ','🐼'],['tiger','トラ','🐯']],['What animal do you like?','何の動物がすきですか。']],
+[12,'体 1',[['head','頭',''],['eye','目','👁️'],['ear','耳','👂'],['nose','鼻','👃'],['mouth','口','👄']],['Touch your nose.','鼻をさわって。']],
+[13,'体 2',[['hand','手','✋'],['foot','足（足首から下）','🦶'],['arm','うで','💪'],['face','顔','🙂'],['hair','かみの毛','💇']],['Stand up.','立ちましょう。']],
+[15,'曜日 1',[['Monday','月曜日',''],['Tuesday','火曜日',''],['Wednesday','水曜日',''],['Thursday','木曜日',''],['Friday','金曜日','']],['What day is it?','何曜日ですか。']],
+[16,'曜日 2 と 1日',[['Saturday','土曜日',''],['Sunday','日曜日',''],['morning','朝','🌅'],['afternoon','午後',''],['night','夜','🌙']],["It's Monday.",'月曜日です。']],
+[17,'天気',[['sunny','晴れ','☀️'],['rainy','雨','☔'],['cloudy','くもり','☁️'],['snowy','雪','⛄'],['windy','風が強い','🌬️']],["How's the weather?",'天気はどうですか。']],
+[18,'気持ち',[['happy','うれしい','😊'],['sad','かなしい','😢'],['hungry','おなかがすいた','🍽️'],['sleepy','ねむい','😪'],['tired','つかれた','😩']],["I'm hungry.",'おなかがすきました。']],
+[19,'家族',[['mother','お母さん','👩'],['father','お父さん','👨'],['sister','お姉さん・妹','👧'],['brother','お兄さん・弟','👦'],['grandmother','おばあさん','👵']],['This is my mother.','こちらはわたしのお母さんです。']],
+[20,'学校',[['school','学校','🏫'],['teacher','先生','🧑‍🏫'],['friend','友だち',''],['book','本','📕'],['desk','つくえ','']],['See you tomorrow.','また明日ね。']],
+[22,'文ぼうぐ',[['pencil','えんぴつ','✏️'],['pen','ペン','🖊️'],['eraser','消しゴム',''],['ruler','じょうぎ','📏'],['notebook','ノート','📓']],['I have a pencil.','わたしはえんぴつを持っています。']],
+[23,'うごき 1',[['run','走る','🏃'],['jump','ジャンプする',''],['swim','泳ぐ','🏊'],['sing','歌う','🎤'],['dance','おどる','💃']],['I can swim.','わたしは泳げます。']],
+[24,'うごき 2',[['eat','食べる','🍴'],['drink','飲む','🥤'],['sleep','ねる','😴'],['play','遊ぶ',''],['read','読む','📖']],["Let's play.",'いっしょに遊ぼう。']],
+[25,'スポーツ',[['soccer','サッカー','⚽'],['baseball','野球','⚾'],['tennis','テニス','🎾'],['basketball','バスケットボール','🏀'],['volleyball','バレーボール','🏐']],['Do you play soccer?','サッカーをしますか。']],
+[26,'乗り物',[['car','車','🚗'],['bus','バス','🚌'],['train','電車','🚃'],['bike','自転車','🚲'],['plane','飛行機','✈️']],["Let's go!",'さあ、行こう！']],
+[27,'季節',[['spring','春','🌸'],['summer','夏','🌻'],['fall','秋','🍁'],['winter','冬','❄️'],['birthday','たんじょう日','🎂']],['When is your birthday?','たんじょう日はいつですか。']],
+];
+// ===== 算数（3年生）：24日 × 5問 =====
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pickr=(r,arr)=>arr[Math.floor(r()*arr.length)];
+const tm=(h,m)=>m===0?`${h}時`:`${h}時${m}分`;
+const KD='〇一二三四五六七八九';
+function kanji(n){let s='';const man=Math.floor(n/10000);n%=10000;if(man)s+=(man>1?KD[man]:'一')+'万';
+ [[1000,'千'],[100,'百'],[10,'十']].forEach(([u,c])=>{const d=Math.floor(n/u);n%=u;if(d)s+=(d>1?KD[d]:'')+c});if(n)s+=KD[n];return s}
+const dig=(n,p)=>Math.floor(n/p)%10;
+const num=(big,a,h,o={})=>({type:'num',q:o.q||'けいさんしよう',big,f:[{a,post:o.post||''}],h,...o.extra});
+const MATH_DAYS=[
+[1,'九九のふくしゅう（6〜9のだん）',(r,k)=>{const a=ri(r,6,9),b=ri(r,3,9);return num(`${a} × ${b}`,a*b,[`${a}のだんの九九だよ。${a} × ${b-1} はいくつかな？`,`${a} × ${b-1} の答えに ${a} をたすと、${a} × ${b} になるよ。`])}],
+[2,'0や10のかけ算・かけ算のきまり',(r,k)=>{const a=ri(r,3,9),b=ri(r,3,9);
+ if(k===0)return num(`${a} × 10`,a*10,[`${a} × 9 に ${a} をたすと、${a} × 10 になるよ。`,`${a}を10こ集めた数だよ。`]);
+ if(k===1)return num(`0 × ${a}`,0,['0を何こ集めても…？','0のかけ算は、いつも同じ答えになるよ。']);
+ if(k===2)return num(`10 × ${a}`,10*a,[`10 × ${a} と ${a} × 10 は同じ答えだよ。`,`10が${a}こで、いくつかな？`]);
+ if(k===3)return{type:'num',q:'□にあてはまる数は？',big:`${a} × ${b} ＝ ${a} × ${b-1} ＋ □`,f:[{a,post:''}],h:['かける数が1ふえると、答えはいくつふえるかな？',`${a}のだんは、${a}ずつふえていくよ。`]};
+ return{type:'num',q:'□にあてはまる数は？',big:`□ × ${a} ＝ ${a} × ${b}`,f:[{a:b,post:''}],h:['かけられる数とかける数を入れかえても、答えは同じだよ。',`${a} × ${b} の、${a}でないほうの数を見てみよう。`]}}],
+[3,'わり算（九九を1回つかう）',(r,k)=>{const a=ri(r,2,9),q=ri(r,2,9);return num(`${a*q} ÷ ${a}`,q,[`${a} × □ ＝ ${a*q} の □ をさがそう。`,`${a}のだんの九九をとなえて、${a*q}が出てくるところをさがそう。`])}],
+[4,'わり算の文しょう題',(r,k)=>{const it=pickr(r,[['あめ','こ'],['えんぴつ','本'],['シール','まい'],['クッキー','まい'],['カード','まい']]);const n=ri(r,3,8),e=ri(r,2,9),t=n*e;
+ if(k%2===0)return{type:'num',q:`${it[0]}が${t}${it[1]}あります。${n}人で同じ数ずつ分けると、1人分は何${it[1]}になりますか。`,f:[{a:e,post:it[1]}],h:['「同じ数ずつ分ける」ときは、わり算をつかうよ。',`${t} ÷ ${n} の式で考えよう。`]};
+ return{type:'num',q:`${it[0]}が${t}${it[1]}あります。1人に${e}${it[1]}ずつ分けると、何人に分けられますか。`,f:[{a:n,post:'人'}],h:['「〜ずつ分けると何人」も、わり算だよ。',`${t} ÷ ${e} の式で考えよう。`]}}],
+[5,'時こくと時間',(r,k)=>{const h=ri(r,7,10),m=5*ri(r,2,9),ad=pickr(r,[15,20,25,30,35,40]);
+ if(k%2===0){const tot=h*60+m+ad,T=x=>tm(Math.floor(x/60),x%60);const ok=T(tot);const o=[ok,T(tot+10),T(tot-10),T(tot-60)].filter((v,i,a)=>a.indexOf(v)===i);
+  return{type:'choice',q:`${tm(h,m)}から${ad}分たった時こくは？`,o,h:[`まず、${tm(h,m)}から次の「ちょうどの時こく」まで何分かを考えよう。`,'時計のはりが60分で1周すると、1時間すすむよ。']}}
+ const m2=m+ad<60?m+ad:m+ad-60,h2=m+ad<60?h:h+1;return{type:'num',q:`${tm(h,m)}から${tm(h2,m2)}までは、何分間ですか。`,f:[{a:ad,post:'分間'}],h:['ちょうどの時こくで区切って、2つに分けて考えよう。','時計のはりが何目もり動いたか、数えてもいいよ。']}}],
+[6,'たし算の筆算（くり上がり1回）',(r,k)=>{let a,b;do{a=ri(r,101,489);b=ri(r,101,489)}while(!(a%10+b%10>=10&&dig(a,10)+dig(b,10)+1<10&&a+b<1000));return num(`${a} ＋ ${b}`,a+b,[`一の位から計算しよう。${a%10} ＋ ${b%10} が10をこえたら、十の位に1くり上げるよ。`,'十の位は、くり上げた1をわすれずにたそう。'])}],
+[7,'たし算の筆算（くり上がり2回）',(r,k)=>{let a,b;do{a=ri(r,101,589);b=ri(r,101,389)}while(!(a%10+b%10>=10&&dig(a,10)+dig(b,10)+1>=10&&a+b<1000));return num(`${a} ＋ ${b}`,a+b,['一の位、十の位の順に計算しよう。','十の位でも10をこえたら、百の位に1くり上げるよ。'])}],
+[8,'ひき算の筆算（くり下がり1回）',(r,k)=>{let a,b;do{a=ri(r,321,989);b=ri(r,105,a-120)}while(!(a%10<b%10&&dig(a,10)-1>=dig(b,10)&&dig(a,100)>=dig(b,100)));return num(`${a} − ${b}`,a-b,[`一の位の ${a%10} から ${b%10} はひけないね。十の位から1かりてこよう。`,'かりたあとの十の位は、1小さくなっているよ。'])}],
+[9,'ひき算の筆算（0があるくり下がり）',(r,k)=>{const h=ri(r,3,9),a=h*100+(k%2?ri(r,1,8):0);let b;do{b=ri(r,111,a-60)}while(!(b%10>a%10&&dig(b,10)>0));return num(`${a} − ${b}`,a-b,['十の位が0なので、百の位から1かりてくるよ。','百の位から十の位へ、十の位から一の位へ、じゅんにかりていこう。'])}],
+[10,'長さ（km と m）',(r,k)=>{const x=ri(r,1,3),y=ri(r,1,9)*100;
+ if(k%3===0)return{type:'num',q:'□にあてはまる数は？',big:`${x}km${y}m ＝ □m`,f:[{a:x*1000+y,post:'m'}],h:['1kmは何mだったかな？',`${x}kmをmになおしてから、${y}mをたそう。`]};
+ if(k%3===1){const n=x*1000+y;return{type:'num',q:'□にあてはまる数は？',big:`${n}m ＝ □km□m`,f:[{a:x,post:'km'},{a:y,post:'m'}],h:['1000mで1kmだよ。',`${n}mの中に、1000mがいくつあるかな？`]}}
+ const p=ri(r,5,9)*100,q2=ri(r,4,9)*100,s=p+q2;return{type:'num',q:`${p}m歩いてから、さらに${q2}m歩きました。全部で何km何mですか。`,f:[{a:Math.floor(s/1000),post:'km'},{a:s%1000,post:'m'}],h:['まず、mのままたし算しよう。','1000mをこえたら、1000mを1kmにかえよう。']}}],
+[11,'あまりのあるわり算',(r,k)=>{const d=ri(r,3,9),q=ri(r,2,9),m=ri(r,1,d-1),n=d*q+m;return{type:'num',q:'けいさんしよう',big:`${n} ÷ ${d}`,f:[{a:q,post:'あまり'},{a:m,post:''}],h:[`${d} × □ が ${n} をこえない、いちばん大きい □ をさがそう。`,`あまりは、わる数の ${d} より小さくなるよ。`]}}],
+[12,'あまりを考える文しょう題',(r,k)=>{const d=ri(r,3,6),q=ri(r,3,8),m=ri(r,1,d-1),n=d*q+m;
+ if(k%2===0)return{type:'num',q:`${n}人が、1きゃくに${d}人ずつ長いすにすわります。全員がすわるには、長いすは何きゃくいりますか。`,f:[{a:q+1,post:'きゃく'}],h:[`${n} ÷ ${d} を計算してみよう。`,'あまった人も、すわる長いすがいるよね。']};
+ return{type:'num',q:`あめが${n}こあります。1人に${d}こずつ分けると、何人に分けられて、何こあまりますか。`,f:[{a:q,post:'人に分けられて'},{a:m,post:'こあまる'}],h:[`${n} ÷ ${d} の式で考えよう。`,`あまりは${d}より小さくなるよ。`]}}],
+[13,'大きい数（一万の位まで）',(r,k)=>{
+ if(k%3===0){const a=ri(r,2,8),b=ri(r,1,9),c=ri(r,1,9);return{type:'num',q:`10000を${a}こ、1000を${b}こ、10を${c}こ あわせた数は？`,f:[{a:a*10000+b*1000+c*10,post:''}],h:['一万の位、千の位、百の位、十の位、一の位に分けて書こう。','こが出てこない位（百の位と一の位）には、0を書くよ。']}}
+ if(k%3===1){const n=ri(r,2,9)*10000+ri(r,0,9)*1000+(r()<.5?0:ri(r,1,9)*100)+ri(r,0,9);return{type:'num',q:`「${kanji(n)}」を数字で書くと？`,f:[{a:n,post:''}],h:['「万」の前の数が、一万の位になるよ。','読まれていない位には0を書こう。']}}
+ const m=ri(r,12,58);return{type:'num',q:`1000を${m}こ集めた数は？`,f:[{a:m*1000,post:''}],h:['1000を10こ集めると10000だよ。',`${m}の後ろに、0をいくつつけるかな？`]}}],
+[14,'10倍・100倍・10でわる',(r,k)=>{const a=ri(r,12,89);
+ if(k%3===0)return num(`${a} × 10`,a*10,['10倍すると、位が1つ上がるよ。','もとの数の右に0を1つつけるよ。'],{q:`${a}を10倍した数は？`});
+ if(k%3===1)return num(`${a} × 100`,a*100,['100倍すると、位が2つ上がるよ。','もとの数の右に0をいくつつけるかな？'],{q:`${a}を100倍した数は？`});
+ return num(`${a*10} ÷ 10`,a,['10でわると、位が1つ下がるよ。','一の位の0をとると…？'],{q:`${a*10}を10でわった数は？`})}],
+[15,'かけ算の筆算（2けた×1けた）',(r,k)=>{let a,b;do{a=ri(r,13,49);b=ri(r,3,9)}while(a%10*b<10);return num(`${a} × ${b}`,a*b,[`一の位から。${b} × ${a%10} はいくつ？`,'くり上がった数を、十の位の答えにたそう。'])}],
+[16,'かけ算の筆算（3けた×1けた）',(r,k)=>{const a=ri(r,112,329),b=ri(r,2,6);return num(`${a} × ${b}`,a*b,['一の位、十の位、百の位の順にかけていこう。','くり上がりをメモしておくと、まちがえにくいよ。'])}],
+[17,'小数',(r,k)=>{const F=t=>t%10?`${Math.floor(t/10)}.${t%10}`:String(t/10);
+ if(k%3===0){const t=ri(r,3,19);return{type:'num',q:`0.1を${t}こ集めた数は？`,f:[{a:t/10,post:''}],dec:1,h:['0.1を10こ集めると1だよ。',`${t}こを、10こと残りに分けてみよう。`]}}
+ if(k%3===1){const x=ri(r,2,9),y=ri(r,2,9);return{type:'num',q:'けいさんしよう',big:`${F(x)} ＋ ${F(y)}`,f:[{a:(x+y)/10,post:''}],dec:1,h:['0.1が何こ分かで考えよう。',`0.1が${x}こと${y}こで、0.1が何こ？`]}}
+ const x=ri(r,11,19),y=ri(r,2,9);return{type:'num',q:'けいさんしよう',big:`${F(x)} − ${F(y)}`,f:[{a:(x-y)/10,post:''}],dec:1,h:['0.1が何こ分かで考えよう。',`0.1が${x}こから${y}こをひくと、0.1が何こ？`]}}],
+[18,'重さ（kg と g）',(r,k)=>{const x=ri(r,1,4),y=ri(r,1,9)*100;
+ if(k%3===0)return{type:'num',q:'□にあてはまる数は？',big:`${x}kg${y}g ＝ □g`,f:[{a:x*1000+y,post:'g'}],h:['1kgは何gだったかな？',`${x}kgをgになおしてから、${y}gをたそう。`]};
+ if(k%3===1){const n=x*1000+y;return{type:'num',q:'□にあてはまる数は？',big:`${n}g ＝ □kg□g`,f:[{a:x,post:'kg'},{a:y,post:'g'}],h:['1000gで1kgだよ。',`${n}gの中に、1000gがいくつあるかな？`]}}
+ const p=ri(r,6,9)*100,q2=ri(r,5,9)*100,s=p+q2;return{type:'num',q:`${p}gのかごに、${q2}gのりんごを入れました。全部で何kg何gですか。`,f:[{a:Math.floor(s/1000),post:'kg'},{a:s%1000,post:'g'}],h:['まず、gのままたし算しよう。','1000gをこえたら、1000gを1kgにかえよう。']}}],
+[19,'分数',(r,k)=>{const d=ri(r,4,9);const fr=(n,dd)=>`${dd}分の${n}（${n}/${dd}）`;
+ if(k%3===0){const n=ri(r,2,d-1);return{type:'choice',q:`${fr(1,d)}を${n}こ集めた数は？`,o:[fr(n,d),fr(d,n),fr(1,n),fr(n,d+n)],h:['分母（下の数）は、集めてもかわらないよ。',`分子（上の数）が、集めたこの数になるよ。`]}}
+ if(k%3===1){const a=ri(r,1,Math.floor(d/2)),b=ri(r,1,d-1-a);return{type:'choice',q:`${fr(a,d)} ＋ ${fr(b,d)} は？`,o:[fr(a+b,d),fr(a+b,d*2),fr(a*b===a+b?a+b+1:a*b,d),fr(a+b+1,d)].filter((v,i,x)=>x.indexOf(v)===i),h:[`${fr(1,d)}が何こ分かで考えよう。`,'分母はそのまま。分子どうしをたすよ。']}}
+ const a=ri(r,1,d-2),b=ri(r,a+1,d-1);return{type:'choice',q:`${fr(a,d)} と ${fr(b,d)}、大きいのはどっち？`,o:[fr(b,d),fr(a,d),'同じ大きさ'],h:[`どちらも${fr(1,d)}のいくつ分かな？`,'分母が同じときは、分子が大きいほうが大きいよ。']}}],
+[20,'□をつかった式',(r,k)=>{const a=ri(r,12,48),b=ri(r,11,39),g=ri(r,3,9),q=ri(r,3,9);
+ const sets=[[`□ ＋ ${a} ＝ ${a+b}`,b,['□は、全体からわかっている数をひけば出るよ。',`${a+b} − ${a} を計算しよう。`]],[`${a+b} − □ ＝ ${a}`,b,['ひいた数をもとめるよ。全体からのこりをひこう。',`${a+b} − ${a} を計算しよう。`]],[`□ × ${g} ＝ ${g*q}`,q,['かけ算の□は、わり算でもとめるよ。',`${g}のだんで${g*q}になるのは？`]],[`□ ÷ ${g} ＝ ${q}`,g*q,['わられる数をもとめるよ。かけ算で出せるね。',`${q} × ${g} を計算しよう。`]],[`${a} ＋ □ ＝ ${a+b}`,b,['□は、全体からわかっている数をひけば出るよ。',`${a+b} − ${a} を計算しよう。`]]];
+ const [big,ans,h]=sets[k%5];return{type:'num',q:'□にあてはまる数は？',big,f:[{a:ans,post:''}],h}}],
+[21,'かけ算の筆算（2けた×2けた）',(r,k)=>{const a=ri(r,12,39),b=ri(r,12,29);return num(`${a} × ${b}`,a*b,[`まず ${a} × ${b%10}、次に ${a} × ${Math.floor(b/10)}0 を計算しよう。`,'2つ目の答えは、1けた左にずらして書いてからたそう。'])}],
+[22,'円と球',(r,k)=>{const x=ri(r,2,9);
+ if(k%3===0)return{type:'num',q:`半径が${x}cmの円の、直径は何cmですか。`,f:[{a:x*2,post:'cm'}],h:['直径は、円の中心を通る線だよ。','直径は、半径の何倍かな？']};
+ if(k%3===1)return{type:'num',q:`直径が${x*2}cmの円の、半径は何cmですか。`,f:[{a:x,post:'cm'}],h:['半径は、中心からまわりまでの長さだよ。','半径は、直径の半分だよ。']};
+ return{type:'num',q:`半径が${x}cmのボールを、3こ一列にぴったりならべました。はしからはしまで何cmですか。`,f:[{a:x*6,post:'cm'}],h:['ボール1この直径は何cmかな？','直径が3こ分の長さだよ。']}}],
+[23,'三角形',(r,k)=>{const a=ri(r,3,9);let b=ri(r,3,9);if(b===a)b=a+1;const c=Math.max(a,b)+1,O=['正三角形','二等辺三角形','どちらでもない'],o=i=>[O[i],...O.filter((_,j)=>j!==i)];
+ const H=['3つの辺の長さをくらべてみよう。','2つの辺が同じなら二等辺三角形、3つとも同じなら正三角形だよ。'];
+ if(k===0)return{type:'choice',q:`辺の長さが ${a}cm、${a}cm、${a}cm の三角形は？`,o:o(0),h:H};
+ if(k===1)return{type:'choice',q:`辺の長さが ${a}cm、${a}cm、${b}cm の三角形は？`,o:o(1),h:H};
+ if(k===2)return{type:'choice',q:`辺の長さが ${a}cm、${b}cm、${c}cm の三角形は？`,o:o(2),h:H};
+ if(k===3)return{type:'choice',q:'3つの角の大きさが、みんな同じ三角形は？',o:o(0),h:['正三角形と二等辺三角形の、角のとくちょうを思い出そう。','3つの辺が同じ三角形は、3つの角も同じだよ。']};
+ return{type:'choice',q:`2つの辺が${a}cmで、のこりの辺が${b}cmの三角形は？`,o:o(1),h:H}}],
+[24,'暗算（2けた）',(r,k)=>{let a,b;if(k%2===0){do{a=ri(r,15,69);b=ri(r,12,29)}while(a%10+b%10<10);return num(`${a} ＋ ${b}`,a+b,[`${b}を ${Math.floor(b/10)*10} と ${b%10} に分けてたしてみよう。`,`${a} ＋ ${Math.floor(b/10)*10} を先に計算しよう。`],{q:'頭の中で計算しよう'})}
+ do{a=ri(r,41,95);b=ri(r,12,39)}while(a%10>=b%10||a-b<10);return num(`${a} − ${b}`,a-b,[`${b}を ${Math.floor(b/10)*10} と ${b%10} に分けてひいてみよう。`,`${a} − ${Math.floor(b/10)*10} を先に計算しよう。`],{q:'頭の中で計算しよう'})}],
+];
+// ===== 国語：オリジナルの文章（教科書の物語のあと） =====
+// [日, テーマ, 題名, 本文, [[種類, 問い, 大きく見せる字, [正しい答え, ...ほか], [ヒント1, ヒント2]], ...]]
+const JA_ORIG=[
+[11,'にじ色のふえ①','にじ色のふえ',`夏休み、ゆうたは、いなかのおじいちゃんの家へ行きました。
+古い倉庫《そうこ》の箱を開けると、細長い木の笛が入っていました。笛には、にじのような七つの色がぬってあります。
+「これ、ふいてもいい？」
+ゆうたがきくと、おじいちゃんは、
+「それは、おじいちゃんが子どものころに作った笛だよ。」
+と言って、わらいました。
+ゆうたが息をふきこむと、「ピー。」と、高くてきれいな音が、庭いっぱいにひびきました。`,[
+['読みとり','ゆうたは、笛をどこで見つけましたか。','',['倉庫《そうこ》の箱の中','庭の木の下','おじいちゃんの部屋のたな','学校の音楽室'],['二つ目の文を読みなおそう。','「箱を開けると」と書いてあるところを見てみよう。']],
+['読みとり','この笛を作ったのは、だれですか。','',['子どものころのおじいちゃん','ゆうた','おじいちゃんのお父さん','町の笛の店の人'],['おじいちゃんが言ったことばを読んでみよう。','「〜が子どものころに作った笛だよ」とあるね。']],
+['読みとり','ゆうたがふいた笛の音は、どんな音でしたか。','',['高くてきれいな音','ひくくて大きな音','小さくてかすれた音','音は出なかった'],['さいごの文を読もう。','「ピー。」のあとに、音のようすが書いてあるよ。']],
+['漢字','「息」の読み方はどれですか。','息',['いき','いし','こえ','むね'],['「〇〇をすう」「〇〇をはく」と使うことばだよ。','ゆうたは、笛に〇〇をふきこんだね。']],
+['ことば','「ひびきました」とは、どういう意味ですか。','',['音が広がって聞こえた','音がすぐに消えた','音がこわれた','音がだんだん小さくなった'],['庭いっぱいに、音がどうなったのかな。','「たいこの音が体育館《たいいくかん》にひびく」のように使うよ。']]]],
+[12,'にじ色のふえ②','にじ色のふえ',`次の日から、ゆうたは毎朝、庭で笛の練習をしました。
+けれども、なかなかおじいちゃんのような音になりません。「ブー。」とか「スー。」とか、へんな音ばかり出ます。
+三日目の朝、ゆうたは、とうとう笛を板の上におきました。
+「もう、やめた。ぼくには、むりだよ。」
+ゆうたは、口をとがらせて、部屋にもどってしまいました。`,[
+['読みとり','ゆうたは、いつ笛の練習をしましたか。','',['毎朝','毎ばん','日曜日だけ','学校から帰ってから'],['一つ目の文を読もう。','「次の日から、ゆうたは〇〇、庭で…」']],
+['読みとり','練習を始めたころ、笛はどんな音でしたか。','',['へんな音ばかり出た','おじいちゃんと同じ音が出た','まったく音が出なかった','だんだんきれいになった'],['二つ目のだんらくを読もう。','「ブー。」「スー。」は、どんな音と書いてあるかな。']],
+['読みとり','「口をとがらせて」から、ゆうたのどんな気持ちがわかりますか。','',['うまくいかなくて、ふまんな気持ち','うれしくて、たまらない気持ち','ねむくて、つかれた気持ち','はずかしくて、てれている気持ち'],['ゆうたは、その前に何と言ったかな。','「もう、やめた。ぼくには、むりだよ。」と言ったときの顔だよ。']],
+['漢字','「れんしゅう」を漢字で書くと、どれですか。','',['練習','練集','連習','練拾'],['「習」は「ならう」とも読む漢字だよ。','「練」は糸へんだよ。']],
+['ことば','「なかなかうまくなりません。（　）、毎日つづけました。」（　）に入ることばはどれですか。','',['けれども','だから','そして','たとえば'],['前と後ろの文は、同じ向きの話かな、反対の向きかな。','うまくならないのに、つづけた。前と反対のことをつなぐことばをえらぼう。']]]],
+[13,'にじ色のふえ③','にじ色のふえ',`しばらくすると、庭からおじいちゃんの声がしました。
+「ゆうた、ちょっと来てごらん。」
+庭に出ると、柿《かき》の木のえだに、小さな鳥が一羽とまっていました。
+「おまえが毎朝ふいていた笛の音を聞いて、来たのかもしれないよ。」
+「へんな音だったのに？」
+「鳥には、上手かどうかなんて、かんけいないのさ。毎日聞こえる音だから、なかまの声だと思ったんだろう。」
+ゆうたは、板の上の笛を、もう一度手に取りました。`,[
+['読みとり','柿《かき》の木のえだに、何がいましたか。','',['小さな鳥が一羽','大きな鳥が二羽','ねこが一ぴき','せみが一ぴき'],['「庭に出ると」で始まる文を読もう。','「小さな鳥が一羽…」とあるね。']],
+['読みとり','おじいちゃんは、鳥がなぜ来たと考えましたか。','',['毎朝聞こえる笛の音を、なかまの声だと思ったから','えさがほしかったから','笛の音がうるさくて、おこりに来たから','柿《かき》の実を食べたかったから'],['おじいちゃんの、さいごのことばを読もう。','「〜だと思ったんだろう」とあるよ。']],
+['読みとり','ゆうたが笛をもう一度手に取ったのは、どんな気持ちになったからですか。','',['もう一度、ふいてみようという気持ち','笛をかたづけようという気持ち','鳥をおいはらおうという気持ち','おじいちゃんに笛を返そうという気持ち'],['ゆうたは、前の日に笛をどうしたかな。','やめたはずの笛を、また手に取った。気持ちがどう変わったか考えよう。']],
+['漢字','「手に取る」の「取」の読み方はどれですか。','取',['と','う','つ','も'],['ものを手でつかむことを何と言うかな。','「取る」は、送りがなが「る」だよ。']],
+['ことば','「上手」の反対の意味のことばはどれですか。','',['下手','右手','上下','大手'],['「上」の反対は何かな。','「へ〇」と読むことばだよ。']]]],
+[14,'にじ色のふえ④','にじ色のふえ',`それから、ゆうたは、また毎朝笛をふきました。鳥は、二羽、三羽とふえていきました。
+夏休みさいごの朝のことです。ゆうたが笛をふくと、「ピー。」と、あの高くてきれいな音が出ました。
+「できた！」
+ゆうたがふり向くと、おじいちゃんは目を細めて、うなずいていました。
+「その笛は、もう、おまえのものだ。」
+帰りの電車の中で、ゆうたは、にじ色の笛をそっとにぎりしめていました。`,[
+['読みとり','鳥の数は、どうなっていきましたか。','',['二羽、三羽とふえていった','一羽もいなくなった','ずっと一羽のままだった','少しずつへっていった'],['一つ目のだんらくを読もう。','「ふえていきました」とあるね。']],
+['読みとり','「目を細めて、うなずいていました」から、おじいちゃんのどんな気持ちがわかりますか。','',['ゆうたができるようになって、うれしい気持ち','ゆうたの音がうるさくて、こまっている気持ち','ねむくて、目をあけていられない気持ち','笛をとられて、かなしい気持ち'],['「目を細める」のは、どんなときの顔かな。','ゆうたが「できた！」と言ったあとのようすだよ。']],
+['読みとり','この物語で、ゆうたの気持ちは、どのように変わりましたか。','',['うれしい → いやになる → もう一度やってみる → できてうれしい','いや → いや → いや → うれしい','うれしい → うれしい → かなしい → かなしい','こわい → うれしい → こわい → うれしい'],['笛を見つけたとき、うまくいかないとき、鳥を見たとき、さいごの朝を思い出そう。','三日目の朝、ゆうたは「もう、やめた」と言ったね。']],
+['漢字','「後ろをふり（むく）」。（むく）を漢字と送りがなで書くと、どれですか。','',['向く','回く','同く','何く'],['「左を〇く」「前を〇く」と使うよ。','「むかい風」の「むかい」と同じ漢字だよ。']],
+['ことば','「そっと」の使い方が正しい文はどれですか。','',['ねている赤ちゃんの手に、そっとふれた。','ボールを、そっと力いっぱい投げた。','大きな声で、そっとさけんだ。','いそいで、そっと走りぬけた。'],['「そっと」は、どんなようすを表すことばかな。','しずかに、やさしく、というようすだよ。']]]],
+[15,'ダンゴムシのひみつ①','ダンゴムシのひみつ',`公園の石をどけると、小さな黒い生き物が見つかることがあります。ダンゴムシです。指でさわると、体をくるりとまるめます。
+ダンゴムシは、こん虫のなかまではありません。じつは、エビやカニのなかまです。
+こん虫のあしは六本です。ところが、ダンゴムシのあしは十四本もあります。あしの数をくらべると、ちがうなかまだということがわかります。`,[
+['読みとり','ダンゴムシは、何のなかまだと書いてありますか。','',['エビやカニのなかま','こん虫のなかま','クモのなかま','ミミズのなかま'],['二つ目のだんらくを読もう。','「じつは、〜のなかまです」とあるね。']],
+['読みとり','ダンゴムシのあしは、何本ですか。','',['十四本','六本','八本','十本'],['三つ目のだんらくを読もう。','「ところが」のあとを見てみよう。']],
+['読みとり','こん虫とダンゴムシがちがうなかまだということは、何をくらべるとわかりますか。','',['あしの数','体の色','体の大きさ','すんでいる場所'],['さいごの文を読もう。','「〜をくらべると」とあるよ。']],
+['漢字','「指」の読み方はどれですか。','指',['ゆび','て','つめ','うで'],['体の一部を表す漢字だよ。','手の先にある、五本のものだよ。']],
+['ことば','「ところが」は、どんなときに使うつなぎことばですか。','',['前のことと、ちがうことや反対のことを言うとき','前のことに、つけくわえるとき','前のことがもとで、どうなったかを言うとき','話を、べつのことに変えるとき'],['「こん虫のあしは六本です。ところが、ダンゴムシは十四本」','前と後ろで、数は同じかな、ちがうかな。']]]],
+[16,'ダンゴムシのひみつ②','ダンゴムシのひみつ',`では、ダンゴムシは、なぜ体をまるめるのでしょうか。
+一つ目のわけは、てきから身を守るためです。ダンゴムシのせなかは、かたいからでおおわれています。まるくなると、かたいからが外がわになり、やわらかいおなかをかくすことができます。
+二つ目のわけは、体がかわかないようにするためです。まるくなると、空気にふれるところが少なくなり、体の水分がにげにくくなります。`,[
+['読みとり','この文章のはじめの文は、どんな文ですか。','',['読む人に問いかける文','答えをまとめた文','人が話したことばの文','れいをあげた文'],['文のおわりを見てみよう。','「〜でしょうか。」と、たずねているね。']],
+['読みとり','ダンゴムシが体をまるめる、一つ目のわけは何ですか。','',['てきから身を守るため','ねむるため','たまごを守るため','ころがって、速くにげるため'],['「一つ目のわけは」のあとを読もう。','「〜から身を守るため」とあるね。']],
+['読みとり','まるくなると、なぜ体がかわきにくくなるのですか。','',['空気にふれるところが少なくなるから','からがやわらかくなるから','土の中にもぐれるから','水をたくさん飲めるから'],['二つ目のわけが書いてあるだんらくを読もう。','「まるくなると、〜が少なくなり」とあるよ。']],
+['漢字','「みを（まもる）」。（まもる）を漢字と送りがなで書くと、どれですか。','',['守る','寺る','安る','字る'],['うかんむりの漢字だよ。','「おまもり」の「まもり」と同じ漢字だよ。']],
+['ことば','わけを書くときに「一つ目」「二つ目」を使うと、どんなよいことがありますか。','',['わけがいくつあるのか、わかりやすくなる','文がみじかくなる','話がおもしろくなる','むずかしいことばを使わなくてよくなる'],['もし「一つ目」「二つ目」がなかったら、どうかな。','わけを数えながら読めるね。']]]],
+[17,'ダンゴムシのひみつ③','ダンゴムシのひみつ',`ダンゴムシは、何を食べているのでしょうか。
+ダンゴムシは、落ち葉が大すきです。じめんに落ちたかれ葉を、少しずつかじって食べます。
+ダンゴムシが落ち葉を食べて出したふんは、土にまじります。そして、もっと小さな生き物によって細かく分けられ、植物をそだてるえいようになります。
+このように、ダンゴムシは、森や公園の土をゆたかにする、大切なはたらきをしているのです。`,[
+['読みとり','ダンゴムシの大すきな食べ物は何ですか。','',['落ち葉','花のみつ','ほかの虫','木の実'],['二つ目のだんらくを読もう。','「〜が大すきです」とあるね。']],
+['読みとり','ダンゴムシのふんは、さいごに何になりますか。','',['植物をそだてるえいよう','新しい落ち葉','かたいから','石'],['三つ目のだんらくを読もう。','「〜をそだてるえいようになります」とあるよ。']],
+['読みとり','さいごのだんらくの「このように」は、何をさしていますか。','',['ダンゴムシが落ち葉を食べ、そのふんが土のえいようになること','ダンゴムシが体をまるめること','ダンゴムシのあしが十四本あること','ダンゴムシが石の下にいること'],['「このように」は、前に書いてあることをまとめることばだよ。','すぐ前の二つのだんらくに、何が書いてあったかな。']],
+['漢字','「落ち葉」の読み方はどれですか。','落ち葉',['おちば','おちは','おちよう','らくば'],['「落ちる」と「葉っぱ」がつながったことばだよ。','二つのことばがつながると、「は」の音がにごることがあるよ。']],
+['ことば','「土をゆたかにする」とは、どういう意味ですか。','',['えいようがたっぷりある、よい土にする','土をかたくする','土をへらす','土をかわかす'],['「ゆたかな森」「ゆたかな心」のように使うよ。','ものがたっぷりあって、たりているようすだよ。']]]],
+[18,'ダンゴムシのひみつ④','ダンゴムシのひみつ',`ダンゴムシは、大きくなるときに、古いからをぬぎます。これを「だっぴ」といいます。
+おもしろいのは、そのぬぎ方です。一度に全部ぬぐのではありません。まず、体の後ろ半分のからをぬぎます。そして、しばらくたってから、前半分のからをぬぎます。
+石の下の小さなダンゴムシにも、こんなにたくさんのひみつがあります。みなさんも、身近な生き物を、よく見てみませんか。`,[
+['読みとり','「だっぴ」とは、何のことですか。','',['大きくなるときに、古いからをぬぐこと','体をまるくすること','落ち葉を食べること','土にもぐること'],['一つ目のだんらくを読もう。','「これを『だっぴ』といいます」の「これ」は何かな。']],
+['読みとり','ダンゴムシのからは、どんなじゅんばんでぬぎますか。','',['後ろ半分 → 前半分','前半分 → 後ろ半分','一度に全部','頭 → しっぽ → あし'],['「まず」「そして」ということばをさがそう。','「まず、体の〇〇半分」とあるね。']],
+['読みとり','さいごのだんらくで、書いた人は、読む人に何をよびかけていますか。','',['身近な生き物を、よく見てみること','ダンゴムシをかうこと','石をたくさん集めること','からをひろって集めること'],['さいごの文を読もう。','「〜を、よく見てみませんか」とあるね。']],
+['漢字','「ぜんぶ」を漢字で書くと、どれですか。','',['全部','金部','全歩','合部'],['「全」は「すべて」という意味の漢字だよ。','「部」は「部分《ぶぶん》」の「ぶ」だよ。']],
+['ことば','「ダンゴムシのひみつ」（4日分）の文章は、どんな組み立てでしたか。','',['問い → 答え（わけ）→ まとめ','まとめ → 問い → 答え','人物 → できごと → 話のおわり','答えだけがならんでいる'],['「なぜ〜でしょうか」「何を〜でしょうか」と、いくつも問いがあったね。','さいごに「こんなにたくさんのひみつがあります」とまとめているよ。']]]],
+[19,'かさの中のおきゃくさん①','かさの中のおきゃくさん',`学校の帰り道、雨がふりだしました。みおが赤いかさを開くと、かさの中から、
+「ケロ。」
+と、小さな声がしました。
+見上げると、かさのほねに、親指ぐらいの緑色のカエルがしがみついています。
+「たのむよ。青葉池《あおばいけ》まで、つれていっておくれ。」
+カエルは、まじめな顔で言いました。`,[
+['読みとり','かさの中から聞こえた声は、だれの声でしたか。','',['緑色のカエル','みおの友だち','小鳥','ねこ'],['「見上げると」で始まる文を読もう。','かさのほねに、何がしがみついていたかな。']],
+['読みとり','カエルの大きさは、どのくらいですか。','',['親指ぐらい','手のひらぐらい','かさと同じぐらい','米つぶぐらい'],['カエルが出てくる文を読もう。','「〇〇ぐらいの緑色のカエル」とあるね。']],
+['読みとり','カエルは、みおに何をたのみましたか。','',['青葉池《あおばいけ》までつれていってほしい','かさをかしてほしい','いっしょに家に帰りたい','えさがほしい'],['カエルが話したことばを読もう。','「〜まで、つれていっておくれ。」']],
+['漢字','「緑色」の読み方はどれですか。','緑色',['みどりいろ','あおいろ','きいろ','ちゃいろ'],['木の葉や草の色だよ。','「緑」は「み」で始まる読み方だよ。']],
+['ことば','「しがみついています」とは、どんなようすですか。','',['はなれないように、強くつかまっている','ふわふわと、うかんでいる','ぴょんと、とびはねている','ぐっすり、ねむっている'],['かさのほねに、カエルがどうしているのかな。','雨や風でおちないように…。']]]],
+[20,'かさの中のおきゃくさん②','かさの中のおきゃくさん',`青葉池《あおばいけ》は、坂を下って、橋をわたった先にあります。みおの家とは、反対の方向です。
+「遠いなあ。」
+みおは、少しまよいました。けれども、カエルが心細そうに「ケロ……。」とないたので、
+「いいよ。つれていってあげる。」
+と答えました。
+坂道には、雨水が川のように流れていました。みおは、すべらないように、一歩一歩ゆっくり歩きました。`,[
+['読みとり','青葉池《あおばいけ》は、みおの家から見て、どちらの方向にありますか。','',['反対の方向','同じ方向','学校のとなり','みおの家のうら'],['一つ目のだんらくを読もう。','「みおの家とは、〇〇の方向です」とあるね。']],
+['読みとり','みおが「いいよ。」と答えたのは、なぜですか。','',['カエルが心細そうにないたから','池がすぐ近くだったから','雨がやんだから','お母さんにたのまれたから'],['「けれども」のあとを読もう。','「〜ので、」のところに、わけが書いてあるよ。']],
+['読みとり','「雨水が川のように流れていました」は、どんなようすを表していますか。','',['たくさんの雨水が、いきおいよく流れているようす','本当の川ができたようす','雨がもうやんだようす','水が少しもないようす'],['「〜のように」は、ほかのものにたとえる言い方だよ。','川のように、というほどだから、水はたくさんかな、少しかな。']],
+['漢字','「はしをわたる」の「はし」を漢字で書くと、どれですか。','',['橋','板','柱','根'],['ぜんぶ木へんの漢字だね。','川の上にかかっていて、人がわたるものだよ。']],
+['ことば','「心細そうに」とは、どんな気持ちのようすですか。','',['ひとりでは、たよりなくて、こわいようす','とてもうれしそうなようす','おこっているようす','ねむそうなようす'],['「心が細い」と書くね。','たよれる人がいなくて、こまっている気持ちだよ。']]]],
+[21,'かさの中のおきゃくさん③','かさの中のおきゃくさん',`橋をわたると、池が見えてきました。
+「ここだよ！」
+カエルは、かさからぴょんととびおりました。
+すると、池のまわりのあちこちから、カエルたちがいっせいに「ケロケロケロ。」と歌い出しました。まるで、みおに「ありがとう。」と言っているようでした。
+みおは、ぬれた足のつめたさもわすれて、いつまでもその歌を聞いていました。`,[
+['読みとり','カエルが「ここだよ！」と言ったのは、どこに着いたときですか。','',['池','みおの家','学校','坂の上'],['一つ目の文を読もう。','橋をわたると、何が見えてきたかな。']],
+['読みとり','カエルたちの歌は、まるで何と言っているようでしたか。','',['ありがとう','さようなら','早く帰って','いっしょに遊ぼう'],['「まるで」のあとを読もう。','「まるで、みおに『〇〇〇〇〇。』と…」']],
+['読みとり','「ぬれた足のつめたさもわすれて」から、みおのどんなようすがわかりますか。','',['歌にむちゅうになって聞いている','足がいたくて、なきそうになっている','早く家に帰りたがっている','カエルがこわくて、動けない'],['足はぬれてつめたいはずなのに、わすれてしまったんだね。','そのあとに「いつまでもその歌を聞いていました」とあるよ。']],
+['漢字','「歌い出しました」の「歌い」の読み方はどれですか。','歌い',['うたい','かい','こえい','おとい'],['音楽の時間にすることだよ。','「歌手《かしゅ》」の「歌」は「か」と読むけれど、送りがなが「い」のときは…？']],
+['ことば','「ぴょんと」のように、ようすを表すことばはどれですか。','',['くるりと','カエル','池','歌い'],['ものの名前や、動きを表すことばではないものをさがそう。','ダンゴムシは、体を「〇〇〇と」まるめたね。']]]],
+[22,'かさの中のおきゃくさん④','かさの中のおきゃくさん',`次の雨の日のことです。
+みおがかさを開くと、ひらりと、一まいの葉っぱが落ちてきました。
+ひろってみると、葉っぱには、小さな小さな字で「またね。」と書いてありました。
+「あのカエルだ。」
+みおは、葉っぱをそっとノートにはさみました。そして、青葉池《あおばいけ》のほうを見て、にっこりわらいました。`,[
+['読みとり','かさを開くと、何が落ちてきましたか。','',['一まいの葉っぱ','小さなカエル','手紙の入ったふうとう','雨のしずくだけ'],['二つ目の文を読もう。','「ひらりと、一まいの〜」とあるね。']],
+['読みとり','葉っぱには、何と書いてありましたか。','',['またね。','ありがとう。','さようなら。','ケロケロ。'],['三つ目の文を読もう。','「小さな小さな字で『〇〇〇。』」とあるね。']],
+['読みとり','みおが「あのカエルだ。」と思ったのは、なぜだと考えられますか。','',['かさの中にいたカエルが、のこした手紙だと気づいたから','カエルがかさの中に、またいたから','カエルの声が聞こえたから','池でカエルを見つけたから'],['葉っぱは、どこから落ちてきたかな。','前の雨の日、かさの中にいたのはだれだったかな。']],
+['漢字','「字を（かく）」。（かく）を漢字と送りがなで書くと、どれですか。','',['書く','言く','読く','記く'],['ノートに、えんぴつですることだよ。','「書道《しょどう》」の「しょ」とも読む漢字だよ。']],
+['読みとり','題名の「おきゃくさん」とは、だれのことですか。','',['緑色のカエル','みお','池のカエルたち','みおの友だち'],['題名の「かさの中」にいたのはだれかな。','一日目のお話を思い出そう。']]]],
+[23,'詩「あさの音」','あさの音',`とんとん　とんとん
+台所で　お母さんの音
+
+ちゅんちゅん　ちゅんちゅん
+まどの外で　すずめの音
+
+ぱたぱた　ぱたぱた
+ろうかで　ぼくの音
+きょうも　一日が　はじまる`,[
+['読みとり','この詩は、いくつの「連」でできていますか。（連は、一行あけて書かれたまとまりのことです）','',['三つ','二つ','四つ','九つ'],['一行あいているところで区切って数えよう。','「とんとん」「ちゅんちゅん」「ぱたぱた」で始まるまとまりを数えよう。']],
+['読みとり','「ちゅんちゅん」は、何の音ですか。','',['すずめの音','お母さんの音','ぼくの音','雨の音'],['二つ目の連を読もう。','まどの外にいるのは何かな。']],
+['読みとり','「とんとん」は、お母さんが何をしている音だと考えられますか。','',['台所で、ほうちょうで切っている音','ドアをたたいている音','かいだんを上っている音','せんたくものをほしている音'],['お母さんがいる場所はどこかな。','台所で「とんとん」と音がするのは、どんなときかな。']],
+['漢字','「台所」の読み方はどれですか。','台所',['だいどころ','だいしょ','たいしょ','だいどこ'],['りょうりをするところだよ。','「所」は「ところ」と読むよ。つながると音がにごるよ。']],
+['ことば','「ぱたぱた」のように、音やようすを表すことばはどれですか。','',['ざあざあ','はじまる','ろうか','一日'],['くりかえしのあることばをさがそう。','雨がふる音を思いうかべよう。']]]],
+[24,'ことばのまとめ','',``,[
+['ことば','国語じてんで、いちばん先に出てくることばはどれですか。','',['あさがお','いちご','うさぎ','えんぴつ'],['国語じてんは「あいうえお」のじゅんにならんでいるよ。','一文字目をくらべよう。']],
+['ことば','国語じてんで、いちばん先に出てくることばはどれですか。','',['かき','かぎ','かく'],['一文字目は、みんな「か」だね。二文字目をくらべよう。','にごらない「き」は、にごる「ぎ」より先だよ。']],
+['ことば','「小さな鳥が、えだにとまった。」この文の主語（「何が」にあたることば）はどれですか。','',['鳥が','小さな','えだに','とまった'],['「何が」とまったのかな。','「〜が」のついたことばをさがそう。']],
+['ことば','「みおは、葉っぱをノートにはさんだ。」この文の述語（「どうした」にあたることば）はどれですか。','',['はさんだ','みおは','葉っぱを','ノートに'],['みおは「どうした」のかな。','述語は、文のおわりにあることが多いよ。']],
+['ことば','手にもっている笛を見せながら「（　）笛は、おじいちゃんが作ったんだよ。」（　）に入ることばはどれですか。','',['この','その','あの','どの'],['話す人の、すぐ近くにあるものだね。','「こ・そ・あ・ど」のうち、自分に近いものをさすのは？']]]],
+];
+// ===== 国語：オリジナルの文章（追加の10日分）。日の番号はあとでならべかえる =====
+const JA_ORIG2=[
+['n1','小さなランプ屋①','小さなランプ屋',`町のはずれに、小さなランプ屋がありました。店主は、白いひげのトマじいさんです。じいさんの作るランプは、あたたかいオレンジ色の光で、町の人たちに大人気でした。
+ある冬の夕方、店の戸がそっと開きました。入ってきたのは、ぼうしを深くかぶった女の子でした。
+「あの……ランプを一つください。でも、お金は、これしかないんです。」
+女の子の手のひらには、どんぐりが三つのっていました。`,[
+['読みとり','ランプ屋の店主は、だれですか。','',['白いひげのトマじいさん','ぼうしをかぶった女の子','町の人たち','トマじいさんのまご'],['一つ目のだんらくを読もう。','「店主は、〜です」とあるね。']],
+['読みとり','じいさんの作るランプの光は、どんな色ですか。','',['あたたかいオレンジ色','青白くて、つめたい色','まぶしい白色','うすいみどり色'],['一つ目のだんらくを読もう。','「あたたかい〇〇〇〇色の光」とあるね。']],
+['読みとり','女の子が、お金のかわりに持っていたものは何ですか。','',['どんぐり三つ','銀貨《ぎんか》一まい','花一りん','手紙'],['さいごの文を読もう。','「手のひらには、〜がのっていました」とあるね。']],
+['漢字','「深く」の読み方はどれですか。','深く',['ふかく','あさく','おもく','たかく'],['ぼうしを、目のあたりまで下げてかぶるようすだよ。','「池が〇〇い」「〇〇いねむり」と使うよ。']],
+['ことば','「大人気」とは、どういう意味ですか。','',['たくさんの人に、とてもすかれている','人がほとんど来ない','ねだんがとても高い','すぐにこわれる'],['町の人たちに、ランプはどう思われているのかな。','「人気がある」の「人気」が、もっと大きいということだよ。']]]],
+['n2','小さなランプ屋②','小さなランプ屋',`じいさんは、どんぐりを見て、しばらくだまっていました。
+「どうして、ランプがほしいのかね。」
+「森の家で、おばあちゃんがびょうきでねているんです。夜になると、まっくらで、さびしいって言うんです。」
+じいさんは、店でいちばん小さなランプを手に取りました。そして、どんぐりを一つだけ受け取ると、
+「お代は、これでじゅうぶんだよ。」
+と言って、ランプを女の子にわたしました。`,[
+['読みとり','女の子がランプをほしかったのは、なぜですか。','',['びょうきのおばあちゃんが、夜はまっくらでさびしいと言うから','自分の部屋をかざりたいから','どんぐりを数えたいから','友だちにあげたいから'],['女の子のことばを読もう。','「森の家で、おばあちゃんが〜」と話しているね。']],
+['読みとり','じいさんは、お代として何を受け取りましたか。','',['どんぐりを一つだけ','どんぐりを三つ全部','何も受け取らなかった','女の子のぼうし'],['「そして、」で始まる文を読もう。','「どんぐりを〇つだけ受け取ると」とあるね。']],
+['読みとり','じいさんが、どんぐり一つでランプをわたしたのは、どんな気持ちからだと考えられますか。','',['おばあちゃん思いの女の子の、力になりたい気持ち','どんぐりが、ほしくてたまらない気持ち','早く店をしめたい気持ち','女の子を、からかいたい気持ち'],['女の子は、だれのためにランプがほしかったのかな。','じいさんは、そのわけを聞いてから、ランプを手に取ったね。']],
+['漢字','「うけとる」を漢字と送りがなで書くと、どれですか。','',['受け取る','受け持る','守け取る','売け取る'],['手でもらう、という意味のことばだよ。','「とる」は「手に取る」の「取」だよ。']],
+['ことば','「お代」とは、何のことですか。','',['品物のねだん（はらうお金）','お礼のことば','店の名前','かわりの人'],['じいさんは、どんぐり一つを「お代」として受け取ったね。','ものを買うときに、はらうものだよ。']]]],
+['n3','小さなランプ屋③','小さなランプ屋',`春になりました。トマじいさんが店のそうじをしていると、まどの外で、コトンと音がしました。
+見ると、まどべに、どんぐりの小さな木のなえが、一つおいてありました。そばには、ひらがなばかりの字で書かれた手紙がそえてあります。
+「ランプのおかげで、おばあちゃんは元気になりました。夜も、ちっともさびしくなかったそうです。」
+じいさんは、手紙を何度も読みかえしました。`,[
+['読みとり','まどべにおいてあったのは、何ですか。','',['どんぐりの小さな木のなえと、手紙','どんぐり三つ','新しいランプ','花たば'],['二つ目のだんらくを読もう。','「まどべに、〜が、一つおいてありました。そばには〜」とあるね。']],
+['読みとり','手紙には、どんなことが書いてありましたか。','',['おばあちゃんが元気になったこと','ランプがこわれたこと','もっとランプがほしいこと','遠くへ引っこすこと'],['かぎ（「　」）の中を読もう。','「おばあちゃんは〇〇になりました」とあるね。']],
+['読みとり','「何度も読みかえしました」から、じいさんのどんな気持ちがわかりますか。','',['うれしくて、心があたたかくなった気持ち','字が読めなくて、こまった気持ち','手紙が長くて、つかれた気持ち','おこって、くやしい気持ち'],['手紙には、うれしい知らせが書いてあったね。','うれしい手紙は、何度でも読みたくなるね。']],
+['漢字','「何度」の読み方はどれですか。','何度',['なんど','なにど','なんたび','かど'],['「〇〇〇も読みかえしました」と読んでみよう。','「何回」と同じような意味だよ。']],
+['ことば','「〜のおかげで」の使い方が正しい文は、どれですか。','',['先生が教えてくれたおかげで、問題がとけた。','雨がふったおかげで、遠足が中止になって、かなしい。','ねぼうしたおかげで、学校におくれた。','けがのおかげで、走れなかった。'],['「おかげで」は、よいことになったときに使うことばだよ。','ランプのおかげで、おばあちゃんはどうなったかな。']]]],
+['n4','小さなランプ屋④','小さなランプ屋',`じいさんは、どんぐりのなえを、店の前にうえました。
+それから何年もたって、なえは、店の屋根よりも高い木になりました。秋になると、どんぐりがたくさん落ちて、町の子どもたちがひろいに来ます。
+夕方、じいさんは、木の下でランプに火をともします。オレンジ色の光の中で、じいさんは、あの冬の日の女の子を思い出すのでした。`,[
+['読みとり','どんぐりのなえは、何年もたって、どうなりましたか。','',['店の屋根よりも高い木になった','すぐに、かれてしまった','ランプのかざりになった','女の子が持って帰った'],['二つ目のだんらくを読もう。','「〜よりも高い木になりました」とあるね。']],
+['読みとり','秋になると、町の子どもたちは何をしに来ますか。','',['どんぐりをひろいに','ランプを買いに','じいさんの話を聞きに','木にのぼりに'],['二つ目のだんらくのおわりを読もう。','「〜がひろいに来ます」とあるね。']],
+['読みとり','物語のはじめ（一日目）とおわりをくらべて、変わったことはどれですか。','',['店の前に、大きなどんぐりの木がある','じいさんのランプの光の色','店がある場所','じいさんの名前'],['一日目の店のようすを思い出そう。','おわりでは、店の前に何があるかな。']],
+['漢字','「屋根」の読み方はどれですか。','屋根',['やね','おくね','やこん','やな'],['家のいちばん上にあって、雨や雪をふせぐところだよ。','「屋」は「や」と読むよ。']],
+['ことば','「オレンジ色の光」の「オレンジ色の」は、どのことばをくわしくしていますか。','',['光','中','じいさん','ランプ'],['「何が」オレンジ色なのかな。','すぐ後ろのことばを見てみよう。']]]],
+['n5','漢字のひみつ','',``,[
+['漢字','「山」の訓読みは、どれですか。','山',['やま','さん','ざん','せん'],['訓読みは、聞いただけで意味がわかる読み方だよ。','「〇〇のぼり」の「〇〇」だよ。']],
+['漢字','「花」の音読みは、どれですか。','花',['か','はな','ばな','け'],['音読みは、聞いただけでは意味がわかりにくい読み方だよ。','「花だん」の「花」の読み方だよ。']],
+['漢字','「海」「池」「湖」に共通する部分は、何ですか。','海・池・湖',['さんずい','にんべん','きへん','ごんべん'],['どれも、水に関係のある漢字だね。','左がわの、点が三つの部分だよ。']],
+['漢字','「林」「板」「柱」の左がわの部分（きへん）は、何に関係がありますか。','林・板・柱',['木','水','火','人'],['左がわの形をよく見よう。','「きへん」という名前がヒントだよ。']],
+['漢字','「話」「読」「語」に共通する部分は、何ですか。','話・読・語',['ごんべん','いとへん','てへん','さんずい'],['どれも、ことばに関係のある漢字だね。','「言」の形をした部分だよ。']]]],
+['n6','俳句を作ろう','俳句《はいく》を三つ',`たんぽぽの　わた毛がとんだ　風の朝
+
+せみの声　にわのトマトが　赤くなる
+
+ゆきだるま　ぼうしをかぶせ　できあがり
+
+（俳句《はいく》は、五・七・五の十七音でできた、みじかい詩です。季節を表すことば「季語《きご》」を入れて作ります。）`,[
+['読みとり','俳句《はいく》は、いくつの音でできていますか。','',['十七音','五音','十二音','三十一音'],['本文の下の説明を読もう。','五と七と五をたしてみよう。']],
+['読みとり','「せみの声」の俳句《はいく》の季節は、いつですか。','',['夏','春','秋','冬'],['せみが鳴くのは、いつごろかな。','トマトが赤くなる季節でもあるね。']],
+['読みとり','「たんぽぽの」の俳句《はいく》で、季節を表すことば（季語《きご》）は、どれですか。','',['たんぽぽ','わた毛','風','朝'],['季節がわかることばをさがそう。','春にさく花だよ。']],
+['ことば','「ぼうしをかぶせ」は、何音ですか。','',['七音','五音','六音','八音'],['一文字ずつ、指をおって数えよう。','ぼ・う・し・を・か・ぶ・せ']],
+['ことば','季語《きご》と季節の組み合わせが正しいものは、どれですか。','',['かき（くだもの）― 秋','さくら ― 冬','かきごおり ― 春','こたつ ― 夏'],['それぞれ、いつごろ見たり食べたりするかな。','かきは、木の葉が赤くなるころの、くだものだね。']]]],
+['n7','テントウムシのくらし①','テントウムシのくらし',`春になると、草むらで、赤いせなかに黒い点のある小さな虫を見かけます。ナナホシテントウです。名前のとおり、せなかに七つの黒い点があります。
+この小さな虫は、どんなくらしをしているのでしょうか。食べ物と、身の守り方を見ていきましょう。`,[
+['読みとり','ナナホシテントウのせなかには、黒い点がいくつありますか。','',['七つ','五つ','九つ','十四'],['一つ目のだんらくを読もう。','「せなかに〇つの黒い点」とあるね。']],
+['読みとり','この文章では、何について書くと言っていますか。','',['食べ物と、身の守り方','すみかと、鳴き声','体の大きさと、色','たまごの数と、大きさ'],['二つ目のだんらくを読もう。','「〜と、〜を見ていきましょう」とあるね。']],
+['読みとり','「この小さな虫は、どんなくらしをしているのでしょうか。」は、どんな役わりの文ですか。','',['これから書くことを、読む人に問いかけている','答えをまとめている','れいを、くわしく書いている','書いた人の気持ちだけを書いている'],['文のおわりが「〜でしょうか。」になっているね。','この文のあとに、何を見ていくと書いてあるかな。']],
+['漢字','「食べ物」の読み方はどれですか。','食べ物',['たべもの','しょくぶつ','くいもの','たべぶつ'],['「食べる」と「物」がつながったことばだよ。','「物」は、ここでは「もの」と読むよ。']],
+['ことば','「名前のとおり」とは、どういう意味ですか。','',['名前が表しているそのままに','名前とはちがって','名前をよぶと','名前をわすれて'],['「ナナホシ」は「七つの星」のことだよ。','せなかの点の数と、名前をくらべてみよう。']]]],
+['n8','テントウムシのくらし②','テントウムシのくらし',`まず、食べ物です。ナナホシテントウは、草や木のしるをすう、アブラムシという小さな虫を食べます。一日に何十ぴきも食べることがあります。ナナホシテントウのよう虫も、アブラムシを食べて大きくなります。
+次に、身の守り方です。ナナホシテントウは、てきにおそわれると、あしのつけねから、黄色いしるを出します。このしるは、にがくて、いやなにおいがします。また、あしをちぢめて、死んだふりをすることもあります。`,[
+['読みとり','ナナホシテントウは、何を食べますか。','',['アブラムシ','草の葉','花のみつ','ダンゴムシ'],['一つ目のだんらくを読もう。','「〜という小さな虫を食べます」とあるね。']],
+['読みとり','てきにおそわれたとき、ナナホシテントウがすることを、二つえらんだものはどれですか。','',['黄色いしるを出す・死んだふりをする','空高くとぶ・土にもぐる','大きな声で鳴く・色を変える','からをぬぐ・まるくなる'],['二つ目のだんらくを読もう。','「〜を出します」「また、〜こともあります」とあるね。']],
+['読みとり','「まず」「次に」ということばを使うと、どんなよいことがありますか。','',['書いてあることのじゅんばんや、区切りがわかりやすくなる','文がおもしろくなる','文がみじかくなる','書いた人の気持ちがわかる'],['「まず」のあとには食べ物、「次に」のあとには何が書いてあるかな。','話の区切りを考えてみよう。']],
+['漢字','「次に」の「次」の読み方はどれですか。','次に',['つぎ','じ','し','まえ'],['「〇〇の日」「〇〇の人」と使うよ。','じゅんばんで、あとに来るものを表すことばだよ。']],
+['ことば','「てきにおそわれる」の「おそわれる」は、どういう意味ですか。','',['きゅうに、せめてこられる','やさしく、だきしめられる','名前をよばれる','ものを教えてもらう'],['てきが、ナナホシテントウに何をするのかな。','このあと、身を守るためにしるを出しているね。']]]],
+['n9','テントウムシのくらし③','テントウムシのくらし',`ナナホシテントウは、冬になると、落ち葉の下や木の皮のすきまに、何びきもあつまって、じっとすごします。そして、あたたかい春が来ると、また草むらに出てきて、アブラムシを食べ始めます。
+アブラムシは、畑の野菜や花のしるをすって、植物を弱らせてしまいます。そのアブラムシを食べてくれるナナホシテントウは、人間にとっても、ありがたい虫なのです。`,[
+['読みとり','冬のあいだ、ナナホシテントウはどうしていますか。','',['落ち葉の下などに、何びきもあつまって、じっとしている','南の国へ、とんでいく','土の中で、アブラムシを食べている','木のてっぺんで、ずっととんでいる'],['一つ目のだんらくを読もう。','「何びきもあつまって、じっとすごします」とあるね。']],
+['読みとり','アブラムシは、植物にどんなことをしますか。','',['しるをすって、植物を弱らせる','花をさかせる','土をゆたかにする','たねを遠くへはこぶ'],['二つ目のだんらくを読もう。','「植物を〇〇らせてしまいます」とあるね。']],
+['読みとり','書いた人が、ナナホシテントウを「ありがたい虫」と言うのは、なぜですか。','',['植物を弱らせるアブラムシを、食べてくれるから','きれいな色をしているから','冬にあつまるから','にがいしるを出すから'],['さいごの文を読もう。','「そのアブラムシを食べてくれる」とあるね。']],
+['漢字','「畑」の読み方はどれですか。','畑',['はたけ','た','はら','にわ'],['野菜を育てるところだよ。','「田」とはちがって、水をはらない場所だよ。']],
+['ことば','「はじめ・中・終わり」の「終わり」に書かれることとして、合うものはどれですか。','',['まとめや、書いた人の考え','これから何を書くかの問いかけ','くわしいれいの一つ目','題名'],['三日目の文章の、さいごの文を思い出そう。','「〜ありがたい虫なのです」は、書いた人の考えだね。']]]],
+['n10','ことわざ・ローマ字','',``,[
+['ことば','「さるも木から落ちる」の意味は、どれですか。','',['上手な人でも、しっぱいすることがある','さるは、木にのぼるのがへただ','高いところは、あぶない','木の実は、さるが落とす'],['さるは、木のぼりが上手な動物だね。','そのさるでも落ちることがある、ということは…？']],
+['ことば','「石の上にも三年」の意味は、どれですか。','',['つらくても、がまんしてつづければ、いつかうまくいく','石の上に、三年すわるとよい','三年たつと、石がわれる','石は、とてもつめたい'],['つめたい石の上でも、三年すわっていると…？','がまんすることの大切さを表すことわざだよ。']],
+['ことば','「白い犬が、はやく走る。」で、「白い」がくわしくしていることばは、どれですか。','',['犬が','はやく','走る'],['「何が」白いのかな。','すぐ後ろのことばを見てみよう。']],
+['ことば','ローマ字の「sakana」の読み方は、どれですか。','sakana',['さかな','さくら','すいか','さかなや'],['「sa」「ka」「na」に分けて読もう。','「sa」は「さ」、「ka」は「か」だよ。']],
+['ことば','「やま」をローマ字で書くと、どれですか。','',['yama','yema','iama','yamma'],['「や」は、ローマ字で「ya」と書くよ。','「ま」は「ma」だよ。']]]],
+];
+const JA_ORDER=['n1','n2','n3','n4','n5',15,16,17,18,'n6',11,12,13,14,'n7','n8','n9','n10',19,20,21,22,23,24];
+const JA_ALL=[...JA_ORIG,...JA_ORIG2];
+const JA_DAYS=JA_ORDER.map((k,i)=>{const x=JA_ALL.find(r=>r[0]===k);return[i+1,...x.slice(1)]});
+// 学習日 → 内容（まとめの日を飛ばして並べる）
+const CONTENT_DAYS=[];for(let d=1;d<=28;d++)if(dayType(d)==='new')CONTENT_DAYS.push(d);
+// ===== 問題カード =====
+const CARDS={},BY={en:[],math:[],ja:[]};
+const add=c=>{CARDS[c.id]=c;BY[c.subj].push(c)};
+EN_DAYS.forEach(([d,theme,ws,s],i)=>{
+ ws.forEach(([en,ja,em],k)=>add({id:'en.w.'+en.replace(/\s+/g,'_').toLowerCase(),subj:'en',day:d,theme,type:'word',en,ja,em,k}));
+ add({id:'en.s.'+String(d).padStart(2,'0'),subj:'en',day:d,theme,type:'sent',en:s[0],ja:s[1]});
+});
+MATH_DAYS.forEach(([d,name,gen])=>{const seen=new Set();for(let k=0;k<5;k++){let c,t=0;do{const r=rng(d*1009+k*97+7+t*7919);c=gen(r,k);t++}while(seen.has((c.big||'')+c.q)&&t<20);seen.add((c.big||'')+c.q);add({...c,id:`m.${String(d).padStart(2,'0')}.${k+1}`,subj:'math',day:d,theme:name,k})}});
+JA_DAYS.forEach(([d,theme,pt,p,qs])=>qs.forEach(([kind,q,big,o,h],k)=>add({id:`ja.${String(d).padStart(2,'0')}.${k+1}`,subj:'ja',day:d,theme,kind,pt,p,type:'choice',q,big,o,h,k})));
+const SUBJ_DB={en:'english',math:'math',ja:'japanese'};
+// ===== 日付 =====
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=dt=>`${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,d+n));return`${t.getUTCFullYear()}-${pad2(t.getUTCMonth()+1)}-${pad2(t.getUTCDate())}`};
+const diffDays=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+// ===== 状態 =====
+function blankState(){return{stage:0,due:null,reps:0,ok:0,hint:0,ng:0,lapses:0,last:null,first:null,lastDate:null,hist:''}}
+function status(st){if(!st||!st.reps)return'new';if(st.last==='ng')return'weak';if(st.stage>=DONE_STAGE)return'done';return'learn'}
+const STATUS_NAME={new:'まだ出ていない',weak:'にがて',learn:'練習中',done:'おぼえた'};
+const RES_NAME={ok:'できた',hint:'ヒントでできた',ng:'できなかった'};
+const HIST={ok:'○',hint:'△',ng:'×'};
+// 結果で次の復習日を決める（忘却曲線の間かく IV）
+function schedule(st,res,kind,date){
+ st.reps++;st.lastDate=date;if(!st.first)st.first=date;st.last=res;st.hist=(st.hist+HIST[res]).slice(-14);
+ if(res==='ok'){st.ok++;st.stage=kind==='new'?1:Math.min(st.stage+1,IV.length-1)}
+ else if(res==='hint'){st.hint++;if(kind==='new')st.stage=0}
+ else{st.ng++;if(kind!=='new')st.lapses++;st.stage=0}
+ st.due=addDays(date,IV[st.stage]);return st}
+function fresh(today){return{v:1,start:today,dayOff:0,msOff:0,cs:{},ses:{},log:[],lastFace:{}}}
+const sesKey=(subj,date)=>subj+'|'+date;
+function studyDayFor(S,subj,date){const s=S.ses[sesKey(subj,date)];if(s)return s.studyDay;return Object.values(S.ses).filter(x=>x.subj===subj&&x.date<date&&x.started).length+1}
+// その日の問題の並びを作る
+function buildPlan(S,subj,date){
+ const sd=studyDayFor(S,subj,date),type=dayType(sd),st=id=>S.cs[id];
+ const due=BY[subj].filter(c=>st(c.id)?.reps&&st(c.id).due<=date).sort((a,b)=>st(a.id).due.localeCompare(st(b.id).due)||st(b.id).lapses-st(a.id).lapses||a.day-b.day||a.id.localeCompare(b.id));
+ const cap=type==='new'?REV_CAP[subj]:Math.round(REV_CAP[subj]*1.5);
+ const rev=due.slice(0,cap);
+ // 復習が上限からあふれているときは、あたらしい問題をへらす（たまった復習を先に）
+ // まとめの日は前の日までの残りを3つまで、そうふくしゅうの日は残りを全部出しきるように
+ const over=due.length-rev.length,base=type==='matome'?3:NEW_CAP[subj];
+ const newCap=over>=5?Math.max(2,base-2):base;
+ let nw=[];
+ if(newCap>0)nw=BY[subj].filter(c=>!st(c.id)?.reps&&c.day<=sd).sort((a,b)=>a.day-b.day||(a.type==='sent')-(b.type==='sent')||a.k-b.k||a.id.localeCompare(b.id)).slice(0,newCap);
+ let ex=[];
+ if(type!=='new'){const inRev=new Set(rev.map(c=>c.id));const lo=type==='matome'?sd-6:1;
+  ex=BY[subj].filter(c=>{const s=st(c.id);return s?.reps&&!inRev.has(c.id)&&c.day>=lo&&(s.lapses>0||s.last!=='ok'||s.ng>0)}).sort((a,b)=>st(b.id).lapses-st(a.id).lapses||st(b.id).ng-st(a.id).ng||a.day-b.day).slice(0,EXTRA_CAP)}
+ return{studyDay:sd,type,newCap,plan:[...rev.map(c=>({id:c.id,kind:'rev'})),...nw.map(c=>({id:c.id,kind:'new'})),...ex.map(c=>({id:c.id,kind:'extra'}))],overflow:due.length-rev.length}}
+function startSession(S,subj,date,now){
+ const k=sesKey(subj,date);if(S.ses[k])return S.ses[k];
+ const b=buildPlan(S,subj,date);
+ const ses={subj,date,studyDay:b.studyDay,type:b.type,plan:b.plan,r:b.plan.map(()=>blankR()),cur:0,started:now,ended:null,face:null,overflow:b.overflow};
+ S.ses[k]=ses;return ses}
+function blankR(){return{res:null,wrong:0,hints:0,tried:[],listens:0,said:0,mic:0,heard:[],t0:null,secs:null,cut:false,step:1}}
+// 1問の結果をきめる
+function decide(S,ses,i,res,now,extra){
+ const p=ses.plan[i],r=ses.r[i];if(r.res)return;r.res=res;if(r.t0!=null)r.secs=Math.round((now-r.t0)/1000);
+ const s=S.cs[p.id]||(S.cs[p.id]=blankState());
+ if(p.kind==='rev'||p.kind==='new')schedule(s,res,p.kind,ses.date);
+ else if(p.kind==='extra'){if(res==='ng')schedule(s,'ng','rev',ses.date);else{s.hist=(s.hist+HIST[res]).slice(-14)}}
+ if(res==='ng'&&p.kind!=='again'&&!ses.plan.some((q,j)=>j>i&&q.id===p.id&&q.kind==='again')){ses.plan.push({id:p.id,kind:'again'});ses.r.push(blankR())}
+ S.log.push({date:ses.date,subj:ses.subj,card:p.id,kind:p.kind,res,hints:r.hints,wrong:r.wrong,secs:r.secs,said:r.said||0,heard:(r.heard||[]).slice(-1)[0]||null,stage_after:s.stage,due_after:s.due,sim:!!(extra&&extra.sim),at:now})}
+const elapsed=(ses,now)=>ses.started?Math.floor(((ses.ended||now)-ses.started)/1000):0;
+// つぎの問題へ（20分の決まり）
+function advance(ses,now){
+ let i=ses.cur+1;const t=elapsed(ses,now);
+ while(i<ses.plan.length){const k=ses.plan[i].kind;
+  if(t>=HARD||(t>=SOFT&&(k==='new'||k==='extra'))){ses.r[i].cut=true;i++;continue}break}
+ ses.cur=i;return i}
+function endSession(S,ses,now,face){ses.ended=now;ses.face=face||null;ses.cur=ses.plan.length}
+// テスト用：自動で1回分やる
+function simulate(S,subj,date,acc,now,rand=Math.random){
+ const ses=startSession(S,subj,date,now);if(ses.ended)return ses;
+ let t=now;
+ for(let i=ses.cur;i<ses.plan.length;i++){
+  if(ses.r[i].res||ses.r[i].cut)continue;
+  const k=ses.plan[i].kind,x=rand();
+  const res=k==='again'?(x<.75?'ok':'ng'):(x<acc*.8?'ok':x<acc?'hint':'ng');
+  ses.r[i].t0=t;t+=1000*(15+Math.floor(rand()*30));
+  if(res==='hint')ses.r[i].hints=1;if(res==='ng')ses.r[i].wrong=2;
+  decide(S,ses,i,res,t,{sim:true});
+ }
+ ses.sim=true;endSession(S,ses,t,'ok');return ses}
+// 予定の数
+function forecast(S,subj,date,n){const out=[];const seen=BY[subj].map(c=>S.cs[c.id]).filter(s=>s&&s.reps);
+ for(let k=0;k<n;k++){const d=addDays(date,k);out.push({date:d,count:seen.filter(s=>k===0?s.due<=d:s.due===d).length})}return out}
+function counts(S,subj){const c={new:0,weak:0,learn:0,done:0};BY[subj].forEach(x=>c[status(S.cs[x.id])]++);return c}
+// Supabase に移すときの形
+function exportRows(S){
+ const cs=Object.entries(S.cs).map(([id,s])=>({card_id:id,subject:SUBJ_DB[CARDS[id]?.subj]||null,status:status(s),stage:s.stage,interval_days:IV[s.stage],due_on:s.due,reps:s.reps,ok_count:s.ok,hint_count:s.hint,ng_count:s.ng,lapses:s.lapses,last_result:s.last,first_seen_on:s.first,last_seen_on:s.lastDate,history:s.hist}));
+ const ses=Object.values(S.ses).map(x=>({subject:SUBJ_DB[x.subj],study_date:x.date,study_day:x.studyDay,day_type:x.type,planned:x.plan.length,answered:x.r.filter(r=>r.res).length,cut:x.r.filter(r=>r.cut).length,started_at:x.started?new Date(x.started).toISOString():null,ended_at:x.ended?new Date(x.ended).toISOString():null,face:x.face,simulated:!!x.sim}));
+ const rv=S.log.map(l=>({card_id:l.card,subject:SUBJ_DB[l.subj],study_date:l.date,kind:l.kind,result:l.res,hints:l.hints,wrong:l.wrong,seconds:l.secs,said:l.said,heard:l.heard,stage_after:l.stage_after,due_after:l.due_after,simulated:l.sim,answered_at:new Date(l.at).toISOString()}));
+ return{format:'ai-tutor-month-v1',exported_at:new Date().toISOString(),intervals_days:IV,card_states:cs,study_sessions:ses,card_reviews:rv}}
+return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
+})();
+/*ENGINE-END*/
+{
+const E=ENGINE;
+// 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
+const APP_VER='12/21-1';
+const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
+const ORDER=['en','math','ja'];
+const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
+const KEY='ai-tutor-design-test-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $=id=>document.getElementById(id);
+const rb=s=>esc(s).replace(/([\u3005\u4e00-\u9fff]+)《([^》]+)》/g,'<ruby>$1<rt>$2</rt></ruby>');
+const plain=s=>String(s).replace(/《[^》]*》/g,'');
+const realToday=()=>E.ymd(new Date());
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==1)S=E.fresh(realToday());
+let view='kid',subj='en';
+const ui={entry:[],fi:0,msg:'',msgc:'',recOn:false,par:{subj:'en',st:'all'}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};sbSaved()};
+// ほかのタブ・前に開いたままの画面で記録が古くならないよう、保存されている最新の記録を読み直す
+const reload=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1){S=x;return true}}catch(e){}return false};
+const today=()=>E.addDays(realToday(),S.dayOff);
+const now=()=>Date.now()+S.msOff;
+const ses=()=>S.ses[E.sesKey(subj,today())];
+const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
+const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc=''};
+// ---------- 読み上げ・聞き取り ----------
+let voices=[];
+const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if('speechSynthesis' in window){loadV();speechSynthesis.addEventListener?.('voiceschanged',loadV)}
+function speak(text,rate){
+ if(!('speechSynthesis' in window)){ui.msg='この端末では読み上げが使えません';ui.msgc='bad';return false}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
+  const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let inFrame=true;try{inFrame=window.self!==window.top}catch(e){}
+const canMic=!!SR&&!inFrame;
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\bit's\b/g,'it is').replace(/\bi'm\b/g,'i am').replace(/\bdon't\b/g,'do not').replace(/\bhow's\b/g,'how is').replace(/\blet's\b/g,'let us').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+const score=(heard,target)=>{const h=new Set(norm(heard).split(' '));const t=norm(target).split(' ').filter(Boolean);if(!t.length)return 0;return t.filter(w=>h.has(w)||h.has(w.replace(/s$/,''))||h.has(w+'s')).length/t.length};
+function micTry(){
+ const s=ses(),i=s.cur,c=E.CARDS[s.plan[i].id],r=s.r[i];if(ui.recOn)return;
+ let rec;try{rec=new SR()}catch(e){ui.msg='この端末ではマイクの聞き取りが使えません。「言ってみた」をおしてね';ui.msgc='bad';return render()}
+ rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
+ ui.recOn=true;ui.msg='きいています。英語で言ってみて';ui.msgc='';render();let got=false;
+ rec.onresult=e=>{got=true;const alts=[];for(let k=0;k<e.results[0].length;k++)alts.push(e.results[0][k].transcript);
+  let best=alts[0]||'',bs=-1;alts.forEach(a=>{const sc=score(a,c.en);if(sc>bs){bs=sc;best=a}});
+  r.heard.push(best);r.mic++;
+  if(bs>=0.75){r.said++;r.spoke='mic';ui.msg='よく言えたね！ きこえた英語：'+best;ui.msgc='good'}
+  else{ui.msg='きこえた英語：'+(best||'（なし）')+'。お手本をもう一度きいて、言ってみよう';ui.msgc='bad'}
+  save();render()};
+ rec.onerror=e=>{got=true;ui.recOn=false;const er=e.error;ui.msg=(er==='not-allowed'||er==='service-not-allowed')?'マイクが使えません。「言ってみた」をおしてね':er==='no-speech'?'声がきこえなかったよ。もう一度ためしてね':er==='network'?'インターネットにつながっていないので、きけませんでした。「言ってみた」をおしてね':'うまくきけませんでした。もう一度ためすか、「言ってみた」をおしてね';ui.msgc='bad';render()};
+ rec.onend=()=>{ui.recOn=false;if(!got){ui.msg='声がきこえなかったよ。もう一度ためしてね';ui.msgc='bad'}render()};
+ try{rec.start()}catch(e){ui.recOn=false;ui.msg='うまくきけませんでした。「言ってみた」をおしてね';ui.msgc='bad';render()}}
+// ---------- 選たくし（毎回同じ並びになるよう、日付と問題から決める） ----------
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+function shuffle(arr,seed){const r=E.rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function wordDir(p,st){return p.kind==='new'||p.kind==='again'?'listen':(st&&st.reps%2===1)?'read':'listen'}
+function options(c,p,seedKey){
+ const sd=hash(c.id+seedKey);
+ if(c.subj!=='en')return shuffle(c.o.map((t,k)=>({t,ok:k===0})),sd);
+ const near=E.BY.en.filter(x=>x.type===c.type&&x.id!==c.id).sort((a,b)=>Math.abs(a.day-c.day)-Math.abs(b.day-c.day)||hash(a.id+seedKey)-hash(b.id+seedKey));
+ const pool=c.type==='word'?near.filter(x=>x.day===c.day).concat(near.filter(x=>x.day!==c.day)):near.slice(0,8);
+ const others=shuffle(pool.slice(0,c.type==='word'?6:8),sd).slice(0,3);
+ return shuffle([c,...others].map(x=>({t:x,ok:x.id===c.id})),sd+1)}
+// ---------- 画面 ----------
+function render(){
+ document.body.dataset.s=subj;document.body.dataset.v=view;
+ $('tKid').setAttribute('aria-pressed',view==='kid');$('tPar').setAttribute('aria-pressed',view==='par');
+ $('kid').hidden=view!=='kid';$('par').hidden=view!=='par';
+ $('hdate').textContent=`${fmtD(today())}${S.dayOff?`（試しに${S.dayOff}日すすめています）`:''}`;
+ bars();if(UPD.want)updBar();if(view==='kid')kid();else parent()}
+function sesState(k){const s=S.ses[E.sesKey(k,today())];return!s?'まだ':s.ended?'おわり':'とちゅう'}
+function bars(){
+ $('subj').innerHTML=ORDER.map(k=>`<button data-s="${k}" aria-pressed="${subj===k}">${SUBJ[k].name}<small>${E.studyDayFor(S,k,today())>E.DAYS?"おまけ":E.studyDayFor(S,k,today())+"日目"}・${sesState(k)}</small></button>`).join('');
+ $('subj').hidden=view!=='kid';
+ const s=ses();
+ $('dots').innerHTML=view!=='kid'||!s||s.ended?'':s.plan.map((p,i)=>{const r=s.r[i];let c=r.cut?'cut':r.res||'';if(i===s.cur)c+=' cur';return`<span class="${c}" title="${KIND[p.kind][0]}">${i+1}</span>`}).join('');
+}
+function kid(){
+ const m=$('kid'),s=ses();
+ if(!s)return startScreen(m);
+ if(s.ended)return doneScreen(m,s);
+ if(s.cur>=s.plan.length)return refl(m,s);
+ const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
+ if(r.t0==null){r.t0=now();save()}
+ const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
+ const head=`<div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
+ if(c.subj==='en')return enItem(m,s,p,r,c,head);
+ if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
+ return mathItem(m,s,p,r,c,head)}
+function startScreen(m){
+ const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
+ const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay)?.theme||''):'';
+ const last=Object.values(S.ses).filter(x=>x.subj===subj&&x.date<today()).sort((a,c)=>c.date.localeCompare(a.date))[0];
+ const gap=last?E.diffDays(last.date,today()):0;
+ m.innerHTML=`<div class="done pop"><h2>${esc(SUBJ[subj].name)}　${Math.min(b.studyDay,E.DAYS)}日目${b.studyDay>E.DAYS?'（おまけ）':''} / ${E.DAYS}日</h2>
+ <p class="q">${esc(E.TYPE_NAME[b.type])}${theme?`：${esc(theme)}`:''}</p>
+ <div class="plan"><div><span>ふくしゅう</span><strong>${n('rev')}</strong></div><div><span>あたらしい</span><strong>${n('new')}</strong></div>${n('extra')?`<div><span>にがてチャレンジ</span><strong>${n('extra')}</strong></div>`:''}</div>
+ ${gap>2?`<p class="lead">${gap}日ぶりだね。わすれていても大じょうぶ。ゆっくりやろう。</p>`:''}
+ ${b.plan.length?'':`<p class="q">きょうは復習する問題がありません。</p>`}<button class="next" id="start" style="max-width:420px">${b.plan.length?'はじめる':'きょうはこれでおわりにする'}</button></div>`}
+function doneScreen(m,s){
+ const rs=s.r.filter((r,i)=>r.res&&s.plan[i].kind!=='again'),ok=rs.filter(r=>r.res==='ok').length,h=rs.filter(r=>r.res==='hint').length,ng=rs.filter(r=>r.res==='ng').length;
+ const tomorrow=E.forecast(S,subj,E.addDays(today(),1),1)[0].count;
+ const ni=ORDER.find(k=>!S.ses[E.sesKey(k,today())]?.ended);
+ m.innerHTML=`<div class="done pop"><h2>きょうの${esc(SUBJ[subj].name)}、おわり！</h2>
+ <div class="plan"><div><span>できた</span><strong>${ok}</strong></div><div><span>ヒントでできた</span><strong>${h}</strong></div><div><span>もう一度やる</span><strong>${ng}</strong></div></div>
+ <p class="q">${ng?'できなかった問題は、あしたまた出てくるよ。':'よくがんばったね。'}${tomorrow?`あしたのふくしゅうは ${tomorrow}もん。`:''}</p>
+ ${ni?`<button class="next" data-s="${ni}" style="max-width:420px">つぎは ${esc(SUBJ[ni].name)}</button>`:''}
+ <p><button class="ghost" id="toPar">おうちの人に見てもらう</button></p></div>`}
+const FACE=[['good','よくできた','M18 34q14 12 28 0'],['ok','まあまあ','M20 38h24'],['hard','むずかしかった','M18 42q14 -10 28 0']];
+const face=d=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="var(--tape)" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="26" r="3.5" fill="#14213d"/><circle cx="41" cy="26" r="3.5" fill="#14213d"/><path d="${d}" fill="none" stroke="#14213d" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+function refl(m,s){
+ const cut=s.r.filter(r=>r.cut).length;
+ m.innerHTML=`<div class="done pop"><div class="num">ふりかえり</div>
+ ${cut?`<p class="lead">時間になったので、のこりの ${cut}もんは、つぎの日にまわします。</p>`:''}
+ <p class="q">きょうの手ごたえは？</p>
+ <div class="faces" style="justify-content:center">${FACE.map(([k,l,d])=>`<button data-f="${k}" aria-pressed="${ui.face===k}">${face(d)}${l}</button>`).join('')}</div>
+ <button class="next" id="endRun" style="max-width:420px"${ui.face?'':' disabled'}>おわる</button></div>`}
+function feedback(r){return r.res==='ok'?['せいかい！','good']:r.res==='hint'?['できたね！','good']:['こたえを見て、もう一度おぼえよう。あとでまた出てくるよ。','bad']}
+function enItem(m,s,p,r,c,head){
+ const st=S.cs[c.id],dir=c.type==='word'?wordDir(p,st):'listen',solved=!!r.res;
+ const opts=options(c,p,s.date+'|'+s.cur);
+ const L=[head],Rr=[];
+ if(dir==='listen'){
+  if(!r.listens&&!solved&&!r.auto){r.auto=1;r.listens++;setTimeout(()=>speak(c.en,c.type==='word'?.85:.9),300)}
+  L.push(`<div class="listen"><button data-say="${c.type==='word'?.85:.9}">きく</button><button class="slow" data-say=".6">ゆっくり</button></div>`,
+   `<p class="q">${c.type==='word'?'きこえた英語は、どれかな？':'きこえた英語は、どんな意味かな？'}</p>`);
+  if(solved)L.push(`<p class="big en">${esc(c.en)}</p>`);
+  Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t.id)?'tried':'';return`<div class="opt"><button class="o ${cls}" data-o="${k}"${solved||r.tried.includes(o.t.id)?' disabled':''}>${o.t.em?esc(o.t.em)+' ':''}${esc(o.t.ja)}</button></div>`}).join('')}</div>`);
+ }else{
+  L.push(`${c.em?`<div class="emo" aria-hidden="true">${esc(c.em)}</div>`:''}<p class="q">「${esc(c.ja)}」は、英語でどれかな？</p><p class="lead">🔊 をおすと、その英語をきけるよ。</p>`);
+  if(solved)L.push(`<p class="big en">${esc(c.en)}</p>`);
+  Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t.id)?'tried':'';return`<div class="opt"><button class="o en ${cls}" data-o="${k}"${solved||r.tried.includes(o.t.id)?' disabled':''}>${esc(o.t.en)}</button><button class="sp" data-sayt="${esc(o.t.en)}" aria-label="${esc(o.t.en)}をきく">🔊</button></div>`}).join('')}</div>`);
+ }
+ if(!solved)Rr.push(`<div class="acts one"><button class="hint" id="hb"${r.hints?' disabled':''}>ヒント</button></div>`);
+ if(r.hints&&!solved)L.push(`<div class="card"><b>ヒント</b><p>${dir==='listen'?'「ゆっくり」で、もう一度きいてみよう。':'🔊 で1つずつきいて、くらべてみよう。'}${dir==='read'?`はじめの文字は「${esc(c.en[0])}」だよ。`:''}</p></div>`);
+ if(solved){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;
+  if(r.res==='ng')L.push(`<div class="card ans"><b>こたえ</b><p><span class="en">${esc(c.en)}</span>　＝　${esc(c.ja)}</p></div>`);}
+ // 文は、意味をえらんだあとで声に出す
+ let canNext=solved;
+ if(solved&&c.type==='sent'){
+  Rr.push(`<div class="sec"><p class="q">お手本をきいてから、声に出して言ってみよう</p><p class="big en" style="font-size:clamp(26px,5vw,38px)">${esc(c.en)}</p>
+  <div class="listen"><button data-say=".9" data-sl="1">お手本をきく</button><button class="slow" data-say=".6" data-sl="1">ゆっくり</button></div>
+  ${r.step<2?'<p class="msg">まずはお手本をきいてね</p>':''}
+  ${r.step>=2&&!r.said&&canMic?`<button class="go" id="mic" style="width:100%"${ui.recOn?' disabled':''}>${ui.recOn?'きいています…':'マイクで言ってみる'}</button>`:''}
+  ${r.step>=2&&!r.said?`<button class="${canMic?'hint':'go'}" id="said" style="width:100%;margin-top:8px">${canMic?'マイクなしで「言ってみた」':'言ってみた'}</button>`:''}</div>`);
+  canNext=r.said>0}
+ L.push(`<div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div>`);
+ if(canNext)L.push(`<button class="next" id="next">つぎへ</button>`);
+ if(!solved&&(r.wrong||r.hints))Rr.push(`<div class="prow"><button class="ghost" id="skip">わからない（こたえを見る）</button></div>`);
+ m.innerHTML=`<div class="grid"><section>${L.join('')}</section><section>${Rr.join('')}</section></div>`}
+function mathItem(m,s,p,r,c,head){
+ const solved=!!r.res,L=[head];
+ L.push(`<p class="q">${esc(c.q)}</p>`);if(c.big)L.push(`<p class="big">${esc(c.big)}</p>`);
+ const shown=r.hints?c.h.slice(0,r.hints):[];
+ shown.forEach((h,k)=>L.push(`<div class="card"><b>ヒント${k+1}</b><p>${esc(h)}</p></div>`));
+ if(solved){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;if(r.res==='ng')L.push(`<div class="card ans"><b>こたえ</b><p>${esc(ansText(c))}</p></div>`)}
+ L.push(`<div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div>`);
+ if(solved)L.push(`<button class="next" id="next">つぎへ</button>`);
+ const Rr=[];
+ if(c.type==='choice'){
+  const opts=options(c,p,s.date+'|'+s.cur);
+  Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t)?'tried':'';return`<div class="opt"><button class="o ${cls}" data-o="${k}"${solved||r.tried.includes(o.t)?' disabled':''}>${esc(o.t)}</button></div>`}).join('')}</div>`);
+ }else{
+  if(ui.entry.length!==c.f.length)ui.entry=c.f.map(()=>'');
+  Rr.push(`<div class="fields">${c.f.map((f,k)=>`<button class="fbox" data-fi="${k}" aria-pressed="${c.f.length>1&&ui.fi===k}" aria-label="こたえ${c.f.length>1?k+1:''}"${solved?' disabled':''}>${solved?esc(String(f.a)):ui.entry[k]===''?'<span class="ph">'+(c.f.length>1&&ui.fi===k?'ここに入れる':'□')+'</span>':esc(ui.entry[k])}</button>${f.post?`<span class="t">${esc(f.post)}</span>`:''}`).join('')}</div>`);
+  if(!solved){const last=c.dec?'<button class="sm" data-d=".">.（てん）</button>':'<button class="sm" data-d="b">1つもどす</button>';
+   Rr.push(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join('')}<button class="sm" data-d="c">けす</button><button data-d="0">0</button>${last}</div>
+   <div class="acts"><button class="go" id="go">こたえる</button><button class="hint" id="hb"${r.hints>=c.h.length?' disabled':''}>ヒント</button></div>`)}
+ }
+ if(c.type==='choice'&&!solved)Rr.push(`<div class="acts one"><button class="hint" id="hb"${r.hints>=c.h.length?' disabled':''}>ヒント</button></div>`);
+ if(!solved&&(r.wrong||r.hints>=c.h.length))Rr.push(`<div class="prow"><button class="ghost" id="skip">わからない（こたえを見る）</button></div>`);
+ m.innerHTML=`<div class="grid"><section>${L.join('')}</section><section>${Rr.join('')}</section></div>`}
+function jaItem(m,s,p,r,c,head){
+ const solved=!!r.res,L=[head];
+ if(c.p)L.push(`<div class="psg"><div class="pt">${rb(c.pt)}</div><div class="ptx">${rb(c.p).replace(/\n/g,'<br>')}</div></div>`);
+ L.push(`<p class="q"><span class="kind">${esc(c.kind)}</span>${rb(c.q)}</p>`);if(c.big)L.push(`<p class="big">${rb(c.big)}</p>`);
+ (r.hints?c.h.slice(0,r.hints):[]).forEach((h,k)=>L.push(`<div class="card"><b>ヒント${k+1}</b><p>${rb(h)}</p></div>`));
+ if(solved){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;if(r.res==='ng')L.push(`<div class="card ans"><b>こたえ</b><p>${rb(c.o[0])}</p></div>`)}
+ L.push(`<div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div>`);
+ if(solved)L.push(`<button class="next" id="next">つぎへ</button>`);
+ const opts=options(c,p,s.date+'|'+s.cur),Rr=[];
+ Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t)?'tried':'';return`<div class="opt"><button class="o ja ${cls}" data-o="${k}"${solved||r.tried.includes(o.t)?' disabled':''}>${rb(o.t)}</button></div>`}).join('')}</div>`);
+ if(!solved)Rr.push(`<div class="acts one"><button class="hint" id="hb"${r.hints>=c.h.length?' disabled':''}>ヒント</button></div>`);
+ if(!solved&&(r.wrong||r.hints>=c.h.length))Rr.push(`<div class="prow"><button class="ghost" id="skip">わからない（こたえを見る）</button></div>`);
+ m.innerHTML=`<div class="grid ${c.p?'wide':''}"><section>${L.join('')}</section><section>${Rr.join('')}</section></div>`}
+function ansText(c){if(c.type==='choice')return c.o[0];return c.f.map(f=>String(f.a)+(f.post||'')).join(' ')}
+// ---------- こたえあわせ ----------
+function judge(res){const s=ses();E.decide(S,s,s.cur,res,now());save()}
+function mathAnswer(){
+ const s=ses(),r=s.r[s.cur],c=E.CARDS[s.plan[s.cur].id];
+ if(ui.entry.some(v=>v===''||v==='.')){ui.msg=c.f.length>1?'□を全部うめてから、こたえてね':'数字を入れてから、こたえてね';ui.msgc='bad';return render()}
+ const ok=c.f.every((f,k)=>Math.abs(Number(ui.entry[k])-Number(f.a))<1e-9);
+ if(ok){ui.msg='';ui.msgc='';judge(r.wrong||r.hints?'hint':'ok');return render()}
+ r.wrong++;r.tried.push(ui.entry.join(','));
+ if(r.wrong>=3){ui.msg='';judge('ng');return render()}
+ if(r.hints<c.h.length&&r.wrong>=2)r.hints++;
+ ui.msg=r.wrong===1?'おしい！ もう一度考えてみよう。ヒントもつかえるよ':'ヒントを見ながら、もう一度やってみよう';ui.msgc='bad';ui.entry=c.f.map(()=>'');ui.fi=0;save();render()}
+function choose(k){
+ const s=ses(),r=s.r[s.cur],p=s.plan[s.cur],c=E.CARDS[p.id];
+ const o=options(c,p,s.date+'|'+s.cur)[k];if(!o||r.res)return;
+ if(o.ok){ui.msg='';ui.msgc='';judge(r.wrong||r.hints?'hint':'ok');if(c.type==='sent')speak(c.en,.9);return render()}
+ r.wrong++;r.tried.push(c.subj!=='en'?o.t:o.t.id);
+ if(r.wrong>=2){ui.msg='';judge('ng');if(c.subj==='en')speak(c.en,.8);return render()}
+ if(c.subj!=='en'&&r.hints<c.h.length)r.hints++;
+ ui.msg=c.subj==='en'?'ちがうみたい。もう一度きいてみよう':'ちがうみたい。ヒントを見てみよう';ui.msgc='bad';save();render()}
+// ---------- おうちの人画面 ----------
+function parent(){
+ const m=$('par'),d=today(),P=ui.par;
+ const pm=ui.pinMsg;ui.pinMsg='';
+ m.innerHTML=`${pm?`<p class="msg good" role="status">${esc(pm)}</p>`:''}<h2 class="p">1か月の記録</h2>
+ ${sbBox()}
+ <p class="lead">きょう（試しの日付）は ${esc(fmtD(d))} です。1日の目安は各教科20分。こども画面には時間を出していません。</p>
+ ${SB&&SB.mode==='on'?'<p class="lead">Supabaseにつないでいる間は「試すための道具」と「全部の記録を消す」を出しません。お子さんの記録が変わってしまうためです。</p>':` <div class="box"><h3 style="margin-top:0">試すための道具</h3>
+  <div class="prow"><span>日付：</span><button class="primary" data-adv="1">1日すすめる</button><button class="ghost" data-adv="7">7日すすめる</button><button class="ghost" id="dayReset"${S.dayOff?'':' disabled'}>端末の日付にもどす</button></div>
+  <div class="prow"><span>自動で学習（正答率）：</span><select id="acc" aria-label="自動で学習するときの正答率"><option value=".9">よくできる 90%</option><option value=".7" selected>ふつう 70%</option><option value=".5">にがて 50%</option></select>
+   <button class="ghost" data-sim="0">きょうの分だけ</button><button class="primary" data-sim="1">きょうの分をやって1日すすめる</button><button class="ghost" data-sim="7">7日分</button><button class="ghost" data-sim="30">30日目まで</button></div>
+  <div class="prow"><span>20分の決まり：</span><button class="ghost" id="ff">時間を5分すすめる</button><span>（すすめた合計 ${Math.round(S.msOff/60000)}分）</span></div>
+  <p class="lead" style="margin:0">自動の学習は、問題ごとに結果をくじ引きで決めて記録します（記録に「自動」と出ます）。もどした日付より先の記録は、そのまま残ります。</p></div>`}
+ ${ORDER.map(k=>summary(k,d)).join('')}
+ <h3 class="sec">学習カレンダー</h3>${calendar()}
+ <h3 class="sec">問題ごとの状態</h3>
+ <div class="prow"><select id="pS" aria-label="教科">${ORDER.map(k=>`<option value="${k}"${P.subj===k?' selected':''}>${SUBJ[k].full}</option>`).join('')}</select>
+ <select id="pT" aria-label="状態">${[['all','すべて'],['weak','にがて'],['learn','練習中'],['done','おぼえた'],['new','まだ出ていない'],['due','きょうまでに復習']].map(([v,l])=>`<option value="${v}"${P.st===v?' selected':''}>${l}</option>`).join('')}</select></div>
+ ${cardTable(P.subj,P.st,d)}
+ <h3 class="sec">復習の決まり（エビングハウスの忘却曲線にそって）</h3>
+ <ul class="rules">
+ <li>はじめての問題を<b>ヒントなしで正解</b> → 3日後に復習。<b>ヒントで正解</b> → 1日後。<b>できなかった</b> → その回の最後に「もう一回」、そして1日後。</li>
+ <li>復習でヒントなしで正解するたびに、間かくを 1日 → 3日 → 7日 → 14日 → 30日 とのばします。ヒントで正解は同じ間かくのまま、できなかったら1日後にもどします。</li>
+ <li>7日後の復習までヒントなしで正解すると「おぼえた」。最後ができなかった問題は「にがて」です。</li>
+ <li>1日にあたらしい問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つ・国語${E.NEW_CAP.ja}つまで、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}・国語${E.REV_CAP.ja}まで（多いときは古い順・まちがいが多い順）。入らなかった復習は次の日にまわします。</li>
+ <li>7・14・21・28日目は「まとめの日」（その週のにがてチャレンジ。あたらしい問題は、前の日までに出しきれなかったものを3つまで）。29・30日目は「そうふくしゅう」で、まだ出していない問題があれば出しきります。</li><li>復習が上限より5つ以上あふれている日は、あたらしい問題を2つへらして、たまった復習を先にします。</li>
+ <li>17分をこえたら、あたらしい問題をやめて「もう一回」に進みます。20分でおわりです。出せなかったあたらしい問題は、次の日に出します。</li>
+ <li>学習日は、学習した日だけ数えます。休んだ日があっても、内容は飛ばしません。復習の日付はカレンダーの日付で数えます。</li></ul>
+ <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変える</button>${SB&&SB.mode==='on'?'':`<button class="ghost" id="rs">全部の記録を消す</button>
+ <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span>`}</div>
+ <p class="lead">この記録は、あとで記録の入れ物（Supabase）に移すときの形です（問題ごとの状態、日ごとの学習、1問ずつの結果）。</p>`}
+function summary(k,d){
+ const c=E.counts(S,k),tot=E.BY[k].length,fc=E.forecast(S,k,d,8),mx=Math.max(1,...fc.map(x=>x.count));
+ const sd=E.studyDayFor(S,k,d),recent=S.log.filter(l=>l.subj===k&&l.kind!=='again'&&E.diffDays(l.date,d)<7&&E.diffDays(l.date,d)>=0);
+ const rate=recent.length?Math.round(100*recent.filter(l=>l.res!=='ng').length/recent.length):null;
+ const weak=E.BY[k].filter(x=>S.cs[x.id]?.lapses||E.status(S.cs[x.id])==='weak').sort((a,b)=>(S.cs[b.id].lapses-S.cs[a.id].lapses)||(S.cs[b.id].ng-S.cs[a.id].ng)).slice(0,5);
+ const pct=n=>(100*n/tot).toFixed(1)+'%';
+ return`<div class="box"><h3 style="margin-top:0">${SUBJ[k].full}　${Math.min(sd,E.DAYS)}日目${sd>E.DAYS?'（30日おわり）':''} / ${E.DAYS}日（${esc(E.TYPE_NAME[E.dayType(sd)])}）</h3>
+ <div class="sbar" role="img" aria-label="${['new','weak','learn','done'].map(s=>E.STATUS_NAME[s]+c[s]).join('、')}"><i class="c-done" style="width:${pct(c.done)}"></i><i class="c-learn" style="width:${pct(c.learn)}"></i><i class="c-weak" style="width:${pct(c.weak)}"></i><i class="c-new" style="width:${pct(c.new)}"></i></div>
+ <div class="legend"><span><i class="c-done"></i>おぼえた ${c.done}</span><span><i class="c-learn"></i>練習中 ${c.learn}</span><span><i class="c-weak"></i>にがて ${c.weak}</span><span><i class="c-new"></i>まだ出ていない ${c.new}</span><span>（全${tot}問）</span></div>
+ <div class="stats"><div class="stat"><span>きょうの復習</span><strong>${fc[0].count}</strong></div><div class="stat"><span>直近7日の正答率</span><strong>${rate==null?'－':rate+'%'}</strong></div><div class="stat"><span>まちがえたことがある</span><strong>${E.BY[k].filter(x=>S.cs[x.id]?.ng).length}</strong></div></div>
+ <b style="font-size:14px;color:var(--sub)">これから8日の復習予定（問題数）</b>
+ <div class="fc">${fc.map((x,i)=>`<div><b>${x.count}</b><i style="height:${Math.round(80*x.count/mx)}%"></i>${i===0?'きょう':esc(x.date.slice(5).replace('-','/'))}</div>`).join('')}</div>
+ ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">にがてになりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>これまで</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${esc(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
+ </div>`}
+const label=c=>{if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;return c.big?c.big:q.length>34?q.slice(0,34)+'…':q};
+const dueText=(st,d)=>{if(!st||!st.reps)return'－';const n=E.diffDays(d,st.due);return`${fmtD(st.due)}${n<0?`（${-n}日おくれ）`:n===0?'（きょう）':`（${n}日後）`}`};
+function calendar(){
+ const dates=[...new Set(Object.values(S.ses).map(x=>x.date))].sort().reverse();
+ if(!dates.length)return'<p class="lead">まだ学習していません。</p>';
+ const cell=(k,dt)=>{const x=S.ses[E.sesKey(k,dt)];if(!x)return'－';const rs=x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again');const ok=rs.filter(r=>r.res!=='ng').length;const n=t=>x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length;
+  return`${x.studyDay}日目 ${x.ended?'':'（とちゅう）'}${x.sim?'（自動）':''}<br>ふくしゅう${n('rev')}・あたらしい${n('new')}${n('extra')?`・チャレンジ${n('extra')}`:''}<br>できた ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間で次へ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}`};
+ return`<div class="scroll"><table class="stack"><thead><tr><th>日付</th>${ORDER.map(k=>`<th>${SUBJ[k].full}</th>`).join('')}</tr></thead><tbody>${dates.map(dt=>`<tr><td>${esc(fmtD(dt))}</td>${ORDER.map(k=>`<td>${cell(k,dt)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
+function cardTable(k,stf,d){
+ const list=E.BY[k].filter(c=>{const st=S.cs[c.id];if(stf==='all')return true;if(stf==='due')return st?.reps&&st.due<=d;return E.status(st)===stf});
+ if(!list.length)return'<p class="lead">あてはまる問題はありません。</p>';
+ return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>習う日</th><th>状態</th><th>次の復習</th><th>これまで（○できた △ヒント ×できなかった）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${esc(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間かく${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+// ---------- おうちの人の暗証番号（学習の記録とは別に、この端末に保存） ----------
+const PKEY='ai-tutor-design-test-pin';
+const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}};
+const pinPut=p=>{try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}};
+const rnd=n=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+async function pinHash(pin,salt,how){
+ if(how!=='fnv'){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){if(how==='sha256')return null}}
+ let h=salt+':'+pin;for(let i=0;i<2000;i++)h=String(hash(h+'|'+i));return'fnv:'+h}
+const lk={mode:null,buf:'',first:'',msg:'',bad:false,q:null,after:'par',busy:false};
+let lkTimer=null;
+const waitLeft=()=>{const p=pinGet();return p&&p.until?Math.max(0,Math.ceil((p.until-Date.now())/1000)):0};
+const newQ=()=>{lk.q={a:23+rnd(67),b:13+rnd(37)}};
+function openLock(mode,after){const p=pinGet();lk.mode=mode||(p&&p.h?'enter':'set1');lk.after=after||'par';lk.buf='';lk.first='';lk.msg='';lk.bad=false;lk.q=null;drawLock('[data-pk="1"]')}
+function closeLock(){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';$(lk.after==='chg'?'pinChg':'tPar')?.focus()}
+function drawLock(fs){
+ const L=$('lock');clearTimeout(lkTimer);if(!lk.mode){L.hidden=true;return}
+ const w=lk.mode==='enter'?waitLeft():0,dis=w?' disabled':'',isPin=lk.mode!=='forgot';
+ const T={set1:['おうちの人の暗証番号を決めます','4けたの数字を入れてください。お子さんに見られないところで決めてね。'],
+  set2:['もう一度入れてください','たしかめのため、同じ番号をもう一度入れてください。'],
+  enter:['おうちの人の画面','暗証番号（4けた）を入れてください。'],
+  forgot:['番号を決め直す','おうちの人の確認です。計算の答えを入れて「決定」をおしてください。']}[lk.mode];
+ L.hidden=false;
+ L.innerHTML=`<div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lkT" aria-describedby="lkD">
+ <h2 id="lkT" style="margin:0 0 4px;font-size:22px">${T[0]}</h2><p class="lead" id="lkD" style="margin:0">${T[1]}</p>
+ ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}けた入力ずみ">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
+  :`<p class="q" style="margin:12px 0 6px">${lk.q.a} × ${lk.q.b} ＝ ？</p><div class="lans" aria-live="polite">${lk.buf?esc(lk.buf):'&nbsp;'}</div>`}
+ <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`3回ちがったので、10分まってからもう一度ためしてください（あと${Math.floor(w/60)}分${String(w%60).padStart(2,'0')}秒）`:esc(lk.msg)}</p>
+ <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1つけす</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
+ <div class="prow" style="justify-content:center;margin-bottom:0">${lk.mode==='enter'?'<button class="ghost" id="lkForgot">番号を忘れた</button>':''}<button class="ghost" id="lkCancel">やめる</button></div></div>`;
+ const f=(fs&&L.querySelector(fs+':not(:disabled)'))||L.querySelector('#lkCancel');f?.focus();
+ if(w)lkTimer=setTimeout(()=>drawLock(fs),1000)}
+function unlocked(msg){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';reload();sbCheck();view='par';ui.pinMsg=msg;render();$('tPar').focus()}
+async function lockSubmit(fs){
+ const v=lk.buf;lk.buf='';
+ if(lk.mode==='forgot'){
+  if(v&&Number(v)===lk.q.a*lk.q.b){lk.mode='set1';lk.msg='あたり。新しい番号を決めてください';lk.bad=false}
+  else{newQ();lk.msg=v?'答えがちがいます。べつの問題になりました':'答えを入れてください';lk.bad=true}
+  return drawLock('[data-pk="1"]')}
+ if(lk.mode==='set1'){lk.first=v;lk.mode='set2';lk.msg='';lk.bad=false;return drawLock(fs)}
+ if(lk.mode==='set2'){
+  if(v!==lk.first){lk.mode='set1';lk.first='';lk.msg='2回の番号がちがいました。はじめから決めてください';lk.bad=true;return drawLock(fs)}
+  lk.busy=true;const salt=Array.from({length:4},()=>rnd(1e9).toString(36)).join('');const h=await pinHash(v,salt);lk.busy=false;
+  pinPut({v:1,salt,h,fails:0,until:0});return unlocked(lk.after==='chg'?'暗証番号を変えました':'暗証番号を決めました。次からはこの番号で開きます')}
+ if(lk.mode==='enter'){
+  const p=pinGet();if(!p||!p.h){lk.mode='set1';return drawLock(fs)}
+  if(waitLeft())return drawLock(fs);
+  lk.busy=true;const h=await pinHash(v,p.salt,String(p.h).split(':')[0]);lk.busy=false;
+  if(h&&h===p.h){p.fails=0;p.until=0;pinPut(p);return unlocked('')}
+  p.fails=(p.fails||0)+1;if(p.fails>=3){p.fails=0;p.until=Date.now()+600000;lk.msg=''}else lk.msg='番号がちがいます';lk.bad=true;pinPut(p);return drawLock(fs)}}
+function lockClick(b){
+ if(lk.busy||!lk.mode)return;
+ if(b.id==='lkCancel')return closeLock();
+ if(b.id==='lkForgot'){lk.mode='forgot';lk.buf='';lk.msg='';lk.bad=false;newQ();return drawLock('[data-pk="1"]')}
+ if(b.id==='lkBack'){lk.buf=lk.buf.slice(0,-1);lk.msg='';return drawLock('#lkBack')}
+ if(b.id==='lkOk')return lockSubmit('#lkOk');
+ if(b.dataset.pk!=null){const fs=`[data-pk="${b.dataset.pk}"]`;if(lk.buf.length<4)lk.buf+=b.dataset.pk;lk.msg='';
+  if(lk.mode!=='forgot'&&lk.buf.length===4)return lockSubmit(fs);return drawLock(fs)}}
+document.addEventListener('keydown',e=>{if(!lk.mode)return;
+ if(e.key==='Escape'){e.preventDefault();return closeLock()}
+ const L=$('lock');
+ if(/^[0-9]$/.test(e.key)){e.preventDefault();const b=L.querySelector(`[data-pk="${e.key}"]`);if(b&&!b.disabled)lockClick(b)}
+ else if(e.key==='Backspace'){e.preventDefault();const b=$('lkBack');if(b&&!b.disabled)lockClick(b)}
+ else if(e.key==='Enter'&&lk.mode==='forgot'&&!e.target.closest?.('button')){e.preventDefault();lockClick($('lkOk'))}
+ else if(e.key==='Tab'){const fs=[...L.querySelectorAll('button:not(:disabled)')];if(!fs.length)return;const i=fs.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();fs[fs.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===fs.length-1)){e.preventDefault();fs[0].focus()}}});
+// ---------- 操作 ----------
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.closest('#lock'))return lockClick(b);
+ if(lk.mode)return;
+ if(b.id==='tKid'){view='kid';return render()}
+ if(b.id==='tPar'||b.id==='toPar'){if(view!=='par')openLock();return}
+ if(b.id==='pinChg')return openLock('set1','chg');
+ if(b.dataset.s){subj=b.dataset.s;view='kid';resetUi();ui.face=null;return render()}
+ if(b.id==='start'){E.startSession(S,subj,today(),now());resetUi();save();return render()}
+ const s=ses();
+ if(b.dataset.say&&s){const c=E.CARDS[s.plan[s.cur].id];speak(c.en,Number(b.dataset.say));const r=s.r[s.cur];r.listens++;if(b.dataset.sl&&r.step<2)r.step=2;save();return render()}
+ if(b.dataset.sayt){speak(b.dataset.sayt,.85);return}
+ if(b.dataset.o!=null&&s){return choose(Number(b.dataset.o))}
+ if(b.dataset.fi!=null){ui.fi=Number(b.dataset.fi);return render()}
+ if(b.dataset.d!=null&&s){const c=E.CARDS[s.plan[s.cur].id];const k=Math.min(ui.fi,c.f.length-1);let v=ui.entry[k]||'';const d=b.dataset.d;
+  if(d==='c')v='';else if(d==='b')v=v.slice(0,-1);else if(d==='.'){if(!v.includes('.'))v=(v||'0')+'.'}else if(v.replace('.','').length<6)v=(v==='0'?'':v)+d;
+  ui.entry[k]=v;ui.msg='';ui.msgc='';return render()}
+ if(b.id==='go')return mathAnswer();
+ if(b.id==='hb'&&s){const r=s.r[s.cur],c=E.CARDS[s.plan[s.cur].id];r.hints++;if(c.subj==='en'){const st=S.cs[c.id];if(c.type==='sent'||wordDir(s.plan[s.cur],st)==='listen')speak(c.en,.6);else speak(c.en,.8)}save();return render()}
+ if(b.id==='skip'&&s){const c=E.CARDS[s.plan[s.cur].id];ui.msg='';judge('ng');if(c.subj==='en')speak(c.en,.8);return render()}
+ if(b.id==='mic')return micTry();
+ if(b.id==='said'&&s){const r=s.r[s.cur];r.said++;r.spoke='self';ui.msg='言えたね！';ui.msgc='good';save();return render()}
+ if(b.id==='next'&&s){const r=s.r[s.cur];const lg=S.log[S.log.length-1];if(lg&&lg.card===s.plan[s.cur].id){lg.said=r.said;lg.heard=r.heard.slice(-1)[0]||null;lg.spoke=r.spoke||null}E.advance(s,now());resetUi();save();return render()}
+ if(b.dataset.f){ui.face=b.dataset.f;return render()}
+ if(b.id==='endRun'&&s){E.endSession(S,s,now(),ui.face);ui.face=null;resetUi();save();return render()}
+ // おうちの人画面
+ if(b.dataset.adv){S.dayOff+=Number(b.dataset.adv);S.msOff=0;resetUi();save();return render()}
+ if(b.id==='dayReset'){S.dayOff=0;S.msOff=0;save();return render()}
+ if(b.id==='ff'){S.msOff+=5*60000;save();return render()}
+ if(b.dataset.sim!=null){const acc=Number($('acc').value),n=Number(b.dataset.sim);
+  if(n===0){ORDER.forEach(k=>E.simulate(S,k,today(),acc,now()))}
+  else if(n===30){let g=0;while(ORDER.some(k=>E.studyDayFor(S,k,today())<=E.DAYS)&&g++<60){ORDER.forEach(k=>{if(E.studyDayFor(S,k,today())<=E.DAYS||S.ses[E.sesKey(k,today())])E.simulate(S,k,today(),acc,now())});S.dayOff++}}
+  else for(let i=0;i<n;i++){ORDER.forEach(k=>E.simulate(S,k,today(),acc,now()));S.dayOff++}
+  S.msOff=0;resetUi();save();return render()}
+ if(b.id==='exp'){const txt=JSON.stringify(E.exportRows(S),null,1);
+  if(inFrame){const done=t=>{const x=$('expMsg');if(x)x.textContent=t};try{navigator.clipboard.writeText(txt).then(()=>done('コピーしました。メモ帳などに貼りつけて保存できます。'),()=>done('この画面ではコピーできませんでした。'))}catch(e){done('この画面ではコピーできませんでした。')}return}
+  const blob=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ai-tutor-month-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
+ if(b.id==='rs'){$('cf').classList.add('on');return}
+ if(b.id==='rsN'){$('cf').classList.remove('on');return}
+ if(b.id==='rsY'){S=E.fresh(realToday());view='kid';resetUi();save();return render()}
+});
+window.addEventListener('storage',e=>{if(e.key===KEY&&reload()){if(view==='par')render();else{resetUi();render()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sbPush();if(document.visibilityState==='visible')sbCheck();if(document.visibilityState==='visible'&&!lk.mode){const before=JSON.stringify(S);if(reload()&&JSON.stringify(S)!==before){resetUi();render()}}});
+document.addEventListener('change',e=>{if(e.target.id==='pS'){ui.par.subj=e.target.value;render()}if(e.target.id==='pT'){ui.par.st=e.target.value;render()}});
+
+// ---------- どの端末でも同じ記録（Supabase） ----------
+// 接続の設定（URL と公開してよい鍵）はおうちの人がこの画面で貼り、この端末に保存する。
+// 記録はまるごと month_states に1行、あわせて card_states / card_sessions / card_reviews にも入れる。
+var SB;
+const SBK='ai-tutor-design-test-sb',SBV='2.120.0',BKP='ai-tutor-design-test-backup-';
+const sbGet=()=>{try{return JSON.parse(localStorage.getItem(SBK))||{}}catch(e){return{}}};
+const sbPut=()=>{try{localStorage.setItem(SBK,JSON.stringify(SB.cfg))}catch(e){}};
+const sbJ=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
+const sbN=st=>(st&&st.log||[]).length;
+const sbLast=st=>{let m=0;for(const l of (st&&st.log)||[])if(l.at>m)m=l.at;for(const x of Object.values((st&&st.ses)||{})){if(x.ended>m)m=x.ended;if(x.started>m)m=x.started}return m};
+const sbWhen=t=>{if(!t)return'－';const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+SB={mode:'test',msg:'',msgc:'',cl:null,cfg:sbGet(),busy:false,t:null,gen:0,kids:[],choose:null,email:'',saved:0};
+SB.back=/access_token=|error_description=|error_code=/.test(location.hash)?(/access_token=/.test(location.hash)?'ok':'bad'):'';
+if(!SB.cfg.url&&SB.back){SB.msg=SB.back==='ok'?'メールアドレスの確認ができました。このページは、メールのアプリから開いた別のブラウザで開いているようです。この画面は閉じて、お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をおしてください。':'確認のリンクは、もう使えないようです。お子さんの端末のChromeでページを開き、おうちの人画面の「ログイン」をためしてください。';SB.msgc='good';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function sbLoadLib(){return new Promise((ok,ng)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SBV}/dist/umd/supabase.js`;s.onload=()=>window.supabase&&window.supabase.createClient?ok():ng(new Error('部品を読みこめませんでした'));s.onerror=()=>ng(new Error('部品（cdn.jsdelivr.net）を読みこめませんでした'));document.head.appendChild(s)})}
+function sbSet(mode,msg,msgc){const was=SB.mode==='on';SB.mode=mode;if(msg!=null){SB.msg=msg;SB.msgc=msgc||''}if(was!==(mode==='on')&&view==='par')render();else sbDraw()}
+function sbDraw(){const b=$('sbBox');if(b)b.outerHTML=sbBox();const f=$('sbFoot');if(f)f.textContent=SB.mode==='on'?'（いまはSupabaseにつながっています。）':''}
+function sbBox(){
+ const M=SB.msg?`<p class="msg ${SB.msgc}" role="status">${esc(SB.msg)}</p>`:'<p class="msg" role="status"></p>';
+ const h='<h3 style="margin-top:0">どの端末でも同じ記録にする（Supabase）<small style="font-weight:500;color:var(--sub);font-size:12px">　版 '+APP_VER+'</small></h3>';
+ const box=x=>`<div class="box sbf" id="sbBox">${h}${x}${M}</div>`;
+ const m=SB.mode;
+ if(m==='test')return box('<p class="lead" style="margin:0">デザインを見比べるための検証用ページなので、Supabaseにはつなぎません。記録はこのブラウザの中だけにあり、本番のページの記録とはまざりません。</p>');
+ if(m==='frame')return box('<p class="lead" style="margin:0">この画面（claude.ai）からは、Supabaseにつなげません。どの端末でも同じ記録にするときは、GitHubの公開ページを使ってください。この画面の記録は、このブラウザの中だけにあります。</p>');
+ if(m==='off')return box(`<p class="lead">Supabaseのプロジェクトのアドレスと、公開してよい鍵（sb_publishable_ で始まる鍵）を貼ります。端末ごとに1回だけです。sb_secret_ で始まる鍵は貼らないでください。</p>
+  <label for="sbUrl">Project URL（https:// で始まり .supabase.co で終わる）</label><input id="sbUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+  <label for="sbKey">Publishable key</label><input id="sbKey" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_...">
+  <div class="prow"><button class="primary" id="sbCfg">保存してつなぐ</button></div>`);
+ if(m==='busy')return box('<p class="lead" style="margin:0">つないでいます…</p>');
+ if(m==='login')return box(`<p class="lead">おうちの人のメールアドレスとパスワードでログインします。はじめての家族は「はじめて登録する」をおします。</p>
+  <label for="sbEm">メールアドレス</label><input id="sbEm" type="email" autocomplete="username">
+  <label for="sbPw">パスワード（8文字以上）</label><input id="sbPw" type="password" autocomplete="current-password">
+  <div class="prow"><button class="primary" id="sbIn">ログイン</button><button class="ghost" id="sbUp">はじめて登録する</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`);
+ if(m==='family'||m==='child')return box(`<p class="lead">${m==='family'?'家族を作ります。':'こどもを足します。'}暗証番号は、Supabaseで家族の設定を変えるときに使います。いまのおうちの人画面と同じ番号にすると覚えやすいです。</p>
+  <label for="sbKid">こどもの呼び名（本名でなくてよい）</label><input id="sbKid" type="text" autocomplete="off" maxlength="20">
+  <label for="sbPin">暗証番号（4けた）</label><input id="sbPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="prow"><button class="primary" id="${m==='family'?'sbFam':'sbAdd'}">${m==='family'?'家族を作る':'こどもを足す'}</button><button class="ghost" id="sbOut">ログアウト</button></div>`);
+ if(m==='choose'&&SB.choose){const c=SB.choose;return box(`<p class="lead">この端末と、Supabaseの両方に記録があります。どちらを使いますか？ 使わなかった方も、この端末の中に控えを残します。</p>
+  <div class="prow"><button class="${c.l>=c.r?'primary':'ghost'}" id="sbUseL">この端末の記録（${c.l}問分・最後 ${esc(sbWhen(c.ld))}）</button><button class="${c.r>c.l?'primary':'ghost'}" id="sbUseR">Supabaseの記録（${c.r}問分・最後 ${esc(sbWhen(c.rd))}）</button></div>`)}
+ if(m==='on'){const kids=SB.kids.length>1?`<label for="sbMem">こども</label><select id="sbMem">${SB.kids.map(k=>`<option value="${esc(k.id)}"${k.id===SB.cfg.member?' selected':''}>${esc(k.display_name)}</option>`).join('')}</select>`:'';
+  return box(`<p class="lead" style="margin:0">つながっています（${esc(SB.email)}）。${SB.kids.length===1?esc(SB.kids[0].display_name)+'さんの記録を、':''}この端末とSupabaseの両方に保存します。最後にSupabaseに保存：${esc(sbWhen(SB.saved))}${SB.cfg.dirty?'（まだ保存していない記録があります）':''}</p>${kids}
+  <div class="prow"><button class="ghost" id="sbNow">いま保存する</button><button class="ghost" id="sbOut">ログアウト</button></div>`)}
+ return box(`<div class="prow"><button class="primary" id="sbRetry">もう一度つなぐ</button><button class="ghost" id="sbOutE">ログインし直す</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`)}
+async function sbStart(){
+ if(SB.mode==='frame'||SB.mode==='test')return;
+ SB.cfg=sbGet();const c=SB.cfg;if(c.url)c.url=String(c.url).replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,'');if(!c.url||!c.key)return sbSet('off');
+ sbSet('busy');
+ try{SB.step='ライブラリ';await sbLoadLib();SB.step='ログイン状態';
+  if(!SB.cl)SB.cl=window.supabase.createClient(c.url,c.key,{auth:{storageKey:'ai-tutor-design-test-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const{data,error}=await SB.cl.auth.getSession();
+  if(error||!data.session)return sbSet('login',SB.back==='ok'?'メールアドレスの確認ができました。「ログイン」をおしてください。':SB.back==='bad'?'確認のリンクは、もう使えないようです。メールアドレスとパスワードで「ログイン」をおしてください。':'',SB.back?'good':'');
+  SB.email=data.session.user.email||'';await sbFamily()}
+ catch(e){sbSet('err','つなげませんでした。ネットのつながりと、URLと鍵をたしかめてください。'+sbWhy(e),'bad')}}
+async function sbFamily(){
+ const cl=SB.cl,c=SB.cfg;
+ SB.step='家族の確認';const{data:fam,error}=await cl.rpc('my_family_id');if(error)throw error;
+ SB.step='こどもの一覧';
+ if(!fam)return sbSet('family','');
+ const r=await cl.from('members').select('id,display_name').eq('kind','child').order('created_at');if(r.error)throw r.error;
+ SB.kids=r.data||[];if(!SB.kids.length)return sbSet('child','');
+ const k=SB.kids.find(x=>x.id===c.member)||SB.kids[0];
+ if(c.member!==k.id||c.fam!==fam){c.member=k.id;c.fam=fam;c.rev=null;c.pushed=0;c.dirty=false}
+ sbPut();await sbFirst()}
+function sbBackup(st){if(!sbN(st))return;try{const ks=Object.keys(localStorage).filter(k=>k.startsWith(BKP)).sort();while(ks.length>=3)localStorage.removeItem(ks.shift());localStorage.setItem(BKP+Date.now(),JSON.stringify(st))}catch(e){}}
+function sbAdopt(st,rev){
+ if(!st||st.v!==1)return;
+ if(sbJ(S)!==sbJ(st))sbBackup(S);
+ S=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const c=SB.cfg;c.rev=rev;c.pushed=sbN(st);c.dirty=false;sbPut();SB.saved=Date.now();resetUi();render()}
+async function sbFirst(){
+ const cl=SB.cl,c=SB.cfg;SB.step='記録の読みこみ';
+ const{data:r,error}=await cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(error)throw error;
+ SB.step='記録の保存';
+ if(!r){const n=sbN(S);
+  const ins=await cl.from('month_states').insert({member_id:c.member,family_id:c.fam,state:S}).select('rev').single();
+  if(ins.error){if(ins.error.code==='23505')return sbFirst();throw ins.error}
+  c.rev=ins.data.rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();await sbRows(S);
+  return sbSet('on',n?`この端末の記録（${n}問分）をSupabaseに入れました。`:'つながりました。','good')}
+ if(c.rev==null){
+  if(!sbN(S)||sbJ(r.state)===sbJ(S)){sbAdopt(r.state,r.rev);return sbSet('on','Supabaseの記録を読みこみました。','good')}
+  if(!sbN(r.state)){const rev=await sbUpd(S,null);if(rev==null)throw new Error('save');c.rev=rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();await sbRows(S);return sbSet('on',`この端末の記録（${sbN(S)}問分）をSupabaseに入れました。`,'good')}
+  SB.choose={l:sbN(S),r:sbN(r.state),ld:sbLast(S),rd:sbLast(r.state),rev:r.rev,state:r.state};return sbSet('choose','')}
+ if(r.rev!==c.rev&&!c.dirty){sbAdopt(r.state,r.rev);return sbSet('on','')}
+ sbSet('on','');if(c.dirty)sbPush()}
+function sbSaved(){if(!SB||SB.mode==='frame'||SB.mode==='test'||!SB.cfg.member)return;SB.gen++;if(!SB.cfg.dirty){SB.cfg.dirty=true;sbPut()}if(SB.mode!=='on')return;clearTimeout(SB.t);SB.t=setTimeout(sbPush,20000)}
+async function sbUpd(st,rev){let q=SB.cl.from('month_states').update({state:st}).eq('member_id',SB.cfg.member);if(rev!=null)q=q.eq('rev',rev);const{data,error}=await q.select('rev');if(error)throw error;return data&&data[0]?data[0].rev:null}
+async function sbPush(){
+ if(!SB||SB.mode!=='on'||SB.busy||!SB.cfg.dirty)return;
+ clearTimeout(SB.t);SB.busy=true;const c=SB.cfg,g=SB.gen,st=S;
+ try{let rev=await sbUpd(st,c.rev);
+  if(rev==null){// ほかの端末が先に保存していた
+   const{data:r,error}=await SB.cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(error)throw error;
+   if(r&&sbLast(r.state)>sbLast(st)){SB.busy=false;sbAdopt(r.state,r.rev);return sbSet('on','ほかの端末の新しい記録を読みこみました。','good')}
+   if(r){sbBackup(r.state);rev=await sbUpd(st,r.rev)}
+   if(rev==null)throw new Error('conflict')}
+  c.rev=rev;if(SB.gen===g)c.dirty=false;sbPut();SB.saved=Date.now();
+  await sbRows(st);
+  if(SB.msgc==='bad')SB.msg='';sbDraw();
+  if(c.dirty)SB.t=setTimeout(sbPush,20000)}
+ catch(e){SB.msg='まだSupabaseに保存できていません。ネットにつながると保存します。';SB.msgc='bad';sbDraw();SB.t=setTimeout(sbPush,60000)}
+ finally{SB.busy=false}}
+async function sbRows(st){
+ const cl=SB.cl,c=SB.cfg,add=x=>({...x,family_id:c.fam,member_id:c.member});
+ try{const R=E.exportRows(st);
+  const cs=R.card_states.filter(x=>x.subject).map(add);
+  if(cs.length){const{error}=await cl.from('card_states').upsert(cs,{onConflict:'member_id,card_id'});if(error)throw error}
+  const ss=R.study_sessions.filter(x=>x.subject).map(add);
+  if(ss.length){const{error}=await cl.from('card_sessions').upsert(ss,{onConflict:'member_id,subject,study_date'});if(error)throw error}
+  const from=Math.min(c.pushed||0,R.card_reviews.length);
+  const rv=R.card_reviews.slice(from).filter(x=>x.subject).map(add);
+  for(let i=0;i<rv.length;i+=500){const{error}=await cl.from('card_reviews').upsert(rv.slice(i,i+500),{onConflict:'member_id,card_id,answered_at',ignoreDuplicates:true});if(error)throw error}
+  c.pushed=R.card_reviews.length;sbPut()}
+ catch(e){/* 表の行は次の保存でもう一度送る */}}
+async function sbCheck(){
+ if(!SB||SB.mode!=='on'||SB.busy)return;
+ if(SB.cfg.dirty)return sbPush();
+ try{const c=SB.cfg;const{data,error}=await SB.cl.from('month_states').select('rev').eq('member_id',c.member).maybeSingle();if(error||!data||data.rev===c.rev)return;
+  const r=await SB.cl.from('month_states').select('rev,state').eq('member_id',c.member).maybeSingle();if(r.error||!r.data)return;
+  if(!SB.cfg.dirty&&!SB.busy)sbAdopt(r.data.state,r.data.rev)}catch(e){}}
+async function sbAddChild(name,pin){
+ const cl=SB.cl;
+ const u=await cl.rpc('unlock_parent',{pin});if(u.error)throw u.error;if(!u.data)return sbSet(SB.mode,'暗証番号がちがいます。','bad');
+ const fam=(await cl.rpc('my_family_id')).data;
+ const ins=await cl.from('members').insert({family_id:fam,kind:'child',display_name:name,grade:3});
+ await cl.rpc('lock_parent');if(ins.error)throw ins.error;
+ await sbFamily()}
+const sbWhy=e=>{let t='';try{t=e&&(e.message||e.error_description||e.msg||e.hint||e.details)||'';if(!t&&e)t=typeof e==='string'?e:JSON.stringify(e)}catch(x){}const code=e&&(e.code||e.status)||'';return`（${SB.step||'?'}：${String(code).slice(0,20)} ${String(t||'理由なし').slice(0,140)}）`};
+const sbVal=id=>($(id)?.value||'').trim();
+function sbKeyBad(k){if(/^sb_secret_/.test(k))return'それは秘密の鍵（sb_secret_）です。ここには貼らないでください。';
+ if(/^sb_publishable_[\w-]+$/.test(k))return'';
+ if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k)){try{const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(p.role==='anon')return''}catch(e){}return'それは秘密の鍵かもしれません。sb_publishable_ で始まる鍵を貼ってください。'}
+ return'sb_publishable_ で始まる鍵を貼ってください。'}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#sbBox button');if(!b||b.disabled||SB.busy)return;
+ const id=b.id,cl=SB.cl;
+ try{
+  if(id==='sbCfg'){const url=sbVal('sbUrl').replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,''),key=sbVal('sbKey').replace(/\s+/g,'');
+   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))return sbSet('off','Project URL は https:// で始まり .supabase.co で終わるアドレスです。','bad');
+   const bad=sbKeyBad(key);if(bad)return sbSet('off',bad,'bad');
+   SB.cfg={...SB.cfg,url,key};SB.cl=null;sbPut();return sbStart()}
+  if(id==='sbRetry'){SB.cl=null;return sbStart()}
+  if(id==='sbOutE'){try{if(cl)await cl.auth.signOut({scope:'local'})}catch(x){}return sbSet('login','')}
+  if(id==='sbReset'){try{if(cl)await cl.auth.signOut({scope:'local'})}catch(x){}SB.cl=null;SB.cfg={};sbPut();return sbSet('off','')}
+  if(id==='sbIn'||id==='sbUp'){const email=sbVal('sbEm'),password=$('sbPw')?.value||'';
+   if(!/^\S+@\S+\.\S+$/.test(email))return sbSet('login','メールアドレスをたしかめてください。','bad');
+   if(password.length<8)return sbSet('login','パスワードは8文字以上にしてください。','bad');
+   SB.busy=true;sbSet('busy');
+   if(id==='sbUp'){const{data,error}=await cl.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});SB.busy=false;
+    if(error)return sbSet('login','登録できませんでした：'+error.message,'bad');
+    if(!data.session)return sbSet('login','確認のメールを送りました。メールのリンクをおしてから、ここで「ログイン」をおしてください。','good');
+    SB.email=email;return await sbFamily()}
+   const{data,error}=await cl.auth.signInWithPassword({email,password});SB.busy=false;
+   if(error)return sbSet('login',/confirm/i.test(error.message)?'メールの確認がまだです。届いたメールのリンクをおしてから、もう一度ログインしてください。':'メールアドレスかパスワードがちがいます。','bad');
+   SB.email=data.user?.email||email;return await sbFamily()}
+  if(id==='sbFam'||id==='sbAdd'){const name=sbVal('sbKid'),pin=sbVal('sbPin');
+   if(!name)return sbSet(SB.mode,'こどもの呼び名を入れてください。','bad');
+   if(!/^\d{4}$/.test(pin))return sbSet(SB.mode,'暗証番号は4けたの数字です。','bad');
+   const mode=SB.mode;SB.busy=true;sbSet('busy');
+   try{if(id==='sbFam'){const r=await cl.rpc('create_family',{family_name:'わが家',parent_name:'おうちの人',pin});if(r.error)throw r.error}
+    SB.mode=mode;await sbAddChild(name,pin)}finally{SB.busy=false}return}
+  if(id==='sbUseL'||id==='sbUseR'){const ch=SB.choose;SB.choose=null;
+   if(id==='sbUseR'){SB.mode='on';sbAdopt(ch.state,ch.rev);return sbSet('on','Supabaseの記録を読みこみました。この端末の記録は控えに残しました。','good')}
+   SB.busy=true;sbBackup(ch.state);const rev=await sbUpd(S,null);SB.busy=false;if(rev==null)throw new Error('save');
+   const c=SB.cfg;c.rev=rev;c.pushed=0;c.dirty=false;sbPut();SB.saved=Date.now();SB.mode='on';await sbRows(S);
+   return sbSet('on',`この端末の記録（${sbN(S)}問分）をSupabaseに入れました。Supabaseにあった記録は、この端末に控えを残しました。`,'good')}
+  if(id==='sbNow'){if(!SB.cfg.dirty){SB.cfg.dirty=true;sbPut()}return sbPush()}
+  if(id==='sbOut'){if(SB.cfg.dirty)await sbPush();await cl.auth.signOut({scope:'local'});SB.kids=[];return sbSet('login','ログアウトしました。この端末の記録はそのまま残っています。','good')}
+ }catch(x){SB.busy=false;sbSet(SB.mode==='busy'?'err':SB.mode,'うまくいきませんでした。もう一度ためしてください。'+sbWhy(x),'bad')}});
+document.addEventListener('change',e=>{if(e.target.id==='sbMem'&&SB.mode==='on'){SB.cfg.member=e.target.value;SB.cfg.rev=null;SB.cfg.pushed=0;SB.cfg.dirty=false;sbPut();sbSet('busy');sbFirst().catch(()=>sbSet('err','読みこめませんでした。','bad'))}});
+window.addEventListener('pagehide',()=>sbPush());
+setInterval(()=>{if(view==='par'&&document.visibilityState==='visible')sbCheck()},60000);
+// ---------- 新しい版の自動チェック（GitHub Pages）----------
+// 開いたとき・画面にもどったとき・15分ごとに version.json を見る。版がちがえば、とちゅうでなければ自動で読み直す。
+const UPD={want:null};
+function updSafe(){if(lk.mode||(SB&&SB.busy))return false;if(view==='kid'){const s=ses();return!s||!!s.ended}
+ const a=document.activeElement;return!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))}
+function updBar(){const b=$('upd');if(!b)return;if(!UPD.want){b.hidden=true;b.innerHTML='';return}
+ b.innerHTML=`<span>${view==='kid'&&!updSafe()?'新しい版があります。いまの回がおわってから「新しくする」をおしてね。':'新しい版があります。'}</span><button id="updGo">新しくする</button>`;b.hidden=false}
+async function updGo(){const v=UPD.want;if(!v)return;const k='ai-tutor-upd-'+v;let n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){}
+ if(n>=2){updBar();return}// 読み直しても古いまま（配信の反映待ち）。少しあとにまた見る
+ try{if(SB&&SB.cfg&&SB.cfg.dirty&&SB.mode==='on')await Promise.race([sbPush(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ location.replace(location.pathname+'?v='+encodeURIComponent(v.replace(/[^\w-]/g,''))+location.hash)}
+async function updCheck(auto){return;if(inFrame||location.protocol!=='https:')return;
+ let v=null;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok)v=(await r.json()).v}catch(e){return}
+ if(!v||v===APP_VER){UPD.want=null;updBar();return}
+ UPD.want=v;if(auto&&updSafe())return updGo();updBar()}
+document.addEventListener('click',e=>{if(e.target.closest('#updGo'))updGo()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck(true)});
+setInterval(()=>{if(document.visibilityState==='visible')updCheck(false)},15*60000);
+{const vf=$('verFoot');if(vf)vf.textContent='版 '+APP_VER}
+render();
+sbStart();
+updCheck(true);
+}
+</script>
+</body>
+</html>
