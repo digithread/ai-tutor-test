@@ -142,7 +142,7 @@ h3{font-size:19px;font-weight:900;margin:18px 0 8px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--sub)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 .fc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:6px}
-.fc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--sub)}
+.fc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--sub);white-space:nowrap}
 .fc i{display:block;width:70%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
 .fc b{font-size:13px;color:var(--ink)}
 .prow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;align-items:center}
@@ -565,7 +565,7 @@ const diffDays=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return 
 // ===== 状態 =====
 function blankState(){return{stage:0,due:null,reps:0,ok:0,hint:0,ng:0,lapses:0,last:null,first:null,lastDate:null,hist:''}}
 function status(st){if(!st||!st.reps)return'new';if(st.last==='ng')return'weak';if(st.stage>=DONE_STAGE)return'done';return'learn'}
-const STATUS_NAME={new:'まだ出ていない',weak:'にがて',learn:'練習中',done:'おぼえた'};
+const STATUS_NAME={new:'未出題',weak:'苦手',learn:'練習中',done:'習得済み'};
 const RES_NAME={ok:'できた',hint:'ヒントでできた',ng:'できなかった'};
 const HIST={ok:'○',hint:'△',ng:'×'};
 // 結果で次の復習日を決める（忘却曲線の間かく IV）
@@ -645,7 +645,7 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/21-1';
+const APP_VER='12/23-1';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -849,63 +849,64 @@ function choose(k){
  if(c.subj!=='en'&&r.hints<c.h.length)r.hints++;
  ui.msg=c.subj==='en'?'ちがうみたい。もう一度きいてみよう':'ちがうみたい。ヒントを見てみよう';ui.msgc='bad';save();render()}
 // ---------- おうちの人画面 ----------
+const PTYPE={new:'新出の日',matome:'まとめの日',sou:'総復習の日',extra:'追加の日'};
 function parent(){
  const m=$('par'),d=today(),P=ui.par;
  const pm=ui.pinMsg;ui.pinMsg='';
  m.innerHTML=`${pm?`<p class="msg good" role="status">${esc(pm)}</p>`:''}<h2 class="p">1か月の記録</h2>
  ${sbBox()}
- <p class="lead">きょう（試しの日付）は ${esc(fmtD(d))} です。1日の目安は各教科20分。こども画面には時間を出していません。</p>
- ${SB&&SB.mode==='on'?'<p class="lead">Supabaseにつないでいる間は「試すための道具」と「全部の記録を消す」を出しません。お子さんの記録が変わってしまうためです。</p>':` <div class="box"><h3 style="margin-top:0">試すための道具</h3>
-  <div class="prow"><span>日付：</span><button class="primary" data-adv="1">1日すすめる</button><button class="ghost" data-adv="7">7日すすめる</button><button class="ghost" id="dayReset"${S.dayOff?'':' disabled'}>端末の日付にもどす</button></div>
-  <div class="prow"><span>自動で学習（正答率）：</span><select id="acc" aria-label="自動で学習するときの正答率"><option value=".9">よくできる 90%</option><option value=".7" selected>ふつう 70%</option><option value=".5">にがて 50%</option></select>
-   <button class="ghost" data-sim="0">きょうの分だけ</button><button class="primary" data-sim="1">きょうの分をやって1日すすめる</button><button class="ghost" data-sim="7">7日分</button><button class="ghost" data-sim="30">30日目まで</button></div>
-  <div class="prow"><span>20分の決まり：</span><button class="ghost" id="ff">時間を5分すすめる</button><span>（すすめた合計 ${Math.round(S.msOff/60000)}分）</span></div>
-  <p class="lead" style="margin:0">自動の学習は、問題ごとに結果をくじ引きで決めて記録します（記録に「自動」と出ます）。もどした日付より先の記録は、そのまま残ります。</p></div>`}
+ <p class="lead">今日（試しの日付）は ${esc(fmtD(d))} です。1日の目安は各教科20分。子ども画面には時間を表示していません。</p>
+ ${SB&&SB.mode==='on'?'<p class="lead">Supabaseに接続中は「テスト用の操作」と「全記録を削除」を表示しません。お子さんの記録が変わってしまうためです。</p>':` <div class="box"><h3 style="margin-top:0">テスト用の操作</h3>
+  <div class="prow"><span>日付：</span><button class="primary" data-adv="1">1日進める</button><button class="ghost" data-adv="7">7日進める</button><button class="ghost" id="dayReset"${S.dayOff?'':' disabled'}>端末の日付に戻す</button></div>
+  <div class="prow"><span>自動学習（正答率）：</span><select id="acc" aria-label="自動学習の正答率"><option value=".9">得意 90%</option><option value=".7" selected>普通 70%</option><option value=".5">苦手 50%</option></select>
+   <button class="ghost" data-sim="0">今日の分のみ</button><button class="primary" data-sim="1">今日の分を実行して1日進める</button><button class="ghost" data-sim="7">7日分</button><button class="ghost" data-sim="30">30日目まで</button></div>
+  <div class="prow"><span>20分ルール：</span><button class="ghost" id="ff">時間を5分進める</button><span>（進めた合計 ${Math.round(S.msOff/60000)}分）</span></div>
+  <p class="lead" style="margin:0">自動学習では、問題ごとの結果を乱数で決めて記録します（記録に「自動」と表示）。戻した日付より先の記録はそのまま残ります。</p></div>`}
  ${ORDER.map(k=>summary(k,d)).join('')}
  <h3 class="sec">学習カレンダー</h3>${calendar()}
- <h3 class="sec">問題ごとの状態</h3>
+ <h3 class="sec">問題別の状態</h3>
  <div class="prow"><select id="pS" aria-label="教科">${ORDER.map(k=>`<option value="${k}"${P.subj===k?' selected':''}>${SUBJ[k].full}</option>`).join('')}</select>
- <select id="pT" aria-label="状態">${[['all','すべて'],['weak','にがて'],['learn','練習中'],['done','おぼえた'],['new','まだ出ていない'],['due','きょうまでに復習']].map(([v,l])=>`<option value="${v}"${P.st===v?' selected':''}>${l}</option>`).join('')}</select></div>
+ <select id="pT" aria-label="状態">${[['all','全て'],['weak','苦手'],['learn','練習中'],['done','習得済み'],['new','未出題'],['due','今日までに復習']].map(([v,l])=>`<option value="${v}"${P.st===v?' selected':''}>${l}</option>`).join('')}</select></div>
  ${cardTable(P.subj,P.st,d)}
- <h3 class="sec">復習の決まり（エビングハウスの忘却曲線にそって）</h3>
+ <h3 class="sec">復習のルール（エビングハウスの忘却曲線に基づく）</h3>
  <ul class="rules">
- <li>はじめての問題を<b>ヒントなしで正解</b> → 3日後に復習。<b>ヒントで正解</b> → 1日後。<b>できなかった</b> → その回の最後に「もう一回」、そして1日後。</li>
- <li>復習でヒントなしで正解するたびに、間かくを 1日 → 3日 → 7日 → 14日 → 30日 とのばします。ヒントで正解は同じ間かくのまま、できなかったら1日後にもどします。</li>
- <li>7日後の復習までヒントなしで正解すると「おぼえた」。最後ができなかった問題は「にがて」です。</li>
- <li>1日にあたらしい問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つ・国語${E.NEW_CAP.ja}つまで、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}・国語${E.REV_CAP.ja}まで（多いときは古い順・まちがいが多い順）。入らなかった復習は次の日にまわします。</li>
- <li>7・14・21・28日目は「まとめの日」（その週のにがてチャレンジ。あたらしい問題は、前の日までに出しきれなかったものを3つまで）。29・30日目は「そうふくしゅう」で、まだ出していない問題があれば出しきります。</li><li>復習が上限より5つ以上あふれている日は、あたらしい問題を2つへらして、たまった復習を先にします。</li>
- <li>17分をこえたら、あたらしい問題をやめて「もう一回」に進みます。20分でおわりです。出せなかったあたらしい問題は、次の日に出します。</li>
- <li>学習日は、学習した日だけ数えます。休んだ日があっても、内容は飛ばしません。復習の日付はカレンダーの日付で数えます。</li></ul>
- <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変える</button>${SB&&SB.mode==='on'?'':`<button class="ghost" id="rs">全部の記録を消す</button>
- <span class="confirm" id="cf"><span>本当に消しますか？</span><button class="danger" id="rsY">消す</button><button class="ghost" id="rsN">やめる</button></span>`}</div>
- <p class="lead">この記録は、あとで記録の入れ物（Supabase）に移すときの形です（問題ごとの状態、日ごとの学習、1問ずつの結果）。</p>`}
+ <li>初めての問題を<b>ヒントなしで正解</b> → 3日後に復習。<b>ヒントで正解</b> → 1日後。<b>不正解</b> → その回の最後に再出題し、さらに1日後。</li>
+ <li>復習でヒントなしで正解するたびに、間隔を 1日 → 3日 → 7日 → 14日 → 30日 と延ばします。ヒントで正解なら同じ間隔のまま、不正解なら1日後に戻します。</li>
+ <li>7日後の復習までヒントなしで正解すると「習得済み」。直近が不正解の問題は「苦手」です。</li>
+ <li>1日の新出問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つ・国語${E.NEW_CAP.ja}つまで、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}・国語${E.REV_CAP.ja}まで（多い時は古い順・間違いが多い順）。入りきらない復習は翌日に回します。</li>
+ <li>7・14・21・28日目は「まとめの日」（その週の苦手に再挑戦。新出問題は前日までに出し切れなかったものを3問まで）。29・30日目は「総復習」で、未出題の問題があれば全て出します。</li><li>復習が上限を5問以上超えた日は、新出問題を2問減らして、溜まった復習を優先します。</li>
+ <li>17分を超えたら新出問題を止めて再出題に進み、20分で終了します。出せなかった新出問題は翌日に出します。</li>
+ <li>学習日は学習した日だけを数えます。休んだ日があっても内容は飛ばしません。復習日はカレンダーの日付で数えます。</li></ul>
+ <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変更</button>${SB&&SB.mode==='on'?'':`<button class="ghost" id="rs">全記録を削除</button>
+ <span class="confirm" id="cf"><span>本当に削除しますか？</span><button class="danger" id="rsY">削除</button><button class="ghost" id="rsN">中止</button></span>`}</div>
+ <p class="lead">この記録は、Supabaseに移す際の形式です（問題別の状態、日別の学習、1問ごとの結果）。</p>`}
 function summary(k,d){
  const c=E.counts(S,k),tot=E.BY[k].length,fc=E.forecast(S,k,d,8),mx=Math.max(1,...fc.map(x=>x.count));
  const sd=E.studyDayFor(S,k,d),recent=S.log.filter(l=>l.subj===k&&l.kind!=='again'&&E.diffDays(l.date,d)<7&&E.diffDays(l.date,d)>=0);
  const rate=recent.length?Math.round(100*recent.filter(l=>l.res!=='ng').length/recent.length):null;
  const weak=E.BY[k].filter(x=>S.cs[x.id]?.lapses||E.status(S.cs[x.id])==='weak').sort((a,b)=>(S.cs[b.id].lapses-S.cs[a.id].lapses)||(S.cs[b.id].ng-S.cs[a.id].ng)).slice(0,5);
  const pct=n=>(100*n/tot).toFixed(1)+'%';
- return`<div class="box"><h3 style="margin-top:0">${SUBJ[k].full}　${Math.min(sd,E.DAYS)}日目${sd>E.DAYS?'（30日おわり）':''} / ${E.DAYS}日（${esc(E.TYPE_NAME[E.dayType(sd)])}）</h3>
+ return`<div class="box"><h3 style="margin-top:0">${SUBJ[k].full}　${Math.min(sd,E.DAYS)}日目${sd>E.DAYS?'（30日終了）':''} / ${E.DAYS}日（${esc(PTYPE[E.dayType(sd)]||E.TYPE_NAME[E.dayType(sd)])}）</h3>
  <div class="sbar" role="img" aria-label="${['new','weak','learn','done'].map(s=>E.STATUS_NAME[s]+c[s]).join('、')}"><i class="c-done" style="width:${pct(c.done)}"></i><i class="c-learn" style="width:${pct(c.learn)}"></i><i class="c-weak" style="width:${pct(c.weak)}"></i><i class="c-new" style="width:${pct(c.new)}"></i></div>
- <div class="legend"><span><i class="c-done"></i>おぼえた ${c.done}</span><span><i class="c-learn"></i>練習中 ${c.learn}</span><span><i class="c-weak"></i>にがて ${c.weak}</span><span><i class="c-new"></i>まだ出ていない ${c.new}</span><span>（全${tot}問）</span></div>
- <div class="stats"><div class="stat"><span>きょうの復習</span><strong>${fc[0].count}</strong></div><div class="stat"><span>直近7日の正答率</span><strong>${rate==null?'－':rate+'%'}</strong></div><div class="stat"><span>まちがえたことがある</span><strong>${E.BY[k].filter(x=>S.cs[x.id]?.ng).length}</strong></div></div>
- <b style="font-size:14px;color:var(--sub)">これから8日の復習予定（問題数）</b>
- <div class="fc">${fc.map((x,i)=>`<div><b>${x.count}</b><i style="height:${Math.round(80*x.count/mx)}%"></i>${i===0?'きょう':esc(x.date.slice(5).replace('-','/'))}</div>`).join('')}</div>
- ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">にがてになりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>これまで</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${esc(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
+ <div class="legend"><span><i class="c-done"></i>習得済み ${c.done}</span><span><i class="c-learn"></i>練習中 ${c.learn}</span><span><i class="c-weak"></i>苦手 ${c.weak}</span><span><i class="c-new"></i>未出題 ${c.new}</span><span>（全${tot}問）</span></div>
+ <div class="stats"><div class="stat"><span>今日の復習</span><strong>${fc[0].count}</strong></div><div class="stat"><span>直近7日の正答率</span><strong>${rate==null?'－':rate+'%'}</strong></div><div class="stat"><span>間違えた問題</span><strong>${E.BY[k].filter(x=>S.cs[x.id]?.ng).length}</strong></div></div>
+ <b style="font-size:14px;color:var(--sub)">今後8日間の復習予定（問題数）</b>
+ <div class="fc">${fc.map((x,i)=>`<div><b>${x.count}</b><i style="height:${Math.round(80*x.count/mx)}%"></i>${i===0?'今日':esc(x.date.slice(5).replace('-','/'))}</div>`).join('')}</div>
+ ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">苦手になりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>履歴</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${esc(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
  </div>`}
 const label=c=>{if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;return c.big?c.big:q.length>34?q.slice(0,34)+'…':q};
-const dueText=(st,d)=>{if(!st||!st.reps)return'－';const n=E.diffDays(d,st.due);return`${fmtD(st.due)}${n<0?`（${-n}日おくれ）`:n===0?'（きょう）':`（${n}日後）`}`};
+const dueText=(st,d)=>{if(!st||!st.reps)return'－';const n=E.diffDays(d,st.due);return`${fmtD(st.due)}${n<0?`（${-n}日遅れ）`:n===0?'（今日）':`（${n}日後）`}`};
 function calendar(){
  const dates=[...new Set(Object.values(S.ses).map(x=>x.date))].sort().reverse();
- if(!dates.length)return'<p class="lead">まだ学習していません。</p>';
+ if(!dates.length)return'<p class="lead">まだ学習記録がありません。</p>';
  const cell=(k,dt)=>{const x=S.ses[E.sesKey(k,dt)];if(!x)return'－';const rs=x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again');const ok=rs.filter(r=>r.res!=='ng').length;const n=t=>x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length;
-  return`${x.studyDay}日目 ${x.ended?'':'（とちゅう）'}${x.sim?'（自動）':''}<br>ふくしゅう${n('rev')}・あたらしい${n('new')}${n('extra')?`・チャレンジ${n('extra')}`:''}<br>できた ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間で次へ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}`};
+  return`${x.studyDay}日目 ${x.ended?'':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}`};
  return`<div class="scroll"><table class="stack"><thead><tr><th>日付</th>${ORDER.map(k=>`<th>${SUBJ[k].full}</th>`).join('')}</tr></thead><tbody>${dates.map(dt=>`<tr><td>${esc(fmtD(dt))}</td>${ORDER.map(k=>`<td>${cell(k,dt)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
 function cardTable(k,stf,d){
  const list=E.BY[k].filter(c=>{const st=S.cs[c.id];if(stf==='all')return true;if(stf==='due')return st?.reps&&st.due<=d;return E.status(st)===stf});
- if(!list.length)return'<p class="lead">あてはまる問題はありません。</p>';
- return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>習う日</th><th>状態</th><th>次の復習</th><th>これまで（○できた △ヒント ×できなかった）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${esc(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間かく${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+ if(!list.length)return'<p class="lead">該当する問題はありません。</p>';
+ return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>学習日</th><th>状態</th><th>次の復習</th><th>履歴（○正解 △ヒントで正解 ×不正解）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${esc(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間隔${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
 // ---------- おうちの人の暗証番号（学習の記録とは別に、この端末に保存） ----------
 const PKEY='ai-tutor-month-pin';
 const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}};
@@ -923,17 +924,17 @@ function closeLock(){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$(
 function drawLock(fs){
  const L=$('lock');clearTimeout(lkTimer);if(!lk.mode){L.hidden=true;return}
  const w=lk.mode==='enter'?waitLeft():0,dis=w?' disabled':'',isPin=lk.mode!=='forgot';
- const T={set1:['おうちの人の暗証番号を決めます','4けたの数字を入れてください。お子さんに見られないところで決めてね。'],
-  set2:['もう一度入れてください','たしかめのため、同じ番号をもう一度入れてください。'],
-  enter:['おうちの人の画面','暗証番号（4けた）を入れてください。'],
-  forgot:['番号を決め直す','おうちの人の確認です。計算の答えを入れて「決定」をおしてください。']}[lk.mode];
+ const T={set1:['保護者用の暗証番号を設定','4桁の数字を入力してください。お子さんに見られない所で設定してください。'],
+  set2:['もう一度入力してください','確認のため、同じ番号をもう一度入力してください。'],
+  enter:['おうちの人の画面','暗証番号（4桁）を入力してください。'],
+  forgot:['暗証番号の再設定','保護者の確認です。計算の答えを入力して「決定」を押してください。']}[lk.mode];
  L.hidden=false;
  L.innerHTML=`<div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lkT" aria-describedby="lkD">
  <h2 id="lkT" style="margin:0 0 4px;font-size:22px">${T[0]}</h2><p class="lead" id="lkD" style="margin:0">${T[1]}</p>
  ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}けた入力ずみ">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
   :`<p class="q" style="margin:12px 0 6px">${lk.q.a} × ${lk.q.b} ＝ ？</p><div class="lans" aria-live="polite">${lk.buf?esc(lk.buf):'&nbsp;'}</div>`}
- <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`3回ちがったので、10分まってからもう一度ためしてください（あと${Math.floor(w/60)}分${String(w%60).padStart(2,'0')}秒）`:esc(lk.msg)}</p>
- <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1つけす</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
+ <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`3回間違えたため、10分後に再度お試しください（あと${Math.floor(w/60)}分${String(w%60).padStart(2,'0')}秒）`:esc(lk.msg)}</p>
+ <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1字消す</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
  <div class="prow" style="justify-content:center;margin-bottom:0">${lk.mode==='enter'?'<button class="ghost" id="lkForgot">番号を忘れた</button>':''}<button class="ghost" id="lkCancel">やめる</button></div></div>`;
  const f=(fs&&L.querySelector(fs+':not(:disabled)'))||L.querySelector('#lkCancel');f?.focus();
  if(w)lkTimer=setTimeout(()=>drawLock(fs),1000)}
@@ -941,20 +942,20 @@ function unlocked(msg){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;
 async function lockSubmit(fs){
  const v=lk.buf;lk.buf='';
  if(lk.mode==='forgot'){
-  if(v&&Number(v)===lk.q.a*lk.q.b){lk.mode='set1';lk.msg='あたり。新しい番号を決めてください';lk.bad=false}
-  else{newQ();lk.msg=v?'答えがちがいます。べつの問題になりました':'答えを入れてください';lk.bad=true}
+  if(v&&Number(v)===lk.q.a*lk.q.b){lk.mode='set1';lk.msg='正解です。新しい番号を設定してください';lk.bad=false}
+  else{newQ();lk.msg=v?'答えが違います。別の問題に変わりました':'答えを入力してください';lk.bad=true}
   return drawLock('[data-pk="1"]')}
  if(lk.mode==='set1'){lk.first=v;lk.mode='set2';lk.msg='';lk.bad=false;return drawLock(fs)}
  if(lk.mode==='set2'){
-  if(v!==lk.first){lk.mode='set1';lk.first='';lk.msg='2回の番号がちがいました。はじめから決めてください';lk.bad=true;return drawLock(fs)}
+  if(v!==lk.first){lk.mode='set1';lk.first='';lk.msg='2回の番号が一致しません。最初から設定してください';lk.bad=true;return drawLock(fs)}
   lk.busy=true;const salt=Array.from({length:4},()=>rnd(1e9).toString(36)).join('');const h=await pinHash(v,salt);lk.busy=false;
-  pinPut({v:1,salt,h,fails:0,until:0});return unlocked(lk.after==='chg'?'暗証番号を変えました':'暗証番号を決めました。次からはこの番号で開きます')}
+  pinPut({v:1,salt,h,fails:0,until:0});return unlocked(lk.after==='chg'?'暗証番号を変更しました':'暗証番号を設定しました。次回からこの番号で開きます')}
  if(lk.mode==='enter'){
   const p=pinGet();if(!p||!p.h){lk.mode='set1';return drawLock(fs)}
   if(waitLeft())return drawLock(fs);
   lk.busy=true;const h=await pinHash(v,p.salt,String(p.h).split(':')[0]);lk.busy=false;
   if(h&&h===p.h){p.fails=0;p.until=0;pinPut(p);return unlocked('')}
-  p.fails=(p.fails||0)+1;if(p.fails>=3){p.fails=0;p.until=Date.now()+600000;lk.msg=''}else lk.msg='番号がちがいます';lk.bad=true;pinPut(p);return drawLock(fs)}}
+  p.fails=(p.fails||0)+1;if(p.fails>=3){p.fails=0;p.until=Date.now()+600000;lk.msg=''}else lk.msg='番号が違います';lk.bad=true;pinPut(p);return drawLock(fs)}}
 function lockClick(b){
  if(lk.busy||!lk.mode)return;
  if(b.id==='lkCancel')return closeLock();
@@ -1036,29 +1037,29 @@ function sbSet(mode,msg,msgc){const was=SB.mode==='on';SB.mode=mode;if(msg!=null
 function sbDraw(){const b=$('sbBox');if(b)b.outerHTML=sbBox();const f=$('sbFoot');if(f)f.textContent=SB.mode==='on'?'（いまはSupabaseにつながっています。）':''}
 function sbBox(){
  const M=SB.msg?`<p class="msg ${SB.msgc}" role="status">${esc(SB.msg)}</p>`:'<p class="msg" role="status"></p>';
- const h='<h3 style="margin-top:0">どの端末でも同じ記録にする（Supabase）<small style="font-weight:500;color:var(--sub);font-size:12px">　版 '+APP_VER+'</small></h3>';
+ const h='<h3 style="margin-top:0">全端末で記録を共有（Supabase）<small style="font-weight:500;color:var(--sub);font-size:12px">　版 '+APP_VER+'</small></h3>';
  const box=x=>`<div class="box sbf" id="sbBox">${h}${x}${M}</div>`;
  const m=SB.mode;
  if(m==='frame')return box('<p class="lead" style="margin:0">この画面（claude.ai）からは、Supabaseにつなげません。どの端末でも同じ記録にするときは、GitHubの公開ページを使ってください。この画面の記録は、このブラウザの中だけにあります。</p>');
- if(m==='off')return box(`<p class="lead">Supabaseのプロジェクトのアドレスと、公開してよい鍵（sb_publishable_ で始まる鍵）を貼ります。端末ごとに1回だけです。sb_secret_ で始まる鍵は貼らないでください。</p>
+ if(m==='off')return box(`<p class="lead">Supabaseのプロジェクトのアドレスと、公開用の鍵（sb_publishable_ で始まる鍵）を貼り付けます。端末ごとに1回だけです。sb_secret_ で始まる鍵は貼り付けないでください。</p>
   <label for="sbUrl">Project URL（https:// で始まり .supabase.co で終わる）</label><input id="sbUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
   <label for="sbKey">Publishable key</label><input id="sbKey" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_...">
-  <div class="prow"><button class="primary" id="sbCfg">保存してつなぐ</button></div>`);
- if(m==='busy')return box('<p class="lead" style="margin:0">つないでいます…</p>');
- if(m==='login')return box(`<p class="lead">おうちの人のメールアドレスとパスワードでログインします。はじめての家族は「はじめて登録する」をおします。</p>
+  <div class="prow"><button class="primary" id="sbCfg">保存して接続</button></div>`);
+ if(m==='busy')return box('<p class="lead" style="margin:0">接続中…</p>');
+ if(m==='login')return box(`<p class="lead">保護者のメールアドレスとパスワードでログインします。初めての場合は「新規登録」を押してください。</p>
   <label for="sbEm">メールアドレス</label><input id="sbEm" type="email" autocomplete="username">
   <label for="sbPw">パスワード（8文字以上）</label><input id="sbPw" type="password" autocomplete="current-password">
-  <div class="prow"><button class="primary" id="sbIn">ログイン</button><button class="ghost" id="sbUp">はじめて登録する</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`);
- if(m==='family'||m==='child')return box(`<p class="lead">${m==='family'?'家族を作ります。':'こどもを足します。'}暗証番号は、Supabaseで家族の設定を変えるときに使います。いまのおうちの人画面と同じ番号にすると覚えやすいです。</p>
-  <label for="sbKid">こどもの呼び名（本名でなくてよい）</label><input id="sbKid" type="text" autocomplete="off" maxlength="20">
-  <label for="sbPin">暗証番号（4けた）</label><input id="sbPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
-  <div class="prow"><button class="primary" id="${m==='family'?'sbFam':'sbAdd'}">${m==='family'?'家族を作る':'こどもを足す'}</button><button class="ghost" id="sbOut">ログアウト</button></div>`);
+  <div class="prow"><button class="primary" id="sbIn">ログイン</button><button class="ghost" id="sbUp">新規登録</button><button class="ghost" id="sbReset">接続設定をやり直す</button></div>`);
+ if(m==='family'||m==='child')return box(`<p class="lead">${m==='family'?'家族を登録します。':'子どもを追加します。'}暗証番号は、Supabaseで家族の設定を変更する時に使います。今の保護者画面と同じ番号にすると覚えやすいです。</p>
+  <label for="sbKid">子どもの呼び名（本名でなくても可）</label><input id="sbKid" type="text" autocomplete="off" maxlength="20">
+  <label for="sbPin">暗証番号（4桁）</label><input id="sbPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="prow"><button class="primary" id="${m==='family'?'sbFam':'sbAdd'}">${m==='family'?'家族を登録':'子どもを追加'}</button><button class="ghost" id="sbOut">ログアウト</button></div>`);
  if(m==='choose'&&SB.choose){const c=SB.choose;return box(`<p class="lead">この端末と、Supabaseの両方に記録があります。どちらを使いますか？ 使わなかった方も、この端末の中に控えを残します。</p>
   <div class="prow"><button class="${c.l>=c.r?'primary':'ghost'}" id="sbUseL">この端末の記録（${c.l}問分・最後 ${esc(sbWhen(c.ld))}）</button><button class="${c.r>c.l?'primary':'ghost'}" id="sbUseR">Supabaseの記録（${c.r}問分・最後 ${esc(sbWhen(c.rd))}）</button></div>`)}
- if(m==='on'){const kids=SB.kids.length>1?`<label for="sbMem">こども</label><select id="sbMem">${SB.kids.map(k=>`<option value="${esc(k.id)}"${k.id===SB.cfg.member?' selected':''}>${esc(k.display_name)}</option>`).join('')}</select>`:'';
-  return box(`<p class="lead" style="margin:0">つながっています（${esc(SB.email)}）。${SB.kids.length===1?esc(SB.kids[0].display_name)+'さんの記録を、':''}この端末とSupabaseの両方に保存します。最後にSupabaseに保存：${esc(sbWhen(SB.saved))}${SB.cfg.dirty?'（まだ保存していない記録があります）':''}</p>${kids}
-  <div class="prow"><button class="ghost" id="sbNow">いま保存する</button><button class="ghost" id="sbOut">ログアウト</button></div>`)}
- return box(`<div class="prow"><button class="primary" id="sbRetry">もう一度つなぐ</button><button class="ghost" id="sbOutE">ログインし直す</button><button class="ghost" id="sbReset">つなぐ設定をやり直す</button></div>`)}
+ if(m==='on'){const kids=SB.kids.length>1?`<label for="sbMem">子ども</label><select id="sbMem">${SB.kids.map(k=>`<option value="${esc(k.id)}"${k.id===SB.cfg.member?' selected':''}>${esc(k.display_name)}</option>`).join('')}</select>`:'';
+  return box(`<p class="lead" style="margin:0">接続中（${esc(SB.email)}）。${SB.kids.length===1?esc(SB.kids[0].display_name)+'さんの記録を、':''}この端末とSupabaseの両方に保存します。Supabaseへの最終保存：${esc(sbWhen(SB.saved))}${SB.cfg.dirty?'（未保存の記録があります）':''}</p>${kids}
+  <div class="prow"><button class="ghost" id="sbNow">今すぐ保存</button><button class="ghost" id="sbOut">ログアウト</button></div>`)}
+ return box(`<div class="prow"><button class="primary" id="sbRetry">再接続</button><button class="ghost" id="sbOutE">ログインし直す</button><button class="ghost" id="sbReset">接続設定をやり直す</button></div>`)}
 async function sbStart(){
  if(SB.mode==='frame')return;
  SB.cfg=sbGet();const c=SB.cfg;if(c.url)c.url=String(c.url).replace(/\s+/g,'').replace(/\/(rest|auth)\/v1(\/.*)?$/i,'').replace(/\/+$/,'');if(!c.url||!c.key)return sbSet('off');
