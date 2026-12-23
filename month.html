@@ -645,7 +645,7 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/23-1';
+const APP_VER='12/23-2';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -711,7 +711,7 @@ function render(){
  document.body.dataset.s=subj;document.body.dataset.v=view;
  $('tKid').setAttribute('aria-pressed',view==='kid');$('tPar').setAttribute('aria-pressed',view==='par');
  $('kid').hidden=view!=='kid';$('par').hidden=view!=='par';
- $('hdate').textContent=`${fmtD(today())}${S.dayOff?`（試しに${S.dayOff}日すすめています）`:''}`;
+ $('hdate').textContent=`${fmtD(today())}${S.dayOff?`（試しに${S.dayOff}日進めています）`:''}`;
  bars();if(UPD.want)updBar();if(view==='kid')kid();else parent()}
 function sesState(k){const s=S.ses[E.sesKey(k,today())];return!s?'まだ':s.ended?'おわり':'とちゅう'}
 function bars(){
@@ -931,7 +931,7 @@ function drawLock(fs){
  L.hidden=false;
  L.innerHTML=`<div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lkT" aria-describedby="lkD">
  <h2 id="lkT" style="margin:0 0 4px;font-size:22px">${T[0]}</h2><p class="lead" id="lkD" style="margin:0">${T[1]}</p>
- ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}けた入力ずみ">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
+ ${isPin?`<div class="pinDots" role="img" aria-label="${lk.buf.length}桁入力済み">${[0,1,2,3].map(i=>`<i class="${i<lk.buf.length?'on':''}"></i>`).join('')}</div>`
   :`<p class="q" style="margin:12px 0 6px">${lk.q.a} × ${lk.q.b} ＝ ？</p><div class="lans" aria-live="polite">${lk.buf?esc(lk.buf):'&nbsp;'}</div>`}
  <p class="msg ${lk.bad||w?'bad':'good'}" role="status" style="font-size:16px;margin:6px 0">${w?`3回間違えたため、10分後に再度お試しください（あと${Math.floor(w/60)}分${String(w%60).padStart(2,'0')}秒）`:esc(lk.msg)}</p>
  <div class="pad" style="margin-top:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}"${dis}>${n}</button>`).join('')}<button class="sm" id="lkBack"${dis}>1字消す</button><button data-pk="0"${dis}>0</button>${isPin?'<span></span>':'<button class="sm primary" id="lkOk">決定</button>'}</div>
