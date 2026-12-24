@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>かんじ れんしゅう（ためし）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 漢字なぞり練習（検証用）。見た目は month.html の「学習ノート／黒板」に合わせている。 */
+:root{color-scheme:light dark;
+--paper:light-dark(#fbf7ee,#1d3530);--grid:light-dark(rgb(70 120 190/.13),rgb(255 255 255/.06));
+--ink:light-dark(#1f2a44,#eef0e4);--sub:light-dark(#5b6478,#b8c4b6);--mute:light-dark(#aab0bd,#6d8277);
+--red:light-dark(#d63c2a,#ff9a8b);--ok:light-dark(#2e7d4f,#a3e6b0);--hint:light-dark(#e08a00,#f3d36b);
+--card:light-dark(#ffffff,#264239);--line:light-dark(#ddd5c4,#41605a);--key:light-dark(#ffffff,#2c4a42);
+--ja:light-dark(#c25a24,#ffb68f);--deep:color-mix(in srgb,var(--ja) 72%,#000);
+--box:light-dark(#ffffff,#22403a);--boxline:light-dark(#9cc77a,#7fb08a);--guide:light-dark(#d9d9d9,#4d6a62);
+--pen:light-dark(#1f2a44,#ffffff);
+--hand:"Klee One","Zen Maru Gothic",sans-serif;--round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:500 17px/1.6 var(--round);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:8px 16px;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+select{background:var(--key);border:2px solid var(--line);border-radius:10px;min-height:42px;padding:4px 10px}
+.btn{background:var(--key);border:2px solid var(--line)}
+.primary{background:var(--ja);color:#fff;box-shadow:0 4px 0 var(--deep);transition:transform .06s,box-shadow .06s}
+.primary:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:5px solid var(--ja);background:var(--paper)}
+header h1{margin:0;font:900 22px/1.2 var(--round);flex:1}
+header h1 small{font-size:13px;color:var(--sub);font-weight:700;margin-left:6px}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+h2{font:900 19px/1.3 var(--round);margin:4px 0 10px}
+
+/* 一覧 */
+.grades{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.grades button{background:var(--key);border:2px solid var(--line);min-width:72px}
+.grades button[aria-pressed=true]{background:var(--ja);color:#fff;border-color:var(--ja)}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.set{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.set .t{font-size:14px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between}
+.set .ks{font:600 32px/1.1 var(--hand);letter-spacing:.12em}
+.set .ks span{position:relative}
+.set .ks span.done::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--red)}
+.set.new{border-color:var(--ja)}
+
+/* 練習 */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar .where{flex:1;font-weight:700;color:var(--sub)}
+.prac{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:900px){.prac{grid-template-columns:300px 1fr}}
+.model{display:flex;flex-direction:column;gap:8px;align-items:center}
+.model .big{width:min(240px,62vw);aspect-ratio:1;background:var(--box);border:3px solid var(--boxline);border-radius:6px;position:relative}
+.model .big svg{width:100%;height:100%;display:block}
+.yomi{width:100%;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+.yomi .lb{font-size:13px;font-weight:900;color:#fff;background:var(--ja);border-radius:8px;padding:0 8px;text-align:center}
+.yomi .v{font:600 22px/1.4 var(--hand)}
+.yomi .v .jh{font-size:15px;color:var(--sub)}
+.model .meta{font-size:14px;color:var(--sub)}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:680px}
+@media (max-width:520px){.boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell .lab{font-size:13px;font-weight:700;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+.cell .lab button{min-height:32px;padding:0 10px;font-size:13px;border-radius:10px;background:var(--key);border:2px solid var(--line)}
+.box{position:relative;aspect-ratio:1;background:var(--box);border:3px solid var(--boxline);border-radius:6px;
+ touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.box.active{border-color:var(--ja)}
+.box svg,.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.box canvas{touch-action:none}
+.box .mark{position:absolute;right:4px;top:0;font:600 34px/1 var(--hand);color:var(--red);pointer-events:none}
+.msg{min-height:2.2em;font-weight:700;font-size:19px;margin:8px 0 0}
+.msg.ng{color:var(--red)}.msg.ok{color:var(--ok)}
+.ex{margin-top:6px}
+.ex ul{margin:0;padding-left:1.2em;font:600 22px/2.1 var(--hand)}
+.ex rt{font:500 11px/1 var(--round);color:var(--sub)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:14px}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+/* おうちの人 */
+.parent{margin-top:22px;font-size:15px;line-height:1.75}
+.parent table{border-collapse:collapse;width:100%;font-size:14px}
+.parent th,.parent td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.parent .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+footer{max-width:1100px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--sub);line-height:1.7}
+footer a{color:inherit}
+#selftest{white-space:pre-wrap;font:12px/1.4 monospace;background:var(--card);border:2px dashed var(--red);padding:8px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>かんじ れんしゅう<small>ためしのページ</small></h1>
+  <button class="btn" id="toParent">おうちの人</button>
+</header>
+<main>
+  <pre id="selftest" hidden></pre>
+
+  <!-- 一覧 -->
+  <section id="home">
+    <div class="grades" id="grades"></div>
+    <div id="setsNote" class="msg" hidden></div>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <!-- 練習 -->
+  <section id="prac" hidden>
+    <div class="bar">
+      <button class="btn" id="back">← もどる</button>
+      <span class="where" id="where"></span>
+    </div>
+    <div class="prac">
+      <div class="card model">
+        <div class="big" id="bigModel"></div>
+        <div class="meta" id="meta"></div>
+        <button class="primary" id="anim">かきじゅんを 見る</button>
+        <div class="yomi" id="yomi"></div>
+      </div>
+      <div>
+        <div class="boxes" id="boxes"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="card ex" id="ex"></div>
+        <div class="nav">
+          <button class="btn" id="prev">← まえの字</button>
+          <button class="primary" id="next">つぎの字 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- おうちの人 -->
+  <section class="card parent" id="parent" hidden>
+    <h2>おうちの方へ</h2>
+    <p>このページは漢字の書き取り練習の試作です。お子さんが指やタッチペンで枠の中をなぞると線が引け、1画書くごとに「書き順」「書く向き」「お手本からの外れ具合」を自動で確かめます。</p>
+    <ul>
+      <li>上の2マスは薄いお手本をなぞる枠、下の4マスはお手本なしで書く枠です。</li>
+      <li>書き順や向きが違うときは、その画を消して正しい画を光らせて見せます。お手本なしの枠で2回続けて外れると、次の画だけ薄く表示します。</li>
+      <li>お手本なしの枠では、字の位置や大きさが多少ずれても判定できるように補正しています。</li>
+      <li>「とめ・はね・はらい」や字の整い具合までは判定できません。仕上がりはおうちの方の目で見てあげてください。</li>
+      <li>タッチペンを一度使うと、それ以降は手のひらが画面に触れても線を引かないようにしています。</li>
+      <li>記録はこの端末のブラウザの中だけに残ります（本番の month.html の記録とは別です）。</li>
+    </ul>
+    <div class="row">
+      <label for="strict">判定の厳しさ</label>
+      <select id="strict">
+        <option value="easy">やさしい</option>
+        <option value="normal">ふつう</option>
+        <option value="hard">きびしい</option>
+      </select>
+    </div>
+    <h2>練習の記録</h2>
+    <div id="records"></div>
+    <div class="row"><button class="btn" id="clearRec">記録をすべて消す</button><button class="primary" id="closeParent">閉じる</button></div>
+  </section>
+</main>
+<footer>
+  字形と書き順のデータ：<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（Copyright © 2009/2010/2011 Ulrich Apel、<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 3.0</a>）をもとに作成しています。
+  漢字の学年は文部科学省「学年別漢字配当表」によります。例文はこのページ用に作ったものです。
+</footer>
+
+<script src="kanji/trace-core.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.KanjiCore;
+var DATA = {strokes:{}, words:{}, grades:null};
+var KEY = 'ai-tutor-kanji-trace-test-v1';
+var REC = load();
+var STRICT = {easy:1.35, normal:1, hard:0.75};
+var BASE_T = {trace:10, free:14};
+var BOX_PLAN = ['trace','trace','free','free','free','free'];
+var penSeen = false;
+var cur = {grade:3, set:0, idx:0, chars:[], model:null};
+var boxes = [];
+
+function load(){ try{ var r = JSON.parse(localStorage.getItem(KEY)||'{}'); r.k = r.k||{}; r.strict = r.strict||'normal'; return r; }catch(e){ return {k:{}, strict:'normal'}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(REC)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function ruby(s){ return esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>'); }
+function recOf(c){ return REC.k[c] || (REC.k[c] = {done:0, perfect:0, miss:{off:0,dir:0,order:0,len:0}, last:null}); }
+
+/* ---------- データ読みこみ ---------- */
+function fetchJSON(u){ return fetch(u, {cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }); }
+function loadGrade(g){
+  if (DATA.strokes[g]) return Promise.resolve();
+  return Promise.all([fetchJSON('kanji/g'+g+'-strokes.json'), fetchJSON('kanji/g'+g+'-words.json').catch(function(){ return {kanji:{}}; })])
+    .then(function(a){ DATA.strokes[g] = a[0].kanji; DATA.words[g] = a[1].kanji || {}; });
+}
+
+/* ---------- 一覧 ---------- */
+function renderGrades(){
+  var el = $('grades'); el.innerHTML = '';
+  for (var g = 1; g <= 6; g++) {
+    var has = DATA.grades && DATA.grades[g];
+    var b = document.createElement('button');
+    b.textContent = g + 'ねんせい';
+    b.setAttribute('aria-pressed', g === cur.grade ? 'true' : 'false');
+    b.disabled = !has;
+    if (!has) b.title = 'これから ふやします';
+    b.onclick = (function(g){ return function(){ cur.grade = g; showHome(); }; })(g);
+    el.appendChild(b);
+  }
+}
+function setsOf(g){ var s = DATA.grades[g] || '', out = []; var arr = Array.from(s); for (var i = 0; i < arr.length; i += 5) out.push(arr.slice(i, i+5)); return out; }
+function showHome(){
+  $('prac').hidden = true; $('home').hidden = false;
+  renderGrades();
+  var list = $('sets'); list.innerHTML = '';
+  var sets = setsOf(cur.grade);
+  sets.forEach(function(ks, i){
+    var b = document.createElement('button'); b.className = 'set';
+    var done = ks.filter(function(c){ return REC.k[c] && REC.k[c].done; }).length;
+    if (done && done < ks.length) b.classList.add('new');
+    b.innerHTML = '<span class="t"><span>セット'+(i+1)+'</span><span>'+done+' / '+ks.length+'</span></span><span class="ks">'+
+      ks.map(function(c){ return '<span class="'+(REC.k[c]&&REC.k[c].done?'done':'')+'">'+esc(c)+'</span>'; }).join('')+'</span>';
+    b.onclick = function(){ openSet(i, 0); };
+    list.appendChild(b);
+  });
+}
+
+/* ---------- 練習画面 ---------- */
+function openSet(si, idx){
+  cur.set = si; cur.chars = setsOf(cur.grade)[si]; cur.idx = idx;
+  $('home').hidden = true; $('prac').hidden = false;
+  showKanji();
+  window.scrollTo(0,0);
+}
+function svgEl(tag, attrs){ var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in attrs) { var v = String(attrs[k]); if (v.indexOf('var(') === 0) e.style.setProperty(k, v); else e.setAttribute(k, v); } return e; }
+function crossLines(svg){
+  var g = svgEl('g', {stroke:'var(--boxline)', 'stroke-width':'0.8', 'stroke-dasharray':'2.5 2.5', fill:'none'});
+  g.appendChild(svgEl('line', {x1:54.5, y1:0, x2:54.5, y2:109}));
+  g.appendChild(svgEl('line', {x1:0, y1:54.5, x2:109, y2:54.5}));
+  svg.appendChild(g);
+}
+function showKanji(){
+  var c = cur.chars[cur.idx], entry = DATA.strokes[cur.grade][c], w = DATA.words[cur.grade][c];
+  cur.model = C.prepareKanji(entry);
+  $('where').textContent = 'セット' + (cur.set+1) + '　' + (cur.idx+1) + ' / ' + cur.chars.length;
+  $('meta').textContent = cur.model.length + 'かく';
+  // お手本（書き順の番号つき）
+  var big = $('bigModel'); big.innerHTML = '';
+  var svg = svgEl('svg', {viewBox:'0 0 109 109'}); crossLines(svg);
+  var g = svgEl('g', {fill:'none', stroke:'var(--ink)', 'stroke-width':'4', 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+  cur.model.forEach(function(s){ g.appendChild(svgEl('path', {d:s.d, pathLength:'1'})); });
+  svg.appendChild(g);
+  var gn = svgEl('g', {fill:'var(--red)', 'font-size':'7.5', 'font-family':'sans-serif', 'font-weight':'700'});
+  cur.model.forEach(function(s, i){ var t = svgEl('text', {x:s.num[0], y:s.num[1]}); t.textContent = i+1; gn.appendChild(t); });
+  svg.appendChild(gn);
+  big.appendChild(svg);
+  // 読み
+  var y = $('yomi');
+  if (w) {
+    var on = (w.on||[]).join('・') || '—';
+    var kun = (w.kun||[]).map(esc).join('・');
+    if (w.jh && w.jh.length) kun += (kun?'・':'') + '<span class="jh">' + w.jh.map(esc).join('・') + '（中学で習う）</span>';
+    y.innerHTML = '<span class="lb">おん</span><span class="v">'+esc(on)+'</span><span class="lb">くん</span><span class="v">'+(kun||'—')+'</span>';
+    $('ex').innerHTML = '<h2>ことばの れい</h2><ul>' + (w.ex||[]).map(function(s){ return '<li>'+ruby(s)+'</li>'; }).join('') + '</ul>';
+    $('ex').hidden = false;
+  } else {
+    y.innerHTML = '<span class="lb">よみ</span><span class="v" style="font-size:15px">これから 入れます</span>';
+    $('ex').hidden = true;
+  }
+  // マス
+  var wrap = $('boxes'); wrap.innerHTML = ''; boxes = [];
+  BOX_PLAN.forEach(function(kind, i){ boxes.push(makeBox(wrap, kind, i)); });
+  setMsg(boxes[0].kind === 'trace' ? 'うすい字を なぞって みよう。赤い点から かきはじめるよ。' : '', '');
+  $('prev').disabled = cur.idx === 0;
+  $('next').textContent = cur.idx === cur.chars.length - 1 ? 'セットを おわる' : 'つぎの字 →';
+  $('next').classList.remove('pulse');
+  requestAnimationFrame(function(){ boxes.forEach(sizeBox); });
+}
+
+function makeBox(wrap, kind, i){
+  var cell = document.createElement('div'); cell.className = 'cell';
+  var lab = document.createElement('div'); lab.className = 'lab';
+  lab.innerHTML = '<span>' + (kind === 'trace' ? 'なぞる' : 'じぶんで') + '</span>';
+  var clr = document.createElement('button'); clr.textContent = 'けす'; lab.appendChild(clr);
+  var box = document.createElement('div'); box.className = 'box';
+  var svg = svgEl('svg', {viewBox:'0 0 109 109'}); crossLines(svg);
+  var guide = svgEl('g', {fill:'none', stroke:'var(--guide)', 'stroke-width':'7', 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+  var hintG = svgEl('g', {fill:'none', stroke:'var(--hint)', 'stroke-width':'6', 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+  var startG = svgEl('g', {});
+  svg.appendChild(guide); svg.appendChild(hintG); svg.appendChild(startG);
+  if (kind === 'trace') cur.model.forEach(function(s){ guide.appendChild(svgEl('path', {d:s.d})); });
+  var cv = document.createElement('canvas');
+  var mark = document.createElement('div'); mark.className = 'mark';
+  box.appendChild(svg); box.appendChild(cv); box.appendChild(mark);
+  cell.appendChild(lab); cell.appendChild(box); wrap.appendChild(cell);
+  var B = {i:i, kind:kind, el:box, cv:cv, ctx:cv.getContext('2d'), hintG:hintG, startG:startG, mark:mark,
+    strokes:[], pairs:[], next:0, misses:0, missRun:0, done:false, live:null, pid:null, size:0, hintTimer:null};
+  clr.onclick = function(){ resetBox(B); };
+  attachPointer(B);
+  if (window.ResizeObserver) new ResizeObserver(function(){ sizeBox(B); }).observe(box);
+  showStart(B);
+  return B;
+}
+function resetBox(B){
+  B.strokes = []; B.pairs = []; B.next = 0; B.misses = 0; B.missRun = 0; B.done = false; B.live = null;
+  B.mark.textContent = ''; B.hintG.innerHTML = ''; clearTimeout(B.hintTimer);
+  redraw(B); showStart(B);
+}
+function sizeBox(B){
+  var r = B.el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!r.width) return;
+  B.size = r.width;
+  B.cv.width = Math.round(r.width * dpr); B.cv.height = Math.round(r.height * dpr);
+  B.ctx.setTransform(B.cv.width / 109, 0, 0, B.cv.height / 109, 0, 0);
+  redraw(B);
+}
+function strokePath(ctx, pts){
+  if (!pts.length) return;
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  if (pts.length === 1) { ctx.lineTo(pts[0][0] + 0.01, pts[0][1]); }
+  for (var i = 1; i < pts.length - 1; i++) {
+    var mx = (pts[i][0] + pts[i+1][0]) / 2, my = (pts[i][1] + pts[i+1][1]) / 2;
+    ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+  }
+  if (pts.length > 1) ctx.lineTo(pts[pts.length-1][0], pts[pts.length-1][1]);
+  ctx.stroke();
+}
+function inkStyle(ctx, color){ ctx.lineWidth = 5.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color; }
+var probe = null;
+function cssVar(n){ if (!probe) { probe = document.createElement('span'); probe.hidden = true; document.body.appendChild(probe); } probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color || '#1f2a44'; }
+function redraw(B, extra){
+  var ctx = B.ctx; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,B.cv.width,B.cv.height); ctx.restore();
+  inkStyle(ctx, cssVar('--pen'));
+  B.strokes.forEach(function(p){ strokePath(ctx, p); });
+  if (extra) { inkStyle(ctx, extra.color); strokePath(ctx, extra.pts); }
+}
+/* なぞるマスでは、次の画の書きはじめに赤い点と番号を出す */
+function showStart(B){
+  B.startG.innerHTML = '';
+  if (B.done || B.kind !== 'trace') return;
+  var s = cur.model[B.next]; if (!s) return;
+  var p = s.raw[0];
+  B.startG.appendChild(svgEl('circle', {cx:p[0], cy:p[1], r:'3.2', fill:'var(--red)'}));
+}
+function flashHint(B, k, stay){
+  clearTimeout(B.hintTimer); B.hintG.innerHTML = '';
+  var s = cur.model[k]; if (!s) return;
+  var p = svgEl('path', {d:s.d, pathLength:'1', 'stroke-dasharray':'1', 'stroke-dashoffset':'1'});
+  if (stay) p.setAttribute('stroke-opacity', '.45');
+  B.hintG.appendChild(p);
+  var a = p.animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:650, iterations:stay?1:2, fill:'forwards', easing:'ease-in-out'});
+  if (!stay) B.hintTimer = setTimeout(function(){ B.hintG.innerHTML = ''; }, 1500);
+}
+
+/* ---------- ゆびとペンで書く ---------- */
+function attachPointer(B){
+  var cv = B.cv;
+  function pt(e){ var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109]; }
+  cv.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'pen') penSeen = true;
+    if (penSeen && e.pointerType === 'touch') return;          // 手のひらを無視
+    if (e.button && e.button !== 0) return;
+    if (B.live || B.done) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch(err) {}
+    boxes.forEach(function(o){ o.el.classList.toggle('active', o === B); });
+    B.pid = e.pointerId; B.live = [pt(e)];
+    redraw(B, {color:cssVar('--pen'), pts:B.live});
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!B.live || e.pointerId !== B.pid) return;
+    e.preventDefault();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+    evs.forEach(function(ev){ B.live.push(pt(ev)); });
+    redraw(B, {color:cssVar('--pen'), pts:B.live});
+  });
+  function end(e){
+    if (!B.live || e.pointerId !== B.pid) return;
+    var pts = B.live; B.live = null; B.pid = null;
+    finishStroke(B, pts);
+  }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive:false});
+}
+
+var WHY = {
+  off:'せんが お手本から はなれているよ。もういちど。',
+  dir:'かく むきが はんたいだよ。光った むきに かいてね。',
+  order:'かきじゅんが ちがうよ。つぎは {n}かくめ。光った せんを かいてね。',
+  len:'せんの ながさが ちがうよ。光った せんを見て もういちど。'
+};
+function finishStroke(B, pts){
+  if (C.polyLen(pts) < 1.2 && cur.model[B.next].len > 6) { redraw(B); return; } // さわっただけ
+  var mult = STRICT[REC.strict] || 1;
+  var free = B.kind === 'free';
+  var r = C.judgeStroke(pts, {model:cur.model, next:B.next, T:BASE_T[B.kind] * mult, free:free, fit: free ? C.computeFit(B.pairs) : null});
+  var rec = recOf(cur.chars[cur.idx]);
+  if (r.ok) {
+    B.strokes.push(pts); B.pairs.push({u:C.resample(pts), m:cur.model[B.next].pts});
+    B.next++; B.missRun = 0; B.hintG.innerHTML = '';
+    redraw(B); showStart(B);
+    if (B.next >= cur.model.length) boxDone(B, rec);
+    else setMsg('', '');
+  } else {
+    B.misses++; B.missRun++; rec.miss[r.why] = (rec.miss[r.why]||0) + 1; save();
+    redraw(B, {color:cssVar('--red'), pts:pts});
+    setTimeout(function(){ if (!B.live) redraw(B); }, 550);
+    setMsg(WHY[r.why].replace('{n}', B.next + 1), 'ng');
+    flashHint(B, B.next, free && B.missRun >= 2);
+  }
+}
+function boxDone(B, rec){
+  B.done = true; B.startG.innerHTML = '';
+  B.mark.textContent = B.misses === 0 ? '◎' : '○';
+  rec.done++; if (B.misses === 0) rec.perfect++; rec.last = new Date().toISOString(); save();
+  var all = boxes.every(function(o){ return o.done; });
+  if (all) { setMsg('ぜんぶ かけたね！ よく がんばったね。', 'ok'); $('next').classList.add('pulse'); }
+  else setMsg(B.misses === 0 ? 'できた！ ◎' : 'できた！ ○', 'ok');
+}
+function setMsg(t, cls){ var m = $('msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+/* 書き順のアニメーション */
+function playOrder(){
+  var paths = $('bigModel').querySelectorAll('path');
+  var nums = $('bigModel').querySelectorAll('text');
+  paths.forEach(function(p){ p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; });
+  nums.forEach(function(t){ t.style.opacity = '0'; });
+  var i = 0;
+  (function step(){
+    if (i >= paths.length) return;
+    nums[i].style.opacity = '1';
+    var a = paths[i].animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:520, fill:'forwards', easing:'ease-in-out'});
+    var p = paths[i]; a.onfinish = function(){ p.style.strokeDashoffset = '0'; i++; setTimeout(step, 160); };
+  })();
+}
+
+/* ---------- おうちの人 ---------- */
+function showParent(){
+  $('parent').hidden = false; $('strict').value = REC.strict;
+  var rows = Object.keys(REC.k).filter(function(c){ return REC.k[c].done || REC.k[c].last; });
+  var miss = function(m){ return (m.order||0) + '／' + (m.dir||0) + '／' + ((m.off||0) + (m.len||0)); };
+  $('records').innerHTML = rows.length ? '<table><thead><tr><th>漢字</th><th>書けた枠</th><th>一度も外れず</th><th>書き順／向き／外れ</th><th>最終練習日</th></tr></thead><tbody>' +
+    rows.map(function(c){ var r = REC.k[c]; return '<tr><td style="font:600 22px var(--hand)">'+esc(c)+'</td><td>'+r.done+'</td><td>'+r.perfect+'</td><td>'+miss(r.miss)+'</td><td>'+(r.last?new Date(r.last).toLocaleDateString('ja-JP'):'—')+'</td></tr>'; }).join('') + '</tbody></table>'
+    : '<p>まだ記録はありません。</p>';
+  $('parent').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- ボタン ---------- */
+$('back').onclick = showHome;
+$('prev').onclick = function(){ if (cur.idx > 0) { cur.idx--; showKanji(); } };
+$('next').onclick = function(){ if (cur.idx < cur.chars.length - 1) { cur.idx++; showKanji(); window.scrollTo(0,0); } else showHome(); };
+$('anim').onclick = playOrder;
+$('toParent').onclick = showParent;
+$('closeParent').onclick = function(){ $('parent').hidden = true; };
+$('strict').onchange = function(){ REC.strict = this.value; save(); };
+$('clearRec').onclick = function(){ if (confirm('練習の記録をすべて消しますか？')) { REC.k = {}; save(); showParent(); if (!$('home').hidden) showHome(); } };
+window.addEventListener('resize', function(){ boxes.forEach(sizeBox); });
+
+/* ---------- はじめ ---------- */
+fetchJSON('kanji/grades.json').then(function(g){ DATA.grades = g; return loadGrade(3); }).then(function(){
+  var p = new URLSearchParams(location.search);
+  if (p.get('selftest') === '1') return selfTest();
+  showHome();
+}).catch(function(e){ $('setsNote').hidden = false; $('setsNote').textContent = 'データを よみこめませんでした（' + e.message + '）'; });
+
+/* ---------- 自己テスト（?selftest=1）：本物のブラウザで、お手本の線どおりに指の動きを送って判定を確かめる ---------- */
+function selfTest(){
+  var out = $('selftest'); out.hidden = false; var log = []; var keep = JSON.stringify(REC);
+  function send(B, pts, type){
+    var r = B.cv.getBoundingClientRect(), id = 50 + Math.floor(Math.random()*1000);
+    function ev(name, p){ return new PointerEvent(name, {bubbles:true, cancelable:true, pointerId:id, pointerType:type||'touch', isPrimary:true, clientX:r.left + p[0]/109*r.width, clientY:r.top + p[1]/109*r.height, button:0, buttons:name==='pointerup'?0:1}); }
+    B.cv.dispatchEvent(ev('pointerdown', pts[0]));
+    for (var i = 1; i < pts.length; i++) B.cv.dispatchEvent(ev('pointermove', pts[i]));
+    B.cv.dispatchEvent(ev('pointerup', pts[pts.length-1]));
+  }
+  openSet(0, 0);
+  return new Promise(function(res){ setTimeout(res, 300); }).then(function(){
+    var m = cur.model;
+    // 1) なぞるマスに正しい順で書く
+    m.forEach(function(s){ send(boxes[0], s.raw.map(function(p){ return [p[0]+0.8, p[1]-0.6]; })); });
+    log.push('なぞる枠 正しい順: ' + (boxes[0].done ? 'OK ' + boxes[0].mark.textContent : 'NG next=' + boxes[0].next));
+    // 2) 自分で書く枠：少し小さく右下にずらして書く
+    m.forEach(function(s){ send(boxes[2], s.raw.map(function(p){ return [(p[0]-54.5)*0.88+54.5+6, (p[1]-54.5)*0.88+54.5+5]; })); });
+    log.push('自分で書く枠 ずらして小さく: ' + (boxes[2].done ? 'OK ' + boxes[2].mark.textContent : 'NG next=' + boxes[2].next));
+    // 3) 書き順ちがい（2画目を先に）
+    send(boxes[3], m[1].raw);
+    log.push('書き順ちがい: ' + $('msg').textContent + ' / 受けつけた画=' + boxes[3].next);
+    // 4) 向きが反対
+    send(boxes[4], m[0].raw.slice().reverse());
+    log.push('向きが反対: ' + $('msg').textContent + ' / 受けつけた画=' + boxes[4].next);
+    // 5) はずれた線
+    send(boxes[1], [[5,100],[20,95],[35,100]]);
+    log.push('外れた線: ' + $('msg').textContent + ' / 受けつけた画=' + boxes[1].next);
+    // 6) ペンを使った後の手のひら（touch）は無視
+    send(boxes[5], m[0].raw, 'pen'); var before = boxes[5].next; send(boxes[5], m[1].raw, 'touch');
+    log.push('ペンの後の手のひら: ペン=' + before + '画 / 手のひら後=' + boxes[5].next + '画');
+    out.textContent = 'じこテスト（' + cur.chars[cur.idx] + '）\n' + log.join('\n');
+    REC = JSON.parse(keep); save(); penSeen = false;
+  });
+}
+})();
+</script>
+</body>
+</html>
