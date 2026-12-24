@@ -631,6 +631,7 @@ function selfTest(){
     log.push('書き出し: ' + JSON.stringify(ex.card_states[0]).slice(0, 220));
     out.textContent = 'じこテスト（' + c0 + '）\n' + log.join('\n');
     REC = JSON.parse(keep); save(); penSeen = false; showHome();
+    if (new URLSearchParams(location.search).get('view') === 'review') openReview([c0]); // 復習画面の見た目を確かめる用（記録は書かない）
   });
 }
 })();
