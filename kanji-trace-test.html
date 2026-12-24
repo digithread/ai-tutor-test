@@ -244,7 +244,7 @@ function showKanji(){
   var big = $('bigModel'); big.innerHTML = '';
   var svg = svgEl('svg', {viewBox:'0 0 109 109'}); crossLines(svg);
   var g = svgEl('g', {fill:'none', stroke:'var(--ink)', 'stroke-width':'4', 'stroke-linecap':'round', 'stroke-linejoin':'round'});
-  cur.model.forEach(function(s){ g.appendChild(svgEl('path', {d:s.d, pathLength:'1'})); });
+  cur.model.forEach(function(s){ g.appendChild(svgEl('path', {d:s.d})); });
   svg.appendChild(g);
   var gn = svgEl('g', {fill:'var(--red)', 'font-size':'7.5', 'font-family':'sans-serif', 'font-weight':'700'});
   cur.model.forEach(function(s, i){ var t = svgEl('text', {x:s.num[0], y:s.num[1]}); t.textContent = i+1; gn.appendChild(t); });
@@ -341,10 +341,12 @@ function showStart(B){
 function flashHint(B, k, stay){
   clearTimeout(B.hintTimer); B.hintG.innerHTML = '';
   var s = cur.model[k]; if (!s) return;
-  var p = svgEl('path', {d:s.d, pathLength:'1', 'stroke-dasharray':'1', 'stroke-dashoffset':'1'});
+  var p = svgEl('path', {d:s.d});
   if (stay) p.setAttribute('stroke-opacity', '.45');
   B.hintG.appendChild(p);
-  var a = p.animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:650, iterations:stay?1:2, fill:'forwards', easing:'ease-in-out'});
+  var L = p.getTotalLength() + 1;
+  p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  p.animate([{strokeDashoffset:L},{strokeDashoffset:0}], {duration:650, iterations:stay?1:2, fill:'forwards', easing:'ease-in-out'});
   if (!stay) B.hintTimer = setTimeout(function(){ B.hintG.innerHTML = ''; }, 1500);
 }
 
@@ -420,13 +422,13 @@ function setMsg(t, cls){ var m = $('msg'); m.textContent = t; m.className = 'msg
 function playOrder(){
   var paths = $('bigModel').querySelectorAll('path');
   var nums = $('bigModel').querySelectorAll('text');
-  paths.forEach(function(p){ p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; });
+  paths.forEach(function(p){ var L = p.getTotalLength() + 1; p._L = L; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
   nums.forEach(function(t){ t.style.opacity = '0'; });
   var i = 0;
   (function step(){
     if (i >= paths.length) return;
     nums[i].style.opacity = '1';
-    var a = paths[i].animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:520, fill:'forwards', easing:'ease-in-out'});
+    var a = paths[i].animate([{strokeDashoffset:paths[i]._L},{strokeDashoffset:0}], {duration:520, fill:'forwards', easing:'ease-in-out'});
     var p = paths[i]; a.onfinish = function(){ p.style.strokeDashoffset = '0'; i++; setTimeout(step, 160); };
   })();
 }
