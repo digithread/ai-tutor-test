@@ -52,7 +52,7 @@ h2{font:900 19px/1.3 var(--round);margin:4px 0 10px}
 .bar .where{flex:1;font-weight:700;color:var(--sub)}
 .prac{display:grid;gap:14px;grid-template-columns:1fr}
 @media (min-width:900px){.prac{grid-template-columns:300px 1fr}}
-@media (min-width:560px) and (max-width:899px){.model{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:20px}.model .big{width:190px}.model .yomi{width:auto;flex:1 1 200px}}
+@media (min-width:560px) and (max-width:899px){.prac .model{display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto auto 1fr;align-items:start;justify-items:start;gap:8px 22px}.prac .model .big{grid-row:1/4;width:190px}}
 .model{display:flex;flex-direction:column;gap:8px;align-items:center}
 .model .big{width:min(240px,62vw);aspect-ratio:1;background:var(--box);border:3px solid var(--boxline);border-radius:6px;position:relative}
 .model .big svg{width:100%;height:100%;display:block}
@@ -103,7 +103,7 @@ footer a{color:inherit}
   <section id="home">
     <div class="grades" id="grades"></div>
     <div id="setsNote" class="msg" hidden></div>
-    <div class="sets" id="sets"></div>
+    <div class="sets" id="sets"><p class="msg">よみこみちゅう…</p></div>
   </section>
 
   <!-- 練習 -->
