@@ -52,6 +52,7 @@ h2{font:900 19px/1.3 var(--round);margin:4px 0 10px}
 .bar .where{flex:1;font-weight:700;color:var(--sub)}
 .prac{display:grid;gap:14px;grid-template-columns:1fr}
 @media (min-width:900px){.prac{grid-template-columns:300px 1fr}}
+@media (min-width:560px) and (max-width:899px){.model{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:20px}.model .big{width:190px}.model .yomi{width:auto;flex:1 1 200px}}
 .model{display:flex;flex-direction:column;gap:8px;align-items:center}
 .model .big{width:min(240px,62vw);aspect-ratio:1;background:var(--box);border:3px solid var(--boxline);border-radius:6px;position:relative}
 .model .big svg{width:100%;height:100%;display:block}
