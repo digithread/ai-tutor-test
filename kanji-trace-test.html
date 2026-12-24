@@ -602,6 +602,7 @@ function selfTest(){
     send(boxes[5], m[0].raw, 'pen'); var before = boxes[5].next; send(boxes[5], m[1].raw, 'touch');
     log.push('ペンの後の手のひら: ペン=' + before + '画 / 手のひら後=' + boxes[5].next + '画');
     // 7) 忘却曲線：じぶんで枠の結果で次の日が決まる
+    penSeen = false;
     var c0 = cur.chars[cur.idx], s0 = REC.cards[c0];
     log.push('復習の予定（練習のあと）: ' + (s0 ? '段階' + s0.stage + ' 次は ' + s0.due + '（今日 ' + today() + '）' : 'なし'));
     // 8) 3日後にすると、きょうの復習に出る → 正しく書くと段階が上がる
