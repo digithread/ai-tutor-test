@@ -81,6 +81,15 @@ h2{font:900 19px/1.3 var(--round);margin:4px 0 10px}
 .pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 
+/* ふくしゅう */
+.rev{margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:var(--ja)}
+.rev .t{flex:1 1 260px}
+.rev .t b{font:900 20px/1.4 var(--round)}
+.rev .ks{font:600 30px/1.2 var(--hand);letter-spacing:.1em}
+.boxes.one{grid-template-columns:minmax(0,340px)}
+.big .q{position:absolute;inset:0;display:grid;place-items:center;font:900 90px/1 var(--round);color:var(--mute)}
+.blank{display:inline-block;min-width:1em;border-bottom:3px solid var(--ja);color:transparent}
+.parent .st-weak{color:var(--red);font-weight:700}.parent .st-done{color:var(--ok);font-weight:700}
 /* おうちの人 */
 .parent{margin-top:22px;font-size:15px;line-height:1.75}
 .parent table{border-collapse:collapse;width:100%;font-size:14px}
@@ -101,6 +110,7 @@ footer a{color:inherit}
 
   <!-- 一覧 -->
   <section id="home">
+    <div class="card rev" id="revCard" hidden></div>
     <div class="grades" id="grades"></div>
     <div id="setsNote" class="msg" hidden></div>
     <div class="sets" id="sets"><p class="msg">よみこみちゅう…</p></div>
@@ -125,6 +135,7 @@ footer a{color:inherit}
         <div class="card ex" id="ex"></div>
         <div class="nav">
           <button class="btn" id="prev">← まえの字</button>
+          <button class="btn" id="reveal" hidden>こたえを 見る</button>
           <button class="primary" id="next">つぎの字 →</button>
         </div>
       </div>
@@ -151,8 +162,20 @@ footer a{color:inherit}
         <option value="hard">きびしい</option>
       </select>
     </div>
+    <h2>復習（忘却曲線）</h2>
+    <p>「じぶんで」の枠を、その日初めて書いたときの結果で次に出す日を決めます。間隔は 1日・3日・7日・14日・30日 の5段階で、本番の month.html の復習と同じ決まりです。</p>
+    <ul>
+      <li>一度も外れずに書けた（○）… 初めての字は3日後、復習なら次の段階へ進みます。</li>
+      <li>少し間違えた（△）… 初めての字は1日後、復習なら同じ間隔でもう一度。</li>
+      <li>書けなかった（×：同じ画で3回外れた、または「こたえを見る」を押した）… 1日後に戻します。</li>
+      <li>7日後の復習まで進むと「習得済み」です。復習は1日10字までで、苦手な字から出します。</li>
+      <li>復習の画面では字を隠し、読みと例文（字の所が空欄）だけを見せて書かせます。読みと例文がまだない字は、3秒見せてから隠します。</li>
+    </ul>
     <h2>練習の記録</h2>
     <div id="records"></div>
+    <div class="row"><button class="btn" id="exportRec">記録をファイルに保存（JSON）</button></div>
+    <div class="row"><label for="dayOff">試すための道具：今日の日付をずらす</label>
+      <select id="dayOff"><option value="0">ずらさない</option><option value="1">＋1日</option><option value="3">＋3日</option><option value="7">＋7日</option><option value="14">＋14日</option><option value="30">＋30日</option></select></div>
     <div class="row"><button class="btn" id="clearRec">記録をすべて消す</button><button class="primary" id="closeParent">閉じる</button></div>
   </section>
 </main>
@@ -162,6 +185,7 @@ footer a{color:inherit}
 </footer>
 
 <script src="kanji/trace-core.js"></script>
+<script src="kanji/review-core.js"></script>
 <script>
 (function(){
 'use strict';
@@ -173,14 +197,20 @@ var STRICT = {easy:1.35, normal:1, hard:0.75};
 var BASE_T = {trace:10, free:14};
 var BOX_PLAN = ['trace','trace','free','free','free','free'];
 var penSeen = false;
-var cur = {grade:3, set:0, idx:0, chars:[], model:null};
+var RV = window.KanjiReview;
+var cur = {grade:3, set:0, idx:0, chars:[], model:null, mode:'set'};
 var boxes = [];
 
-function load(){ try{ var r = JSON.parse(localStorage.getItem(KEY)||'{}'); r.k = r.k||{}; r.strict = r.strict||'normal'; return r; }catch(e){ return {k:{}, strict:'normal'}; } }
+function load(){ var r; try{ r = JSON.parse(localStorage.getItem(KEY)||'{}') || {}; }catch(e){ r = {}; } r.k = r.k||{}; r.strict = r.strict||'normal'; r.cards = r.cards||{}; r.log = r.log||[]; r.dayOff = r.dayOff||0; return r; }
+function today(){ return RV.addDays(RV.ymd(new Date()), REC.dayOff||0); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(REC)); }catch(e){} }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function ruby(s){ return esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>'); }
+/* 復習では、その字を□にして読みだけ見せる */
+function blankRuby(s, c){ var B = '<span class="blank">　</span>'; return esc(s).split(/(\{[^}]+\})/).map(function(part){ var m = part.match(/^\{([^|}]+)\|([^}]+)\}$/); if (m) return '<ruby>'+m[1].split(c).join(B)+'<rt>'+m[2]+'</rt></ruby>'; return part.split(c).join(B); }).join(''); }
+function allChars(){ var out = []; Object.keys(DATA.strokes).forEach(function(g){ out = out.concat(Array.from(DATA.grades[g]||'')); }); return out; }
+function gradeOf(c){ for (var g in DATA.strokes) if (DATA.strokes[g][c]) return g; return null; }
 function recOf(c){ return REC.k[c] || (REC.k[c] = {done:0, perfect:0, miss:{off:0,dir:0,order:0,len:0}, last:null}); }
 
 /* ---------- データ読みこみ ---------- */
@@ -207,8 +237,8 @@ function renderGrades(){
 }
 function setsOf(g){ var s = DATA.grades[g] || '', out = []; var arr = Array.from(s); for (var i = 0; i < arr.length; i += 5) out.push(arr.slice(i, i+5)); return out; }
 function showHome(){
-  $('prac').hidden = true; $('home').hidden = false;
-  renderGrades();
+  $('prac').hidden = true; $('home').hidden = false; cur.mode = 'set';
+  renderGrades(); renderReview();
   var list = $('sets'); list.innerHTML = '';
   var sets = setsOf(cur.grade);
   sets.forEach(function(ks, i){
@@ -220,6 +250,25 @@ function showHome(){
     b.onclick = function(){ openSet(i, 0); };
     list.appendChild(b);
   });
+}
+
+function md(s){ return s ? Number(s.slice(5,7)) + '月' + Number(s.slice(8)) + '日' : '—'; }
+function renderReview(){
+  var el = $('revCard'), d = RV.dueList(REC.cards, today(), allChars());
+  if (!Object.keys(REC.cards).length) { el.hidden = true; return; }
+  el.hidden = false;
+  if (d.list.length) {
+    el.innerHTML = '<div class="t"><b>きょうの ふくしゅう '+d.list.length+'字</b>'+(d.total>d.list.length?'（のこりは あした）':'')+'<div class="ks">'+d.list.map(esc).join('')+'</div></div>';
+    var b = document.createElement('button'); b.className = 'primary'; b.id = 'startRev'; b.textContent = 'ふくしゅうする'; b.onclick = function(){ openReview(d.list); }; el.appendChild(b);
+  } else {
+    var nd = RV.nextDue(REC.cards, today());
+    el.innerHTML = '<div class="t"><b>きょうの ふくしゅうは おわり！</b>'+(nd?'<div>つぎは '+md(nd)+' だよ。</div>':'')+'</div>';
+  }
+}
+function openReview(list){
+  cur.mode = 'review'; cur.chars = list.slice(); cur.idx = 0;
+  $('home').hidden = true; $('prac').hidden = false;
+  showKanji(); window.scrollTo(0,0);
 }
 
 /* ---------- 練習画面 ---------- */
@@ -237,9 +286,10 @@ function crossLines(svg){
   svg.appendChild(g);
 }
 function showKanji(){
-  var c = cur.chars[cur.idx], entry = DATA.strokes[cur.grade][c], w = DATA.words[cur.grade][c];
+  var c = cur.chars[cur.idx], g0 = gradeOf(c) || cur.grade, entry = DATA.strokes[g0][c], w = DATA.words[g0][c];
+  var review = cur.mode === 'review';
   cur.model = C.prepareKanji(entry);
-  $('where').textContent = 'セット' + (cur.set+1) + '　' + (cur.idx+1) + ' / ' + cur.chars.length;
+  $('where').textContent = (review ? 'ふくしゅう' : 'セット' + (cur.set+1)) + '　' + (cur.idx+1) + ' / ' + cur.chars.length;
   $('meta').textContent = cur.model.length + 'かく';
   // お手本（書き順の番号つき）
   var big = $('bigModel'); big.innerHTML = '';
@@ -251,6 +301,8 @@ function showKanji(){
   cur.model.forEach(function(s, i){ var t = svgEl('text', {x:s.num[0], y:s.num[1]}); t.textContent = i+1; gn.appendChild(t); });
   svg.appendChild(gn);
   big.appendChild(svg);
+  if (review) { svg.style.visibility = 'hidden'; var q = document.createElement('div'); q.className = 'q'; q.textContent = '？'; big.appendChild(q); }
+  $('anim').hidden = review;
   // 読み
   var y = $('yomi');
   if (w) {
@@ -258,18 +310,24 @@ function showKanji(){
     var kun = (w.kun||[]).map(esc).join('・');
     if (w.jh && w.jh.length) kun += (kun?'・':'') + '<span class="jh">' + w.jh.map(esc).join('・') + '（中学で習う）</span>';
     y.innerHTML = '<span class="lb">おん</span><span class="v">'+esc(on)+'</span><span class="lb">くん</span><span class="v">'+(kun||'—')+'</span>';
-    $('ex').innerHTML = '<h2>ことばの れい</h2><ul>' + (w.ex||[]).map(function(s){ return '<li>'+ruby(s)+'</li>'; }).join('') + '</ul>';
+    $('ex').innerHTML = (review ? '<h2>□に 入る 字を かこう</h2><ul>' + (w.ex||[]).map(function(s){ return '<li>'+blankRuby(s, c)+'</li>'; }).join('') : '<h2>ことばの れい</h2><ul>' + (w.ex||[]).map(function(s){ return '<li>'+ruby(s)+'</li>'; }).join('')) + '</ul>';
     $('ex').hidden = false;
   } else {
     y.innerHTML = '<span class="lb">よみ</span><span class="v" style="font-size:15px">これから 入れます</span>';
     $('ex').hidden = true;
+    if (review) { // 読みがまだない字は、3びょう見せてから かくす
+      svg.style.visibility = 'visible'; big.querySelector('.q').hidden = true;
+      setTimeout(function(){ if (cur.mode === 'review' && cur.chars[cur.idx] === c && boxes[0] && !boxes[0].done && !boxes[0].revealed) { svg.style.visibility = 'hidden'; big.querySelector('.q').hidden = false; } }, 3000);
+    }
   }
   // マス
   var wrap = $('boxes'); wrap.innerHTML = ''; boxes = [];
-  BOX_PLAN.forEach(function(kind, i){ boxes.push(makeBox(wrap, kind, i)); });
-  setMsg(boxes[0].kind === 'trace' ? 'うすい字を なぞって みよう。赤い点から かきはじめるよ。' : '', '');
-  $('prev').disabled = cur.idx === 0;
-  $('next').textContent = cur.idx === cur.chars.length - 1 ? 'セットを おわる' : 'つぎの字 →';
+  wrap.classList.toggle('one', review);
+  (review ? ['free'] : BOX_PLAN).forEach(function(kind, i){ boxes.push(makeBox(wrap, kind, i)); });
+  setMsg(review ? (w ? 'よみを見て、お手本なしで かいてみよう。' : 'いま見た字を、お手本なしで かいてみよう。') : 'うすい字を なぞって みよう。赤い点から かきはじめるよ。', '');
+  $('prev').disabled = cur.idx === 0; $('prev').hidden = review;
+  $('reveal').hidden = !review; $('reveal').disabled = false;
+  $('next').textContent = cur.idx === cur.chars.length - 1 ? (review ? 'ふくしゅうを おわる' : 'セットを おわる') : (review ? 'つぎへ →' : 'つぎの字 →');
   $('next').classList.remove('pulse');
   requestAnimationFrame(function(){ boxes.forEach(sizeBox); });
 }
@@ -290,8 +348,8 @@ function makeBox(wrap, kind, i){
   var mark = document.createElement('div'); mark.className = 'mark';
   box.appendChild(svg); box.appendChild(cv); box.appendChild(mark);
   cell.appendChild(lab); cell.appendChild(box); wrap.appendChild(cell);
-  var B = {i:i, kind:kind, el:box, cv:cv, ctx:cv.getContext('2d'), hintG:hintG, startG:startG, mark:mark,
-    strokes:[], pairs:[], next:0, misses:0, missRun:0, done:false, live:null, pid:null, size:0, hintTimer:null};
+  var B = {guide:guide, i:i, kind:kind, el:box, cv:cv, ctx:cv.getContext('2d'), hintG:hintG, startG:startG, mark:mark,
+    strokes:[], pairs:[], next:0, misses:0, missRun:0, done:false, live:null, pid:null, size:0, hintTimer:null, gaveUp:false, revealed:false};
   clr.onclick = function(){ resetBox(B); };
   attachPointer(B);
   if (window.ResizeObserver) new ResizeObserver(function(){ sizeBox(B); }).observe(box);
@@ -299,7 +357,7 @@ function makeBox(wrap, kind, i){
   return B;
 }
 function resetBox(B){
-  B.strokes = []; B.pairs = []; B.next = 0; B.misses = 0; B.missRun = 0; B.done = false; B.live = null;
+  B.strokes = []; B.pairs = []; B.next = 0; B.misses = 0; B.missRun = 0; B.done = false; B.live = null; B.gaveUp = false;
   B.mark.textContent = ''; B.hintG.innerHTML = ''; clearTimeout(B.hintTimer);
   redraw(B); showStart(B);
 }
@@ -383,6 +441,7 @@ function attachPointer(B){
   cv.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive:false});
 }
 
+var WHY0 = {off:'あれ？ ちょっと ちがうみたい。もういちど。', dir:'かく むきを 思い出してみよう。', order:'かきじゅんを 思い出してみよう。', len:'せんの ながさを 思い出してみよう。'};
 var WHY = {
   off:'せんが お手本から はなれているよ。もういちど。',
   dir:'かく むきが はんたいだよ。光った むきに かいてね。',
@@ -393,7 +452,7 @@ function finishStroke(B, pts){
   if (C.polyLen(pts) < 1.2 && cur.model[B.next].len > 6) { redraw(B); return; } // さわっただけ
   var mult = STRICT[REC.strict] || 1;
   var free = B.kind === 'free';
-  var r = C.judgeStroke(pts, {model:cur.model, next:B.next, T:BASE_T[B.kind] * mult, free:free, fit: free ? C.computeFit(B.pairs) : null});
+  var r = C.judgeStroke(pts, {model:cur.model, next:B.next, T:BASE_T[B.revealed ? 'trace' : B.kind] * mult, free:free && !B.revealed, fit: free && !B.revealed ? C.computeFit(B.pairs) : null});
   var rec = recOf(cur.chars[cur.idx]);
   if (r.ok) {
     B.strokes.push(pts); B.pairs.push({u:C.resample(pts), m:cur.model[B.next].pts});
@@ -405,14 +464,45 @@ function finishStroke(B, pts){
     B.misses++; B.missRun++; rec.miss[r.why] = (rec.miss[r.why]||0) + 1; save();
     redraw(B, {color:cssVar('--red'), pts:pts});
     setTimeout(function(){ if (!B.live) redraw(B); }, 550);
-    setMsg(WHY[r.why].replace('{n}', B.next + 1), 'ng');
-    flashHint(B, B.next, free && B.missRun >= 2);
+    if (cur.mode === 'review' && !B.revealed) {
+      // 復習：1回目はことばだけ、2回目で光らせる、3回目からうすく出したままにする（×）
+      if (B.missRun >= 3) B.gaveUp = true;
+      setMsg(B.missRun === 1 ? WHY0[r.why] : WHY[r.why].replace('{n}', B.next + 1), 'ng');
+      if (B.missRun >= 2) flashHint(B, B.next, B.missRun >= 3);
+    } else {
+      if (free && !B.revealed && B.missRun >= 2) B.gaveUp = true;
+      setMsg(WHY[r.why].replace('{n}', B.next + 1), 'ng');
+      flashHint(B, B.next, free && B.missRun >= 2);
+    }
   }
+}
+function boxResult(B){ if (B.revealed || B.gaveUp) return 'ng'; return B.misses === 0 ? 'ok' : 'hint'; }
+/* その日初めての「じぶんで」の枠の結果で、次に出す日を決める */
+function scheduleKanji(c, res){
+  var st = REC.cards[c], day = today();
+  if (st && st.lastDate === day) return null;
+  if (!st) st = REC.cards[c] = RV.blankState();
+  var kind = st.reps ? 'rev' : 'new';
+  RV.schedule(st, res, kind, day);
+  REC.log.push({c:c, date:day, kind:kind, res:res, stage_after:st.stage, due_after:st.due, at:new Date().toISOString(), sim:!!REC.dayOff});
+  if (REC.log.length > 2000) REC.log = REC.log.slice(-2000);
+  return st;
 }
 function boxDone(B, rec){
   B.done = true; B.startG.innerHTML = '';
-  B.mark.textContent = B.misses === 0 ? '◎' : '○';
-  rec.done++; if (B.misses === 0) rec.perfect++; rec.last = new Date().toISOString(); save();
+  var res = B.kind === 'free' ? boxResult(B) : (B.misses === 0 ? 'ok' : 'hint');
+  B.mark.textContent = res === 'ok' ? '◎' : res === 'hint' ? '○' : '△';
+  rec.done++; if (B.misses === 0) rec.perfect++; rec.last = new Date().toISOString();
+  var st = B.kind === 'free' ? scheduleKanji(cur.chars[cur.idx], res) : null;
+  save();
+  if (cur.mode === 'review') {
+    var svg = $('bigModel').querySelector('svg'); if (svg) svg.style.visibility = 'visible';
+    var q = $('bigModel').querySelector('.q'); if (q) q.hidden = true;
+    $('anim').hidden = false; $('reveal').disabled = true; $('next').classList.add('pulse');
+    var days = st ? RV.diffDays(today(), st.due) : null;
+    setMsg((res === 'ok' ? 'かんぺき！ ' : res === 'hint' ? 'かけたね！ ' : 'つぎは がんばろう。 ') + (days ? 'また ' + days + '日ごに 出すね。' : ''), res === 'ng' ? 'ng' : 'ok');
+    return;
+  }
   var all = boxes.every(function(o){ return o.done; });
   if (all) { setMsg('ぜんぶ かけたね！ よく がんばったね。', 'ok'); $('next').classList.add('pulse'); }
   else setMsg(B.misses === 0 ? 'できた！ ◎' : 'できた！ ○', 'ok');
@@ -437,11 +527,13 @@ function playOrder(){
 /* ---------- おうちの人 ---------- */
 function showParent(){
   $('parent').hidden = false; $('strict').value = REC.strict;
-  var rows = Object.keys(REC.k).filter(function(c){ return REC.k[c].done || REC.k[c].last; });
+  $('dayOff').value = String(REC.dayOff||0);
+  var rows = Object.keys(REC.k).filter(function(c){ return REC.k[c].done || REC.k[c].last || REC.cards[c]; });
   var miss = function(m){ return (m.order||0) + '／' + (m.dir||0) + '／' + ((m.off||0) + (m.len||0)); };
-  $('records').innerHTML = rows.length ? '<table><thead><tr><th>漢字</th><th>書けた枠</th><th>一度も外れず</th><th>書き順／向き／外れ</th><th>最終練習日</th></tr></thead><tbody>' +
-    rows.map(function(c){ var r = REC.k[c]; return '<tr><td style="font:600 22px var(--hand)">'+esc(c)+'</td><td>'+r.done+'</td><td>'+r.perfect+'</td><td>'+miss(r.miss)+'</td><td>'+(r.last?new Date(r.last).toLocaleDateString('ja-JP'):'—')+'</td></tr>'; }).join('') + '</tbody></table>'
-    : '<p>まだ記録はありません。</p>';
+  rows.sort(function(a, b){ var A = REC.cards[a], B = REC.cards[b]; return (A&&A.due||'9') < (B&&B.due||'9') ? -1 : 1; });
+  $('records').innerHTML = (REC.dayOff ? '<p>※ 試しの日付（' + md(today()) + '）で表示しています。</p>' : '') + (rows.length ? '<table><thead><tr><th>漢字</th><th>状態</th><th>次の復習日</th><th>結果の履歴</th><th>書き順／向き／外れ</th></tr></thead><tbody>' +
+    rows.map(function(c){ var r = recOf(c), s = REC.cards[c], stt = RV.status(s); return '<tr><td style="font:600 22px var(--hand)">'+esc(c)+'</td><td class="st-'+stt+'">'+RV.STATUS_NAME[stt]+'</td><td>'+(s?md(s.due):'—')+'</td><td>'+(s&&s.hist?esc(s.hist):'—')+'</td><td>'+miss(r.miss)+'</td></tr>'; }).join('') + '</tbody></table><p style="font-size:13px">○ 一度も外れずに書けた　△ 少し間違えた　× 書けなかった（「じぶんで」の枠で、その日初めて書いたときの結果）</p>'
+    : '<p>まだ記録はありません。</p>');
   $('parent').scrollIntoView({behavior:'smooth'});
 }
 
@@ -453,7 +545,22 @@ $('anim').onclick = playOrder;
 $('toParent').onclick = showParent;
 $('closeParent').onclick = function(){ $('parent').hidden = true; };
 $('strict').onchange = function(){ REC.strict = this.value; save(); };
-$('clearRec').onclick = function(){ if (confirm('練習の記録をすべて消しますか？')) { REC.k = {}; save(); showParent(); if (!$('home').hidden) showHome(); } };
+$('clearRec').onclick = function(){ if (confirm('練習と復習の記録をすべて消しますか？')) { REC.k = {}; REC.cards = {}; REC.log = []; save(); showParent(); if (!$('home').hidden) showHome(); } };
+$('dayOff').onchange = function(){ REC.dayOff = Number(this.value)||0; save(); showParent(); if (!$('home').hidden) showHome(); };
+$('exportRec').onclick = function(){
+  var data = RV.exportRows(REC.cards, REC.log), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}));
+  a.download = 'kanji-records-' + RV.ymd(new Date()) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+$('reveal').onclick = function(){
+  var B = boxes[0]; if (!B || B.done) return;
+  B.revealed = true; this.disabled = true;
+  cur.model.forEach(function(s){ B.guide.appendChild(svgEl('path', {d:s.d})); });
+  B.strokes = []; B.pairs = []; B.next = 0; B.missRun = 0; B.hintG.innerHTML = ''; redraw(B);
+  var svg = $('bigModel').querySelector('svg'); if (svg) svg.style.visibility = 'visible';
+  var q = $('bigModel').querySelector('.q'); if (q) q.hidden = true;
+  setMsg('こたえは これだよ。うすい字を なぞってみよう。', '');
+};
 window.addEventListener('resize', function(){ boxes.forEach(sizeBox); });
 
 /* ---------- はじめ ---------- */
@@ -494,8 +601,35 @@ function selfTest(){
     // 6) ペンを使った後の手のひら（touch）は無視
     send(boxes[5], m[0].raw, 'pen'); var before = boxes[5].next; send(boxes[5], m[1].raw, 'touch');
     log.push('ペンの後の手のひら: ペン=' + before + '画 / 手のひら後=' + boxes[5].next + '画');
-    out.textContent = 'じこテスト（' + cur.chars[cur.idx] + '）\n' + log.join('\n');
-    REC = JSON.parse(keep); save(); penSeen = false;
+    // 7) 忘却曲線：じぶんで枠の結果で次の日が決まる
+    var c0 = cur.chars[cur.idx], s0 = REC.cards[c0];
+    log.push('復習の予定（練習のあと）: ' + (s0 ? '段階' + s0.stage + ' 次は ' + s0.due + '（今日 ' + today() + '）' : 'なし'));
+    // 8) 3日後にすると、きょうの復習に出る → 正しく書くと段階が上がる
+    REC.dayOff = 3; showHome();
+    var due = RV.dueList(REC.cards, today(), allChars()).list;
+    log.push('3日後の復習リスト: ' + due.join(''));
+    openReview(due);
+    var bigHidden = $('bigModel').querySelector('svg').style.visibility === 'hidden';
+    var exText = $('ex').textContent;
+    cur.model.forEach(function(s){ send(boxes[0], s.raw); });
+    var s1 = REC.cards[c0];
+    log.push('復習画面で字をかくす: ' + (bigHidden ? 'OK' : 'NG') + ' / 例文の字も空欄: ' + (exText.indexOf(c0) < 0 ? 'OK' : 'NG'));
+    log.push('復習で正しく書いた後: 段階' + s1.stage + ' 次は ' + s1.due + ' 履歴 ' + s1.hist);
+    // 9) 7日後：わざと3回外す → ×で1日後に戻る
+    REC.dayOff = 10; showHome(); openReview([c0]);
+    for (var k = 0; k < 3; k++) send(boxes[0], [[5,100],[20,95],[35,100]]);
+    cur.model.forEach(function(s){ send(boxes[0], s.raw); });
+    var s2 = REC.cards[c0];
+    log.push('3回外した後: 段階' + s2.stage + ' 次は ' + s2.due + ' 履歴 ' + s2.hist + ' 状態 ' + RV.STATUS_NAME[RV.status(s2)]);
+    // 10) こたえを見る → ×
+    REC.dayOff = 11; showHome(); openReview([c0]); $('reveal').click();
+    cur.model.forEach(function(s){ send(boxes[0], s.raw); });
+    var s3 = REC.cards[c0];
+    log.push('こたえを見た後: 段階' + s3.stage + ' 次は ' + s3.due + ' 履歴 ' + s3.hist);
+    var ex = RV.exportRows(REC.cards, REC.log);
+    log.push('書き出し: ' + JSON.stringify(ex.card_states[0]).slice(0, 220));
+    out.textContent = 'じこテスト（' + c0 + '）\n' + log.join('\n');
+    REC = JSON.parse(keep); save(); penSeen = false; showHome();
   });
 }
 })();
