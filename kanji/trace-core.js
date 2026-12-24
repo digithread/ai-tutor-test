@@ -115,6 +115,8 @@
     if (dF <= T && lenOK) return { ok: true, d: dF, u: u, u0: u0 };
     if (dR <= T && dR < dF && lm > 12) return { ok: false, why: 'dir', d: dF };
     for (var j = k + 1; j < model.length; j++) {
+      // 1画目でまだ位置の補正がないときは、だいたい同じ場所に書いた線だけを「書き順ちがい」とみる
+      if (opt.free && !opt.fit) { var c0 = centroid(u0), cj = centroid(model[j].pts); if (Math.hypot(c0[0] - cj[0], c0[1] - cj[1]) > 14) continue; }
       var uj = align(u0, model[j]);
       if (meanDist(uj, model[j].pts) <= T * 0.9) return { ok: false, why: 'order', j: j, d: dF };
     }
