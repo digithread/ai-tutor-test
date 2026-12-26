@@ -174,6 +174,9 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
  .subj button{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
  .done.pop .plan div{animation:pop .4s ease-out backwards}.done.pop .plan div:nth-child(2){animation-delay:.08s}.done.pop .plan div:nth-child(3){animation-delay:.16s}}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .2em;font-size:.95em}
+.frac>span{display:block;padding:0 .25em;font-variant-numeric:tabular-nums}
+.frac>span:first-child{border-bottom:.1em solid currentColor}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -292,7 +295,7 @@ const MATH_DAYS=[
  if(k%3===0)return{type:'num',q:'□にあてはまる数は？',big:`${x}kg${y}g ＝ □g`,f:[{a:x*1000+y,post:'g'}],h:['1kgは何gだったかな？',`${x}kgをgになおしてから、${y}gをたそう。`]};
  if(k%3===1){const n=x*1000+y;return{type:'num',q:'□にあてはまる数は？',big:`${n}g ＝ □kg□g`,f:[{a:x,post:'kg'},{a:y,post:'g'}],h:['1000gで1kgだよ。',`${n}gの中に、1000gがいくつあるかな？`]}}
  const p=ri(r,6,9)*100,q2=ri(r,5,9)*100,s=p+q2;return{type:'num',q:`${p}gのかごに、${q2}gのりんごを入れました。全部で何kg何gですか。`,f:[{a:Math.floor(s/1000),post:'kg'},{a:s%1000,post:'g'}],h:['まず、gのままたし算しよう。','1000gをこえたら、1000gを1kgにかえよう。']}}],
-[19,'分数',(r,k)=>{const d=ri(r,4,9);const fr=(n,dd)=>`${dd}分の${n}（${n}/${dd}）`;
+[19,'分数',(r,k)=>{const d=ri(r,4,9);const fr=(n,dd)=>`⟦${n}/${dd}⟧`;
  if(k%3===0){const n=ri(r,2,d-1);return{type:'choice',q:`${fr(1,d)}を${n}こ集めた数は？`,o:[fr(n,d),fr(d,n),fr(1,n),fr(n,d+n)],h:['分母（下の数）は、集めてもかわらないよ。',`分子（上の数）が、集めたこの数になるよ。`]}}
  if(k%3===1){const a=ri(r,1,Math.floor(d/2)),b=ri(r,1,d-1-a);return{type:'choice',q:`${fr(a,d)} ＋ ${fr(b,d)} は？`,o:[fr(a+b,d),fr(a+b,d*2),fr(a*b===a+b?a+b+1:a*b,d),fr(a+b+1,d)].filter((v,i,x)=>x.indexOf(v)===i),h:[`${fr(1,d)}が何こ分かで考えよう。`,'分母はそのまま。分子どうしをたすよ。']}}
  const a=ri(r,1,d-2),b=ri(r,a+1,d-1);return{type:'choice',q:`${fr(a,d)} と ${fr(b,d)}、大きいのはどっち？`,o:[fr(b,d),fr(a,d),'同じ大きさ'],h:[`どちらも${fr(1,d)}のいくつ分かな？`,'分母が同じときは、分子が大きいほうが大きいよ。']}}],
@@ -650,7 +653,7 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/25-1';
+const APP_VER='12/26-1';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -658,7 +661,9 @@ const KEY='ai-tutor-month-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $=id=>document.getElementById(id);
 const rb=s=>esc(s).replace(/([\u3005\u4e00-\u9fff]+)《([^》]+)》/g,'<ruby>$1<rt>$2</rt></ruby>');
-const plain=s=>String(s).replace(/《[^》]*》/g,'');
+const plain=s=>String(s).replace(/《[^》]*》/g,'').replace(/⟦(\d+)\/(\d+)⟧/g,'$2分の$1');
+// 分数 ⟦分子/分母⟧ を、分子が上・横線・分母が下の形で見せる
+const fx=s=>esc(s).replace(/⟦(\d+)\/(\d+)⟧/g,(m,n,d)=>`<span class="frac" role="img" aria-label="${d}分の${n}"><span>${n}</span><span>${d}</span></span>`);
 const realToday=()=>E.ymd(new Date());
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -800,16 +805,16 @@ function enItem(m,s,p,r,c,head){
  m.innerHTML=`<div class="grid"><section>${L.join('')}</section><section>${Rr.join('')}</section></div>`}
 function mathItem(m,s,p,r,c,head){
  const solved=!!r.res,L=[head];
- L.push(`<p class="q">${esc(c.q)}</p>`);if(c.big)L.push(`<p class="big">${esc(c.big)}</p>`);
+ L.push(`<p class="q">${fx(c.q)}</p>`);if(c.big)L.push(`<p class="big">${fx(c.big)}</p>`);
  const shown=r.hints?c.h.slice(0,r.hints):[];
- shown.forEach((h,k)=>L.push(`<div class="card"><b>ヒント${k+1}</b><p>${esc(h)}</p></div>`));
- if(solved){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;if(r.res==='ng')L.push(`<div class="card ans"><b>こたえ</b><p>${esc(ansText(c))}</p></div>`)}
+ shown.forEach((h,k)=>L.push(`<div class="card"><b>ヒント${k+1}</b><p>${fx(h)}</p></div>`));
+ if(solved){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;if(r.res==='ng')L.push(`<div class="card ans"><b>こたえ</b><p>${fx(ansText(c))}</p></div>`)}
  L.push(`<div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div>`);
  if(solved)L.push(`<button class="next" id="next">つぎへ</button>`);
  const Rr=[];
  if(c.type==='choice'){
   const opts=options(c,p,s.date+'|'+s.cur);
-  Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t)?'tried':'';return`<div class="opt"><button class="o ${cls}" data-o="${k}"${solved||r.tried.includes(o.t)?' disabled':''}>${esc(o.t)}</button></div>`}).join('')}</div>`);
+  Rr.push(`<div class="opts">${opts.map((o,k)=>{const cls=solved&&o.ok?'right':r.tried.includes(o.t)?'tried':'';return`<div class="opt"><button class="o ${cls}" data-o="${k}"${solved||r.tried.includes(o.t)?' disabled':''}>${fx(o.t)}</button></div>`}).join('')}</div>`);
  }else{
   if(ui.entry.length!==c.f.length)ui.entry=c.f.map(()=>'');
   Rr.push(`<div class="fields">${c.f.map((f,k)=>`<button class="fbox" data-fi="${k}" aria-pressed="${c.f.length>1&&ui.fi===k}" aria-label="こたえ${c.f.length>1?k+1:''}"${solved?' disabled':''}>${solved?esc(String(f.a)):ui.entry[k]===''?'<span class="ph">'+(c.f.length>1&&ui.fi===k?'ここに入れる':'□')+'</span>':esc(ui.entry[k])}</button>${f.post?`<span class="t">${esc(f.post)}</span>`:''}`).join('')}</div>`);
