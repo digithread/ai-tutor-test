@@ -177,6 +177,8 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .2em;font-size:.95em}
 .frac>span{display:block;padding:0 .25em;font-variant-numeric:tabular-nums}
 .frac>span:first-child{border-bottom:.1em solid currentColor}
+.opt .o.tried .frac{position:relative}
+.opt .o.tried .frac::after{content:"";position:absolute;left:-.15em;right:-.15em;top:50%;border-top:2px solid var(--red);transform:rotate(-40deg)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -653,7 +655,7 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/26-2';
+const APP_VER='12/26-3';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
