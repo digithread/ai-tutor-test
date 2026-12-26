@@ -653,7 +653,7 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/26-1';
+const APP_VER='12/26-2';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -905,9 +905,9 @@ function summary(k,d){
  <div class="stats"><div class="stat"><span>今日の復習</span><strong>${fc[0].count}</strong></div><div class="stat"><span>直近7日の正答率</span><strong>${rate==null?'－':rate+'%'}</strong></div><div class="stat"><span>間違えた問題</span><strong>${E.BY[k].filter(x=>S.cs[x.id]?.ng).length}</strong></div></div>
  <b style="font-size:14px;color:var(--sub)">今後8日間の復習予定（問題数）</b>
  <div class="fc">${fc.map((x,i)=>`<div><b>${x.count}</b><i style="height:${Math.round(80*x.count/mx)}%"></i>${i===0?'今日':esc(x.date.slice(5).replace('-','/'))}</div>`).join('')}</div>
- ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">苦手になりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>履歴</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${esc(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
+ ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">苦手になりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>履歴</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${fx(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
  </div>`}
-const label=c=>{if(c.type==='vocab')return`【語彙】${c.w}`;if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;return c.big?c.big:q.length>34?q.slice(0,34)+'…':q};
+const label=c=>{if(c.type==='vocab')return`【語彙】${c.w}`;if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;const raw=String(c.q).replace(/《[^》]*》/g,'');return c.big?c.big:q.length>34?q.slice(0,34)+'…':raw};
 const dueText=(st,d)=>{if(!st||!st.reps)return'－';const n=E.diffDays(d,st.due);return`${fmtD(st.due)}${n<0?`（${-n}日遅れ）`:n===0?'（今日）':`（${n}日後）`}`};
 function calendar(){
  const dates=[...new Set(Object.values(S.ses).map(x=>x.date))].sort().reverse();
@@ -919,7 +919,7 @@ const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
 function cardTable(k,stf,d){
  const list=E.BY[k].filter(c=>{const st=S.cs[c.id];if(stf==='all')return true;if(stf==='due')return st?.reps&&st.due<=d;return E.status(st)===stf});
  if(!list.length)return'<p class="lead">該当する問題はありません。</p>';
- return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>学習日</th><th>状態</th><th>次の復習</th><th>履歴（○正解 △ヒントで正解 ×不正解）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${esc(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間隔${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+ return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>学習日</th><th>状態</th><th>次の復習</th><th>履歴（○正解 △ヒントで正解 ×不正解）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${fx(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間隔${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
 // ---------- おうちの人の暗証番号（学習の記録とは別に、この端末に保存） ----------
 const PKEY='ai-tutor-month-pin';
 const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}};
