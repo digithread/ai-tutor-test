@@ -757,7 +757,7 @@ function buildPlan(S,subj,date){
  const sd=studyDayFor(S,subj,date),type=dayType(sd),st=id=>S.cs[id];
  const due=BY[subj].filter(c=>st(c.id)?.reps&&st(c.id).due<=date).sort((a,b)=>st(a.id).due.localeCompare(st(b.id).due)||st(b.id).lapses-st(a.id).lapses||a.day-b.day||a.id.localeCompare(b.id));
  const cap=type==='new'?REV_CAP[subj]:Math.round(REV_CAP[subj]*1.5);
- const rev=due.slice(0,cap);
+ let rev=due.slice(0,cap);
  // 復習が上限からあふれているときは、あたらしい問題をへらす（たまった復習を先に）
  // まとめの日は前の日までの残りを3つまで、そうふくしゅうの日は残りを全部出しきるように
  const over=due.length-rev.length,base=type==='matome'?3:NEW_CAP[subj];
@@ -768,7 +768,12 @@ function buildPlan(S,subj,date){
  let ex=[];
  if(type!=='new'){const inRev=new Set(rev.map(c=>c.id));const lo=type==='matome'?sd-6:1;
   ex=BY[subj].filter(c=>{const s=st(c.id);return s?.reps&&!inRev.has(c.id)&&c.day>=lo&&(s.lapses>0||s.last!=='ok'||s.ng>0)}).sort((a,b)=>st(b.id).lapses-st(a.id).lapses||st(b.id).ng-st(a.id).ng||a.day-b.day).slice(0,EXTRA_CAP)}
- return{studyDay:sd,type,newCap,plan:[...rev.map(c=>({id:c.id,kind:'rev'})),...nw.map(c=>({id:c.id,kind:'new'})),...ex.map(c=>({id:c.id,kind:'extra'}))],overflow:due.length-rev.length}}
+ // 漢字の小テスト：まとめの日に、その週（前のまとめの日の次から前の日まで）に初めて出た漢字を、お手本なしで書く
+ let te=[];
+ if(subj==='ja'&&type==='matome'){const wk=new Set(Object.values(S.ses).filter(x=>x.subj==='ja'&&x.studyDay>sd-7&&x.studyDay<sd).map(x=>x.date));
+  te=BY.ja.filter(c=>c.type==='kanji'&&st(c.id)?.reps&&wk.has(st(c.id).first)).sort((a,b)=>a.day-b.day);
+  const inT=new Set(te.map(c=>c.id));rev=rev.filter(c=>!inT.has(c.id));ex=ex.filter(c=>!inT.has(c.id))}
+ return{studyDay:sd,type,newCap,plan:[...rev.map(c=>({id:c.id,kind:'rev'})),...te.map(c=>({id:c.id,kind:'test'})),...nw.map(c=>({id:c.id,kind:'new'})),...ex.map(c=>({id:c.id,kind:'extra'}))],overflow:due.length-rev.length}}
 function startSession(S,subj,date,now){
  const k=sesKey(subj,date);if(S.ses[k])return S.ses[k];
  const b=buildPlan(S,subj,date);
@@ -780,7 +785,7 @@ function decide(S,ses,i,res,now,extra){
  const p=ses.plan[i],r=ses.r[i];if(r.res)return;r.res=res;if(r.t0!=null)r.secs=Math.round((now-r.t0)/1000);
  const s=S.cs[p.id]||(S.cs[p.id]=blankState());
  if(p.kind==='rev'||p.kind==='new')schedule(s,res,p.kind,ses.date);
- else if(p.kind==='extra'){if(res==='ng')schedule(s,'ng','rev',ses.date);else{s.hist=(s.hist+HIST[res]).slice(-14)}}
+ else if(p.kind==='extra'||p.kind==='test'){if(res==='ng')schedule(s,'ng','rev',ses.date);else{s.hist=(s.hist+HIST[res]).slice(-14)}}
  if(res==='ng'&&p.kind!=='again'&&!ses.plan.some((q,j)=>j>i&&q.id===p.id&&q.kind==='again')){ses.plan.push({id:p.id,kind:'again',f:p.f});ses.r.push(blankR())}
  S.log.push({date:ses.date,subj:ses.subj,card:p.id,kind:p.kind,res,hints:r.hints,wrong:r.wrong,secs:r.secs,said:r.said||0,heard:(r.heard||[]).slice(-1)[0]||null,stage_after:s.stage,due_after:s.due,sim:!!(extra&&extra.sim),at:now})}
 const elapsed=(ses,now)=>ses.started?Math.floor(((ses.ended||now)-ses.started)/1000):0;
@@ -812,7 +817,7 @@ function counts(S,subj){const c={new:0,weak:0,learn:0,done:0};BY[subj].forEach(x
 function exportRows(S){
  const cs=Object.entries(S.cs).map(([id,s])=>({card_id:id,subject:SUBJ_DB[CARDS[id]?.subj]||null,status:status(s),stage:s.stage,interval_days:IV[s.stage],due_on:s.due,reps:s.reps,ok_count:s.ok,hint_count:s.hint,ng_count:s.ng,lapses:s.lapses,last_result:s.last,first_seen_on:s.first,last_seen_on:s.lastDate,history:s.hist}));
  const ses=Object.values(S.ses).map(x=>({subject:SUBJ_DB[x.subj],study_date:x.date,study_day:x.studyDay,day_type:x.type,planned:x.plan.length,answered:x.r.filter(r=>r.res).length,cut:x.r.filter(r=>r.cut).length,started_at:x.started?new Date(x.started).toISOString():null,ended_at:x.ended?new Date(x.ended).toISOString():null,face:x.face,simulated:!!x.sim}));
- const rv=S.log.map(l=>({card_id:l.card,subject:SUBJ_DB[l.subj],study_date:l.date,kind:l.kind,result:l.res,hints:l.hints,wrong:l.wrong,seconds:l.secs,said:l.said,heard:l.heard,stage_after:l.stage_after,due_after:l.due_after,simulated:l.sim,answered_at:new Date(l.at).toISOString()}));
+ const rv=S.log.map(l=>({card_id:l.card,subject:SUBJ_DB[l.subj],study_date:l.date,kind:l.kind==='test'?'extra':l.kind,result:l.res,hints:l.hints,wrong:l.wrong,seconds:l.secs,said:l.said,heard:l.heard,stage_after:l.stage_after,due_after:l.due_after,simulated:l.sim,answered_at:new Date(l.at).toISOString()}));
  return{format:'ai-tutor-month-v1',exported_at:new Date().toISOString(),intervals_days:IV,card_states:cs,study_sessions:ses,card_reviews:rv}}
 return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
 })();
@@ -820,10 +825,10 @@ return{IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MA
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/27-2';
+const APP_VER='12/27-3';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
-const KIND={rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
+const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
 const KEY='ai-tutor-month-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $=id=>document.getElementById(id);
@@ -916,7 +921,7 @@ function startScreen(m){
  const gap=last?E.diffDays(last.date,today()):0;
  m.innerHTML=`<div class="done pop"><h2>${esc(SUBJ[subj].name)}　${Math.min(b.studyDay,E.DAYS)}日目${b.studyDay>E.DAYS?'（おまけ）':''} / ${E.DAYS}日</h2>
  <p class="q">${esc(E.TYPE_NAME[b.type])}${theme?`：${esc(theme)}`:''}</p>
- <div class="plan"><div><span>ふくしゅう</span><strong>${n('rev')}</strong></div><div><span>あたらしい</span><strong>${n('new')}</strong></div>${n('extra')?`<div><span>にがてチャレンジ</span><strong>${n('extra')}</strong></div>`:''}</div>
+ <div class="plan"><div><span>ふくしゅう</span><strong>${n('rev')}</strong></div><div><span>あたらしい</span><strong>${n('new')}</strong></div>${n('test')?`<div><span>かんじテスト</span><strong>${n('test')}</strong></div>`:''}${n('extra')?`<div><span>にがてチャレンジ</span><strong>${n('extra')}</strong></div>`:''}</div>
  ${gap>2?`<p class="lead">${gap}日ぶりだね。わすれていても大じょうぶ。ゆっくりやろう。</p>`:''}
  ${b.plan.length?'':`<p class="q">きょうは復習する問題がありません。</p>`}<button class="next" id="start" style="max-width:420px">${b.plan.length?'はじめる':'きょうはこれでおわりにする'}</button></div>`}
 function doneScreen(m,s){
@@ -1155,7 +1160,7 @@ function parent(){
  <li>復習でヒントなしで正解するたびに、間隔を 1日 → 3日 → 7日 → 14日 → 30日 と延ばします。ヒントで正解なら同じ間隔のまま、不正解なら1日後に戻します。</li>
  <li>7日後の復習までヒントなしで正解すると「習得済み」。直近が不正解の問題は「苦手」です。</li>
  <li>1日の新出問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つ・国語${E.NEW_CAP.ja}つまで（国語は文章の問題5つ・語彙2語・漢字1字。漢字は途中から始めても1日1字ずつ）、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}・国語${E.REV_CAP.ja}まで（多い時は古い順・間違いが多い順）。入りきらない復習は翌日に回します。</li>
- <li>7・14・21・28日目は「まとめの日」（その週の苦手に再挑戦。新出問題は前日までに出し切れなかったものを3問まで）。29・30日目は「総復習」で、未出題の問題があれば全て出します。</li><li>復習が上限を5問以上超えた日は、新出問題を2問減らして、溜まった復習を優先します。</li>
+ <li>7・14・21・28日目は「まとめの日」（その週の苦手に再挑戦。新出問題は前日までに出し切れなかったものを3問まで）。国語では、その週に初めて出た漢字の小テストも行います（字を隠し、読みと例文の空欄を見てお手本なしで書く）。小テストで書けなかった字は1日後の復習に戻し、書けた字は今の復習予定のままにします。29・30日目は「総復習」で、未出題の問題があれば全て出します。</li><li>復習が上限を5問以上超えた日は、新出問題を2問減らして、溜まった復習を優先します。</li>
  <li>漢字は3年生の学年別漢字配当表の順に1日1字。初めての字は、薄いお手本を2回なぞってから、お手本なしで1回書きます。結果はお手本なしの枠で決めます（一度も外れずに書けたら「正解」、外れがあれば「ヒントで正解」、同じ画で2回続けて外れたら「不正解」）。復習では字を隠し、読みと例文（字の所が空欄）を見て書きます。復習で同じ画を3回外すか「こたえを見る」を押すと「不正解」です。書き順・書く向き・お手本からの外れは1画ずつ自動で確かめますが、とめ・はね・はらいや字の整い具合は確かめません。</li>
  <li>17分を超えたら新出問題を止めて再出題に進み、20分で終了します。出せなかった新出問題は翌日に出します。</li>
  <li>学習日は学習した日だけを数えます。休んだ日があっても内容は飛ばしません。復習日はカレンダーの日付で数えます。</li></ul>
@@ -1182,7 +1187,7 @@ function calendar(){
  const dates=[...new Set(Object.values(S.ses).map(x=>x.date))].sort().reverse();
  if(!dates.length)return'<p class="lead">まだ学習記録がありません。</p>';
  const cell=(k,dt)=>{const x=S.ses[E.sesKey(k,dt)];if(!x)return'－';const rs=x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again');const ok=rs.filter(r=>r.res!=='ng').length;const n=t=>x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length;
-  return`${x.studyDay}日目 ${x.ended?'':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}`};
+  return`${x.studyDay}日目 ${x.ended?'':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('test')?`・漢字テスト${n('test')}`:''}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}`};
  return`<div class="scroll"><table class="stack"><thead><tr><th>日付</th>${ORDER.map(k=>`<th>${SUBJ[k].full}</th>`).join('')}</tr></thead><tbody>${dates.map(dt=>`<tr><td>${esc(fmtD(dt))}</td>${ORDER.map(k=>`<td>${cell(k,dt)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
 function cardTable(k,stf,d){
