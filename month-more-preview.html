@@ -1264,7 +1264,7 @@ const lk={mode:null,buf:'',first:'',msg:'',bad:false,q:null,after:'par',busy:fal
 let lkTimer=null;
 const waitLeft=()=>{const p=pinGet();return p&&p.until?Math.max(0,Math.ceil((p.until-Date.now())/1000)):0};
 const newQ=()=>{lk.q={a:23+rnd(67),b:13+rnd(37)}};
-function openLock(mode,after){const p=pinGet();lk.mode=mode||(p&&p.h?'enter':'set1');lk.after=after||'par';lk.buf='';lk.first='';lk.msg='';lk.bad=false;lk.q=null;drawLock('[data-pk="1"]')}
+function openLock(mode,after){if(mode!=='set1')return unlocked('（試し版：暗証番号なしで開いています）');const p=pinGet();lk.mode=mode||(p&&p.h?'enter':'set1');lk.after=after||'par';lk.buf='';lk.first='';lk.msg='';lk.bad=false;lk.q=null;drawLock('[data-pk="1"]')}
 function closeLock(){lk.mode=null;clearTimeout(lkTimer);$('lock').hidden=true;$('lock').innerHTML='';$(lk.after==='chg'?'pinChg':'tPar')?.focus()}
 function drawLock(fs){
  const L=$('lock');clearTimeout(lkTimer);if(!lk.mode){L.hidden=true;return}
