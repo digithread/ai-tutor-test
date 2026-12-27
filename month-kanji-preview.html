@@ -194,7 +194,7 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
 .kj-ex{margin:0 0 10px;padding-left:1.2em;font:600 22px/2.1 var(--hand)}
 .kj-ex rt{font:500 11px/1 var(--round);color:var(--sub)}
 .kj-blank{display:inline-block;width:.95em;height:.95em;border:2px solid var(--ja);border-radius:4px;vertical-align:-.12em;margin:0 .03em;color:transparent;line-height:1}
-.kj-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kj-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px}
 .kj-boxes.one{grid-template-columns:minmax(0,340px)}
 .kj-cell .lab{font-size:13px;font-weight:700;color:var(--sub);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .kj-cell .lab button{min-height:32px;padding:0 10px;font-size:13px;border-radius:10px;background:var(--key);border:2px solid var(--line)}
@@ -204,7 +204,7 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
 .kj-box .mark{position:absolute;right:4px;top:0;font:600 34px/1 var(--hand);color:var(--red);pointer-events:none}
 .kj-box .lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font:700 15px/1.5 var(--round);color:var(--sub);background:color-mix(in srgb,var(--kbox) 75%,transparent);pointer-events:none}
 .kj-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-@media (max-width:520px){.kj-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer a{color:inherit}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1027,7 +1027,7 @@ function kanjiItem(m,s,p,r,c,head){
  const showModel=!review||solved||KJ.revealed;
  const on=(c.on||[]).join('・')||'—',kun=(c.kun||[]).join('・')||'—';
  const L=[head];
- L.push(`<p class="q"><span class="kind">かんじ</span>${review?'よみと 文を 見て、お手本なしで かこう。':'うすい字を 2回 なぞってから、じぶんで かこう。'}</p>`);
+ L.push(`<p class="q"><span class="kind">${review?'思い出して かく':'なぞって かく'}</span>${review?'よみと 文を 見て、お手本なしで かこう。':'うすい字を 2回 なぞってから、じぶんで かこう。'}</p>`);
  L.push(`<div class="kj-top"><div class="kj-big" id="kjBig"></div><div class="kj-yomi"><span class="lb">おん</span><span class="v">${esc(on)}</span><span class="lb">くん</span><span class="v">${esc(kun)}</span>${c.jh&&c.jh.length?`<span class="meta">${esc(c.jh.join('・'))}（小学校では ならわない よみ）</span>`:''}<span class="meta">${model.length}かく</span></div></div>`);
  if(showModel)L.push(`<div class="prow"><button class="ghost" id="kjAnim">かきじゅんを 見る</button></div>`);
  L.push(`<ul class="kj-ex">${(c.ex||[]).map(e=>`<li>${review&&!showModel?kjBlank(e,c.c):rb(e)}</li>`).join('')}</ul>`);
