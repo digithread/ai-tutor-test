@@ -898,7 +898,7 @@ const now=()=>Date.now()+S.msOff;
 const ses=()=>E.curSes(S,subj,today());
 // お子さんの学年（おうちの人画面で決める。決めていなければ3年生）。1・2年生は一時停止のボタンをひらがなで
 const grade=()=>S.grade||3;
-const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby>',t:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby><ruby>中<rt>ちゅう</rt></ruby>',r:'<ruby>再開<rt>さいかい</rt></ruby>'};
+const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby>',t:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止中<rt>ていしちゅう</rt></ruby>',r:'<ruby>再開<rt>さいかい</rt></ruby>'};
 const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
 const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc=''};
 // ---------- 読み上げ・聞き取り ----------
