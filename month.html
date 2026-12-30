@@ -111,6 +111,7 @@ rt{font-size:.5em;font-weight:500}
 .card.ans{border-left-color:var(--red)}
 .next{background:var(--acc);color:var(--onblue);font-size:22px;font-weight:900;min-height:60px;width:100%;margin-top:8px}
 .ghost{background:none;border:2px dashed var(--line);color:var(--sub);font-size:15px;min-height:44px}
+.pzb{float:right;min-height:40px;padding:4px 14px;font-size:15px;margin:-4px 0 6px 8px}
 .done{text-align:center;padding:24px 10px}
 .done h2{font-size:clamp(28px,6vw,40px);font-weight:900;margin:0 0 6px;line-height:1.25}
 .plan{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0 20px}
@@ -820,20 +821,26 @@ function startMore(S,subj,date,now){
 function blankR(){return{res:null,wrong:0,hints:0,tried:[],listens:0,said:0,mic:0,heard:[],t0:null,secs:null,cut:false,step:1}}
 // 1問の結果をきめる
 function decide(S,ses,i,res,now,extra){
- const p=ses.plan[i],r=ses.r[i];if(r.res)return;r.res=res;if(r.t0!=null)r.secs=Math.round((now-r.t0)/1000);
+ const p=ses.plan[i],r=ses.r[i];if(r.res)return;r.res=res;if(r.t0!=null)r.secs=Math.max(0,Math.round((now-r.t0-(r.pz||0))/1000));
  const s=S.cs[p.id]||(S.cs[p.id]=blankState());
  if(p.kind==='rev'||p.kind==='new')schedule(s,res,p.kind,ses.date);
  else if(p.kind==='extra'||p.kind==='test'){if(res==='ng')schedule(s,'ng','rev',ses.date);else{s.hist=(s.hist+HIST[res]).slice(-14)}}
  if(res==='ng'&&p.kind!=='again'&&!ses.plan.some((q,j)=>j>i&&q.id===p.id&&q.kind==='again')){ses.plan.push({id:p.id,kind:'again',f:p.f});ses.r.push(blankR())}
  S.log.push({date:ses.date,subj:ses.subj,card:p.id,kind:p.kind,res,hints:r.hints,wrong:r.wrong,secs:r.secs,said:r.said||0,heard:(r.heard||[]).slice(-1)[0]||null,stage_after:s.stage,due_after:s.due,sim:!!(extra&&extra.sim),at:now})}
-const elapsed=(ses,now)=>ses.started?Math.floor(((ses.ended||now)-ses.started)/1000):0;
+// 一時停止：ses.pa=止めた時刻、ses.pz=止めていた合計（ミリ秒）。止めていた時間は学習時間・20分の決まりに数えない
+const pausedMs=(ses,now)=>(ses.pz||0)+(ses.pa&&!ses.ended?Math.max(0,now-ses.pa):0);
+const elapsed=(ses,now)=>ses.started?Math.max(0,Math.floor(((ses.ended||now)-ses.started-pausedMs(ses,now))/1000)):0;
+function pauseSes(ses,now){if(!ses||ses.ended||ses.pa)return false;ses.pa=now;return true}
+function resumeSes(ses,now){if(!ses||!ses.pa)return false;const d=Math.max(0,now-ses.pa);ses.pz=(ses.pz||0)+d;
+ const r=ses.r[ses.cur];if(r&&r.t0!=null&&!r.res)r.pz=(r.pz||0)+d;   // とちゅうの問題の時間からも引く
+ delete ses.pa;return true}
 // つぎの問題へ（20分の決まり）
 function advance(ses,now){
  let i=ses.cur+1;const t=elapsed(ses,now);
  while(i<ses.plan.length){const k=ses.plan[i].kind;
   if(t>=HARD||(t>=SOFT&&(k==='new'||k==='extra'))){ses.r[i].cut=true;i++;continue}break}
  ses.cur=i;return i}
-function endSession(S,ses,now,face){ses.ended=now;ses.face=face||null;ses.cur=ses.plan.length}
+function endSession(S,ses,now,face){resumeSes(ses,now);ses.ended=now;ses.face=face||null;ses.cur=ses.plan.length}
 // テスト用：自動で1回分やる
 function simulate(S,subj,date,acc,now,rand=Math.random){
  const ses=startSession(S,subj,date,now);if(ses.ended)return ses;
@@ -860,13 +867,13 @@ function exportRows(S){
  const ses=Object.values(SR);
  const rv=S.log.map(l=>({card_id:l.card,subject:SUBJ_DB[l.subj],study_date:l.date,kind:l.kind==='test'?'extra':l.kind,result:l.res,hints:l.hints,wrong:l.wrong,seconds:l.secs,said:l.said,heard:l.heard,stage_after:l.stage_after,due_after:l.due_after,simulated:l.sim,answered_at:new Date(l.at).toISOString()}));
  return{format:'ai-tutor-month-v1',exported_at:new Date().toISOString(),intervals_days:IV,card_states:cs,study_sessions:ses,card_reviews:rv}}
-return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
+return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,pausedMs,pauseSes,resumeSes,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
 })();
 /*ENGINE-END*/
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/27-4';
+const APP_VER='12/30-1';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -948,13 +955,18 @@ function kid(){
  if(!s)return startScreen(m);
  if(s.ended)return doneScreen(m,s);
  if(s.cur>=s.plan.length)return refl(m,s);
+ if(s.pa)return pauseScreen(m,s);
  const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
  if(r.t0==null){r.t0=now();save()}
  const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
- const head=`<div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
+ const head=`<button class="ghost pzb" id="pause">⏸ いちじていし</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
  if(c.subj==='en')return enItem(m,s,p,r,c,head);
  if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
  return mathItem(m,s,p,r,c,head)}
+function pauseScreen(m,s){
+ m.innerHTML=`<div class="done pop"><h2>⏸ いちじていし ちゅう</h2>
+ <p class="q">じかんは とまっているよ。もどったら「さいかい」を おしてね。</p>
+ <button class="next" id="resume" style="max-width:420px">▶ さいかい</button></div>`}
 function startScreen(m){
  const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
  const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
@@ -1210,7 +1222,7 @@ function parent(){
  <li>7・14・21・28日目は「まとめの日」（その週の苦手に再挑戦。新出問題は前日までに出し切れなかったものを3問まで）。国語では、その週に初めて出た漢字の小テストも行います（字を隠し、読みと例文の空欄を見てお手本なしで書く）。小テストで書けなかった字は1日後の復習に戻し、書けた字は今の復習予定のままにします。29・30日目は「総復習」で、未出題の問題があれば全て出します。</li><li>復習が上限を5問以上超えた日は、新出問題を2問減らして、溜まった復習を優先します。</li>
  <li>漢字は3年生の学年別漢字配当表の順に1日1字。初めての字は、薄いお手本を2回なぞってから、お手本なしで1回書きます。結果はお手本なしの枠で決めます（一度も外れずに書けたら「正解」、外れがあれば「ヒントで正解」、同じ画で2回続けて外れたら「不正解」）。復習では字を隠し、読みと例文（字の所が空欄）を見て書きます。復習で同じ画を3回外すか「こたえを見る」を押すと「不正解」です。書き順・書く向き・お手本からの外れは1画ずつ自動で確かめますが、とめ・はね・はらいや字の整い具合は確かめません。</li>
  <li>「もっと学ぶ」：その日の分が終わった後、お子さんが「もっと学びたい」を押すか、保護者がこの画面で「もっと問題を出す」を選ぶと、追加で1回分を出します（何回でも可）。半分は翌日以降の新出問題（漢字は1回1字まで）、半分は苦手な問題の復習です。復習は、復習日が来ているのに出し切れなかった問題、直近が不正解・ヒントで正解・以前に忘れた問題、練習中で復習日が近い問題の順に選び、その日にもう出した問題は後回しにします。苦手が少ない時は新出を、新出がもう無い時は復習を多めにします。追加で出した新出問題は通常と同じ間隔で復習に入り、翌日からの新出もその分先に進みます（1日の新出の数は変わりません）。苦手の再挑戦で正解しても復習予定は変えず、不正解なら1日後に戻します。</li>
- <li>17分を超えたら新出問題を止めて再出題に進み、20分で終了します。出せなかった新出問題は翌日に出します。</li>
+ <li>17分を超えたら新出問題を止めて再出題に進み、20分で終了します。子ども画面の「一時停止」で止めている間は、時間に数えません。出せなかった新出問題は翌日に出します。</li>
  <li>学習日は学習した日だけを数えます。休んだ日があっても内容は飛ばしません。復習日はカレンダーの日付で数えます。</li></ul>
  <div class="prow sec"><button class="ghost" id="exp">${inFrame?'記録をコピー（JSON）':'記録をファイルに保存（JSON）'}</button><span id="expMsg" role="status"></span><button class="ghost" id="pinChg">暗証番号を変更</button>${SB&&SB.mode==='on'?'':`<button class="ghost" id="rs">全記録を削除</button>
  <span class="confirm" id="cf"><span>本当に削除しますか？</span><button class="danger" id="rsY">削除</button><button class="ghost" id="rsN">中止</button></span>`}</div>
@@ -1245,7 +1257,7 @@ function calendar(){
  const moreTxt=(k,dt)=>{const L=E.moreList(S,k,dt);if(!L.length)return'';const n=t=>L.reduce((a,x)=>a+x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length,0),rs=L.reduce((a,x)=>a.concat(x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again')),[]);
   return`<br>追加 ${L.length}回：新出${n('new')}・復習${n('rev')+n('extra')}・正解 ${rs.filter(r=>r.res!=='ng').length}/${rs.length}${L.some(x=>!x.ended)?'（途中）':''}`};
  const cell=(k,dt)=>{const x=S.ses[E.sesKey(k,dt)];if(!x)return'－';const rs=x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again');const ok=rs.filter(r=>r.res!=='ng').length;const n=t=>x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length;
-  return`${x.studyDay}日目 ${x.ended?'':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('test')?`・漢字テスト${n('test')}`:''}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}`:''}${moreTxt(k,dt)}`};
+  return`${x.studyDay}日目 ${x.ended?'':x.pa?'（一時停止中）':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('test')?`・漢字テスト${n('test')}`:''}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}${x.pz>=1000?`（一時停止 ${mmss(Math.round(x.pz/1000))} を除く）`:''}`:''}${moreTxt(k,dt)}`};
  return`<div class="scroll"><table class="stack"><thead><tr><th>日付</th>${ORDER.map(k=>`<th>${SUBJ[k].full}</th>`).join('')}</tr></thead><tbody>${dates.map(dt=>`<tr><td>${esc(fmtD(dt))}</td>${ORDER.map(k=>`<td>${cell(k,dt)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
 function cardTable(k,stf,d){
@@ -1340,6 +1352,8 @@ document.addEventListener('click',e=>{
  if(b.id==='go')return mathAnswer();
  if(b.id==='hb'&&s){const r=s.r[s.cur],c=E.CARDS[s.plan[s.cur].id];r.hints++;if(c.subj==='en'){const st=S.cs[c.id];if(c.type==='sent'||wordDir(s.plan[s.cur],st)==='listen')speak(c.en,.6);else speak(c.en,.8)}save();return render()}
  if(b.id==='skip'&&s){const c=E.CARDS[s.plan[s.cur].id];ui.msg='';judge('ng');if(c.subj==='en')speak(c.en,.8);return render()}
+ if(b.id==='pause'&&s){if(E.pauseSes(s,now())){try{speechSynthesis.cancel()}catch(e){}save()}return render()}
+ if(b.id==='resume'&&s){if(E.resumeSes(s,now()))save();return render()}
  if(b.id==='mic')return micTry();
  if(b.id==='said'&&s){const r=s.r[s.cur];r.said++;r.spoke='self';ui.msg='言えたね！';ui.msgc='good';save();return render()}
  if(b.id==='next'&&s){const r=s.r[s.cur];const lg=S.log[S.log.length-1];if(lg&&lg.card===s.plan[s.cur].id){lg.said=r.said;lg.heard=r.heard.slice(-1)[0]||null;lg.spoke=r.spoke||null}E.advance(s,now());resetUi();save();return render()}
