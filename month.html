@@ -873,7 +873,7 @@ return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DO
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/30-1';
+const APP_VER='12/30-2';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -896,6 +896,9 @@ const reload=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===
 const today=()=>E.addDays(realToday(),S.dayOff);
 const now=()=>Date.now()+S.msOff;
 const ses=()=>E.curSes(S,subj,today());
+// お子さんの学年（おうちの人画面で決める。決めていなければ3年生）。1・2年生は一時停止のボタンをひらがなで
+const grade=()=>S.grade||3;
+const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'一時停止',t:'一時停止中',r:'再開'};
 const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
 const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc=''};
 // ---------- 読み上げ・聞き取り ----------
@@ -959,14 +962,14 @@ function kid(){
  const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
  if(r.t0==null){r.t0=now();save()}
  const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
- const head=`<button class="ghost pzb" id="pause">⏸ いちじていし</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
+ const head=`<button class="ghost pzb" id="pause">⏸ ${PZ().b}</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
  if(c.subj==='en')return enItem(m,s,p,r,c,head);
  if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
  return mathItem(m,s,p,r,c,head)}
 function pauseScreen(m,s){
- m.innerHTML=`<div class="done pop"><h2>⏸ いちじていし ちゅう</h2>
- <p class="q">じかんは とまっているよ。もどったら「さいかい」を おしてね。</p>
- <button class="next" id="resume" style="max-width:420px">▶ さいかい</button></div>`}
+ m.innerHTML=`<div class="done pop"><h2>⏸ ${PZ().t}</h2>
+ <p class="q">じかんは とまっているよ。もどったら「${PZ().r}」を おしてね。</p>
+ <button class="next" id="resume" style="max-width:420px">▶ ${PZ().r}</button></div>`}
 function startScreen(m){
  const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
  const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
@@ -1206,6 +1209,7 @@ function parent(){
    <button class="ghost" data-sim="0">今日の分のみ</button><button class="primary" data-sim="1">今日の分を実行して1日進める</button><button class="ghost" data-sim="7">7日分</button><button class="ghost" data-sim="30">30日目まで</button></div>
   <div class="prow"><span>20分ルール：</span><button class="ghost" id="ff">時間を5分進める</button><span>（進めた合計 ${Math.round(S.msOff/60000)}分）</span></div>
   <p class="lead" style="margin:0">自動学習では、問題ごとの結果を乱数で決めて記録します（記録に「自動」と表示）。戻した日付より先の記録はそのまま残ります。</p></div>`}
+ <div class="box"><h3 style="margin-top:0">お子さんの学年</h3><div class="prow"><select id="grade" aria-label="お子さんの学年">${[1,2,3,4,5,6].map(g=>`<option value="${g}"${grade()===g?' selected':''}>${g}年生</option>`).join('')}</select><span>1・2年生にすると、子ども画面の「一時停止」「再開」のボタンを平仮名で表示します。問題は今のところ3年生向けのままです。</span></div></div>
  ${moreBox(d)}
  ${ORDER.map(k=>summary(k,d)).join('')}
  <h3 class="sec">学習カレンダー</h3>${calendar()}
@@ -1377,7 +1381,7 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('storage',e=>{if(e.key===KEY&&reload()){if(view==='par')render();else{resetUi();render()}}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sbPush();if(document.visibilityState==='visible')sbCheck();if(document.visibilityState==='visible'&&!lk.mode){const before=JSON.stringify(S);if(reload()&&JSON.stringify(S)!==before){resetUi();render()}}});
-document.addEventListener('change',e=>{if(e.target.id==='pS'){ui.par.subj=e.target.value;render()}if(e.target.id==='pT'){ui.par.st=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='grade'){S.grade=Number(e.target.value);save();return render()}if(e.target.id==='pS'){ui.par.subj=e.target.value;render()}if(e.target.id==='pT'){ui.par.st=e.target.value;render()}});
 
 // ---------- どの端末でも同じ記録（Supabase） ----------
 // 接続の設定（URL と公開してよい鍵）はおうちの人がこの画面で貼り、この端末に保存する。
