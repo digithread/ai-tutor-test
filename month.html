@@ -873,7 +873,7 @@ return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DO
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/30-2';
+const APP_VER='12/30-3';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -898,7 +898,7 @@ const now=()=>Date.now()+S.msOff;
 const ses=()=>E.curSes(S,subj,today());
 // お子さんの学年（おうちの人画面で決める。決めていなければ3年生）。1・2年生は一時停止のボタンをひらがなで
 const grade=()=>S.grade||3;
-const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'一時停止',t:'一時停止中',r:'再開'};
+const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby>',t:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby><ruby>中<rt>ちゅう</rt></ruby>',r:'<ruby>再開<rt>さいかい</rt></ruby>'};
 const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
 const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc=''};
 // ---------- 読み上げ・聞き取り ----------
@@ -962,14 +962,14 @@ function kid(){
  const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
  if(r.t0==null){r.t0=now();save()}
  const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
- const head=`<button class="ghost pzb" id="pause">⏸ ${PZ().b}</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
+ const head=`<button class="ghost pzb" id="pause" aria-label="${grade()<=2?'いちじていし':'一時停止'}">⏸ ${PZ().b}</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
  if(c.subj==='en')return enItem(m,s,p,r,c,head);
  if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
  return mathItem(m,s,p,r,c,head)}
 function pauseScreen(m,s){
  m.innerHTML=`<div class="done pop"><h2>⏸ ${PZ().t}</h2>
  <p class="q">じかんは とまっているよ。もどったら「${PZ().r}」を おしてね。</p>
- <button class="next" id="resume" style="max-width:420px">▶ ${PZ().r}</button></div>`}
+ <button class="next" id="resume" style="max-width:420px" aria-label="${grade()<=2?'さいかい':'再開'}">▶ ${PZ().r}</button></div>`}
 function startScreen(m){
  const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
  const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
