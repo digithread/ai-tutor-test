@@ -111,8 +111,10 @@ rt{font-size:.5em;font-weight:500}
 .card.ans{border-left-color:var(--red)}
 .next{background:var(--acc);color:var(--onblue);font-size:22px;font-weight:900;min-height:60px;width:100%;margin-top:8px}
 .ghost{background:none;border:2px dashed var(--line);color:var(--sub);font-size:15px;min-height:44px}
-.pzb{float:right;min-height:44px;padding:4px 14px;font-size:16px;margin:-4px 0 6px 8px}
-.pzb rt{font-size:.62em}
+.pzb{float:right;min-height:58px;padding:6px 22px;font-size:21px;font-weight:700;border-width:3px;margin:-6px 0 8px 10px}
+.pzb rt{font-size:.6em}
+.rsb{font-size:30px;min-height:84px;max-width:520px}
+.rsb rt{font-size:.5em}
 .done{text-align:center;padding:24px 10px}
 .done h2{font-size:clamp(28px,6vw,40px);font-weight:900;margin:0 0 6px;line-height:1.25}
 .plan{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0 20px}
@@ -874,7 +876,7 @@ return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DO
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/30-5';
+const APP_VER='12/31-1';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -970,7 +972,7 @@ function kid(){
 function pauseScreen(m,s){
  m.innerHTML=`<div class="done pop"><h2>⏸ ${PZ().t}</h2>
  <p class="q">じかんは とまっているよ。もどったら「${PZ().r}」を おしてね。</p>
- <button class="next" id="resume" style="max-width:420px" aria-label="${grade()<=2?'さいかい':'再開'}">▶ ${PZ().r}</button></div>`}
+ <button class="next rsb" id="resume" aria-label="${grade()<=2?'さいかい':'再開'}">▶ ${PZ().r}</button></div>`}
 function startScreen(m){
  const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
  const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
