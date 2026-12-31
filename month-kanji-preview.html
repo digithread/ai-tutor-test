@@ -252,7 +252,7 @@ footer a{color:inherit}
 <div id="upd" class="upd" role="status" hidden></div>
 <footer>4月からの本番に向けた予行演習用の試作です。AIはまだ使っていません。記録はこのブラウザの中にあり、おうちの人画面からSupabaseにつなぐと、どの端末でも同じ記録になります。<span id="sbFoot"></span>おうちの人の画面は4けたの暗証番号で開きます（番号はこの端末の中だけに保存します）。英語の単語と文、算数の問題、国語の文章と問題はすべてこのページ用に作ったもので、実際の教科書とはちがいます。国語の語彙は、国立国語研究所「教育基本語彙データベース」（CC BY 4.0）から3年生の語を選び、意味と例文と問題はこのページ用に作りました。漢字の字形と書き順は <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（Copyright © 2009/2010/2011 Ulrich Apel、<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 3.0</a>）をもとにしています。<br><span id="verFoot"></span></footer>
 <script>
-if(new URLSearchParams(location.search).get('selftest')==='1'){localStorage.removeItem('ai-tutor-month-kjtest');localStorage.removeItem('ai-tutor-month-pin')}
+if(new URLSearchParams(location.search).get('selftest')==='1'||new URLSearchParams(location.search).get('selftest')==='3'){localStorage.removeItem('ai-tutor-month-kjtest');localStorage.removeItem('ai-tutor-month-pin')}
 </script>
 <script>
 /* 漢字の線の判定（kanji/trace-core.js と同じ） */
@@ -1650,6 +1650,12 @@ async function toKanji(want){
  return false}
 async function run(){
  await wait(400);
+ if(P==='3'){
+  // 6日分を自動で進め、7日目（まとめの日）の小テストを開く
+  const S=Object.keys(st()).length?st():ENGINE.fresh(ENGINE.ymd(new Date()));const base=ENGINE.ymd(new Date());const nw=Date.now();
+  for(let d=0;d<6;d++){ENGINE.simulate(S,'ja',ENGINE.addDays(base,d),0.8,nw)}
+  S.dayOff=6;localStorage.setItem('ai-tutor-month-kjtest',JSON.stringify(S));
+  log.push('6日分を進めた → ?selftest=4');show();setTimeout(()=>location.replace(location.pathname+'?selftest=4'),600);return}
  q('button[data-s="ja"]').click();await wait(100);
  const startBtn=q('#start');log.push('国語の開始画面: '+(q('#kid').innerText.replace(/\s+/g,' ').slice(0,80)));
  startBtn.click();
@@ -1700,12 +1706,6 @@ async function run(){
   q('#kjSize').click();await wait(100);log.push('切りかえ後: '+(q('.kj-boxes.big')?'大きい':'もとの大きさ')+' / ボタン='+q('#kjSize').textContent);
   q('#kjSize').click();await wait(100);log.push('もどした後: '+(q('.kj-boxes.big')?'大きい':'もとの大きさ'));
   show()}
- if(P==='3'){
-  // 6日分を自動で進め、7日目（まとめの日）の小テストを開く
-  const S=st();const base=ENGINE.ymd(new Date());const nw=Date.now();
-  for(let d=0;d<6;d++){ENGINE.simulate(S,'ja',ENGINE.addDays(base,d),0.8,nw)}
-  S.dayOff=6;localStorage.setItem('ai-tutor-month-kjtest',JSON.stringify(S));
-  log.push('6日分を進めた → ?selftest=4');show();setTimeout(()=>location.replace(location.pathname+'?selftest=4'),600);return}
  if(P==='4'){
   log.push('開始画面: '+q('#kid').innerText.replace(/\s+/g,' ').slice(0,120));
   const ok=await toKanji('rev');const h=q('.pzh .num');log.push('漢字の問題まで進む: '+(ok?'OK':'NG')+' / 見出し: '+(h?h.textContent:''));show();if(!ok)return;
