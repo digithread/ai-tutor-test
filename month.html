@@ -111,7 +111,8 @@ rt{font-size:.5em;font-weight:500}
 .card.ans{border-left-color:var(--red)}
 .next{background:var(--acc);color:var(--onblue);font-size:22px;font-weight:900;min-height:60px;width:100%;margin-top:8px}
 .ghost{background:none;border:2px dashed var(--line);color:var(--sub);font-size:15px;min-height:44px}
-.pzb{float:right;min-height:58px;padding:6px 22px;font-size:21px;font-weight:700;border-width:3px;margin:-6px 0 8px 10px}
+.pzh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.pzb{flex:none;min-height:58px;padding:6px 22px;font-size:21px;font-weight:700;border-width:3px}
 .pzb rt{font-size:.6em}
 .rsb{font-size:30px;min-height:84px;max-width:520px}
 .rsb rt{font-size:.5em}
@@ -876,7 +877,7 @@ return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DO
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/31-1';
+const APP_VER='12/31-2';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -965,7 +966,7 @@ function kid(){
  const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
  if(r.t0==null){r.t0=now();save()}
  const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
- const head=`<button class="ghost pzb" id="pause" aria-label="${grade()<=2?'いちじていし':'一時停止'}">⏸ ${PZ().b}</button><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div>`;
+ const head=`<div class="pzh"><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div><button class="ghost pzb" id="pause" aria-label="${grade()<=2?'いちじていし':'一時停止'}">⏸ ${PZ().b}</button></div>`;
  if(c.subj==='en')return enItem(m,s,p,r,c,head);
  if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
  return mathItem(m,s,p,r,c,head)}
