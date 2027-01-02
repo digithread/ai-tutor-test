@@ -286,6 +286,10 @@ footer a{color:inherit}
 .hsg{gap:18px}
 @media(max-width:760px){.hsg{gap:6px}.hs-wrap{padding:4px 10px 8px;margin-bottom:8px}.hs:not(.mini){--hc:clamp(34px,8.6vw,44px)}}
 @media(min-width:560px) and (max-width:900px){.hsg{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:16px}}
+/* スマホの幅：筆算と数字ボタンが1画面に入るように小さめに */
+@media(max-width:559px){.hs:not(.mini){--hc:clamp(32px,8.4vw,37px)}.hs-ch{margin-bottom:4px}.hs-ch span{font-size:13px;padding:0 8px}
+ .hs-ask .q{min-height:0;margin:2px 0;font-size:20px}.hs-ask .msg{font-size:16px;line-height:1.4;min-height:2.8em;margin:0 0 4px}
+ .hpad{gap:6px;margin-top:4px}.hpad button{min-height:50px;font-size:25px}.hs-big{font-size:28px;margin:0 0 4px}.hs-say{min-height:0}.hs-say p{font-size:19px;line-height:1.65}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1472,7 +1476,7 @@ function hisWork(st,R,full){
  if(s.t==='shiki')P.push(`<div class="opts">${shuffle(s.o,st.n*7+st.d).map(t=>`<div class="opt"><button class="o" data-hv="${esc(t)}">${esc(t)}</button></div>`).join('')}</div>`);
  else if(s.t==='next')P.push(`<div class="hs-two"><button class="o" data-hv="down">⬇ つぎの数を おろす</button><button class="o" data-hv="end">■ これで おわり</button></div>`);
  else if(hNum(s)){if(s.t==='chk')P.push(`<div class="fields"><span class="t">${st.d} × ${s.q} ＝</span><span class="fbox" style="display:inline-grid;place-items:center">${ent||'□'}</span></div>`);
-  P.push(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-hk="${n}">${n}</button>`).join('')}<button class="sm" data-hk="c">けす</button><button data-hk="0">0</button><button class="go hgo" id="hgo">きめる</button></div>`)}
+  P.push(`<div class="pad hpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-hk="${n}">${n}</button>`).join('')}<button class="sm" data-hk="c">けす</button><button data-hk="0">0</button><button class="go hgo" id="hgo">きめる</button></div>`)}
  P.push(R.hi===i?`<div class="card" style="margin-top:14px"><b>ヒント</b><p>${hHint(st,i)}</p></div>`:`<div class="acts one"><button class="hint" id="hhint">ヒント</button></div>`);
  return[fig,P.join('')]}
 // 1手の答えあわせ。おわったら true
