@@ -230,10 +230,11 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
 .kj-boxes.big .kj-cell.on .kj-box{width:min(100%,600px,64vh);width:min(100%,600px,64svh)}
 footer a{color:inherit}
 /* 算数：わり算の筆算 */
-.hs{--hc:clamp(38px,10vw,54px);display:inline-grid;justify-content:start;font-weight:900;font-size:calc(var(--hc)*.72);line-height:1;font-variant-numeric:tabular-nums;font-family:Andika,var(--round)}
+.hs{--plh:calc(var(--hc)*.5);--hc:clamp(38px,10vw,54px);display:inline-grid;justify-content:start;font-weight:900;font-size:calc(var(--hc)*.72);line-height:1;font-variant-numeric:tabular-nums;font-family:Andika,var(--round)}
 .hs.mini{--hc:clamp(28px,7.4vw,38px)}
 .hs>*{display:grid;place-items:center}
-.hs .pl{font:700 calc(var(--hc)*.28)/1 var(--round);color:var(--sub)}
+.hs .pl{font:700 calc(var(--hc)*.29)/1 var(--round);color:var(--sub);white-space:nowrap;letter-spacing:-.02em}
+.hs .pl br{display:none}.hs.mini{--plh:2.1rem}.hs.mini .pl{font-size:12px;line-height:1.15;text-align:center}.hs.mini .pl br{display:inline}
 .hs .par{width:100%;height:100%;display:block;overflow:visible}
 .hs .par path{fill:none;stroke:var(--ink);stroke-width:3px}
 .hs .c{position:relative;min-height:0;padding:0;border-radius:6px}
@@ -287,7 +288,7 @@ footer a{color:inherit}
 @media(max-width:760px){.hsg{gap:6px}.hs-wrap{padding:4px 10px 8px;margin-bottom:8px}.hs:not(.mini){--hc:clamp(34px,8.6vw,44px)}}
 @media(min-width:560px) and (max-width:900px){.hsg{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:16px}}
 /* スマホの幅：筆算と数字ボタンが1画面に入るように小さめに */
-@media(max-width:559px){.hs:not(.mini){--hc:clamp(32px,8.4vw,37px)}.hs-ch{margin-bottom:4px}.hs-ch span{font-size:13px;padding:0 8px}
+@media(max-width:559px){.hs{--plh:2.1rem}.hs .pl{font-size:12.5px;line-height:1.15;text-align:center}.hs .pl br{display:inline}.hs:not(.mini){--hc:clamp(32px,8.4vw,37px)}.hs-ch{margin-bottom:4px}.hs-ch span{font-size:13px;padding:0 8px}
  .hs-ask .q{min-height:0;margin:2px 0;font-size:20px}.hs-ask .msg{font-size:16px;line-height:1.4;min-height:2.8em;margin:0 0 4px}
  .hpad{gap:6px;margin-top:4px}.hpad button,.hpad .hgo{min-height:50px}.hpad button:not(.sm,.hgo){font-size:25px}.hpad .hgo{font-size:18px}.hs-big{font-size:28px;margin:0 0 4px}.hs-say{min-height:0}.hs-say p{font-size:19px;line-height:1.65}}
 </style>
@@ -1066,7 +1067,7 @@ return{HIS,HIS_N,H_PER_DAY,H_REV,H_AGAIN,hisSteps,hisN,hisOpt,lesPair,nextLes,le
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='1/2-2';
+const APP_VER='1/2-3';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -1413,7 +1414,7 @@ function hisBoard(st,upto,o={}){
  if(o.posAt!=null)box['0,'+o.posAt]='';
  const see=new Set();if(o.see!=null){const s=st[o.see];if(s&&s.cur!=null&&s.c0!=null){const r=s.row-(s.t==='kake'?1:s.t==='hiku'?2:0);for(let c=s.c0;c<=s.c;c++)see.add(r+','+c)}else if(s&&s.t==='pos')for(let c=0;c<=s.c;c++)see.add('1,'+c)}
  const H=[`<span class="dv" style="grid-row:3;grid-column:1">${d}</span><svg class="par" style="grid-row:3;grid-column:2" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 2Q20 50 4 98" vector-effect="non-scaling-stroke"/><path d="M4 2H20" vector-effect="non-scaling-stroke"/></svg>`];
- H_PL(L).forEach((t,i)=>H.push(`<span class="pl" style="grid-row:1;grid-column:${i+3}">${t}</span>`));
+ H_PL(L).forEach((t,i)=>H.push(`<span class="pl" style="grid-row:1;grid-column:${i+3}"><span>${t}の<br>位</span></span>`));
  for(let r=0;r<(o.rows||rows);r++)for(let c=0;c<L;c++){const k=r+','+c,v=cell[k],cl=['c'];
   if(r===1)cl.push('hn');if(mk.has(k))cl.push('hot');if(see.has(k))cl.push('see');
   if(lines.some(([lr,a0,b0])=>lr===r&&c>=a0&&c<=b0))cl.push('ln');
@@ -1421,7 +1422,7 @@ function hisBoard(st,upto,o={}){
   if(tap&&r===0)H.push(`<button class="c tapc" ${at} data-hp="${c}" aria-label="${H_PL(L)[c]}の位の上">？</button>`);
   else if(k in box)H.push(`<span class="${cl.join(' ')} act" ${at}>${esc(box[k])}</span>`);
   else if(v!=null||cl.length>1)H.push(`<span class="${cl.join(' ')}" ${at}>${v==null?'':esc(v)}</span>`)}
- return`<div class="hs${o.mini?' mini':''}" style="grid-template-columns:var(--hc) calc(var(--hc)*.42) repeat(${L},var(--hc));grid-template-rows:calc(var(--hc)*.5) repeat(${o.rows||rows},var(--hc))" role="group" aria-label="${st.n} ÷ ${d} の筆算">${H.join('')}</div>`}
+ return`<div class="hs${o.mini?' mini':''}" style="grid-template-columns:var(--hc) calc(var(--hc)*.42) repeat(${L},var(--hc));grid-template-rows:var(--plh) repeat(${o.rows||rows},var(--hc))" role="group" aria-label="${st.n} ÷ ${d} の筆算">${H.join('')}</div>`}
 const hChips=t=>`<div class="hs-ch" aria-hidden="true">${[['tate','立てる'],['kake','かける'],['hiku','ひく'],['next','おろす']].map(([k,n],i)=>`<span class="${t===k?'on':''}">${i+1} ${n}</span>`).join('<i>→</i>')}</div>`;
 const hAns=(q,r,w)=>`${q}${w?w.u:''}${r?` あまり ${r}${w?w.v:''}`:''}`;
 // 分けているところの絵（たば・ばらが少ないときだけ）
