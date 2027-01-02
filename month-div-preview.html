@@ -1961,9 +1961,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#updGo'))updGo()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck(true)});
 setInterval(()=>{if(document.visibilityState==='visible')updCheck(false)},15*60000);
 {const vf=$('verFoot');if(vf)vf.textContent='版 '+APP_VER}
+{const q=new URLSearchParams(location.search);
+if(q.has('k')){subj='math';S=E.fresh(realToday());const s=E.startSession(S,'math',today(),now());s.les={k:+q.get('k')-1,rep:+(q.get('rep')||0),rv:false,i:+q.get('i'),done:null,miss:0,hs:{},tr:null};
+ if(q.has('si')){s.les.tr={si:+q.get('si'),sm:0,wrong:0,hints:0,hs:{},hi:null}}}
+if(q.has('c')){subj='math';S=E.fresh(realToday());const s=E.startSession(S,'math',today(),now());s.les.done=1;s.plan[0]={id:q.get('c'),kind:q.get('kind')||'new'};s.r[0].si=+(q.get('si')||0);s.r[0].hs={};if(q.has('hi'))s.r[0].hi=s.r[0].si}
+if(q.has('par')){view='par';S=E.fresh(realToday());for(let d=0;d<8;d++){S.dayOff=d;ORDER.forEach(k=>E.simulate(S,k,today(),.7,now()));}S.log.forEach((l,i)=>{if(/^m\.h/.test(l.card)&&l.res!=='ok')l.hs={[['tate','kake','hiku','next'][i%4]]:1}})}}
 render();
-sbStart();
-
 }
 </script>
 </body>
