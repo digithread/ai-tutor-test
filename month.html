@@ -1066,7 +1066,7 @@ return{HIS,HIS_N,H_PER_DAY,H_REV,H_AGAIN,hisSteps,hisN,hisOpt,lesPair,nextLes,le
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='1/2-1';
+const APP_VER='1/2-2';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -1410,7 +1410,8 @@ function hisBoard(st,upto,o={}){
   else if(a.t==='tate')box['0,'+a.c]=o.entry||'';
   else if(a.t==='kake'){const E=(o.entry||'').split(''),n=a.c-a.c0+1;for(let c=a.c0;c<=a.c;c++)box[a.row+','+c]=E[c-a.c0-(n-E.length)]||''}
   else if(a.t==='hiku')box[a.row+','+a.c]=o.entry||''}
- const see=new Set();if(o.see){const s=st[o.see];if(s&&s.cur!=null&&s.c0!=null){const r=s.row-(s.t==='kake'?1:s.t==='hiku'?2:0);for(let c=s.c0;c<=s.c;c++)see.add(r+','+c)}else if(s&&s.t==='pos')for(let c=0;c<=s.c;c++)see.add('1,'+c)}
+ if(o.posAt!=null)box['0,'+o.posAt]='';
+ const see=new Set();if(o.see!=null){const s=st[o.see];if(s&&s.cur!=null&&s.c0!=null){const r=s.row-(s.t==='kake'?1:s.t==='hiku'?2:0);for(let c=s.c0;c<=s.c;c++)see.add(r+','+c)}else if(s&&s.t==='pos')for(let c=0;c<=s.c;c++)see.add('1,'+c)}
  const H=[`<span class="dv" style="grid-row:3;grid-column:1">${d}</span><svg class="par" style="grid-row:3;grid-column:2" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 2Q20 50 4 98" vector-effect="non-scaling-stroke"/><path d="M4 2H20" vector-effect="non-scaling-stroke"/></svg>`];
  H_PL(L).forEach((t,i)=>H.push(`<span class="pl" style="grid-row:1;grid-column:${i+3}">${t}</span>`));
  for(let r=0;r<(o.rows||rows);r++)for(let c=0;c<L;c++){const k=r+','+c,v=cell[k],cl=['c'];
@@ -1471,7 +1472,7 @@ const hMax=s=>s.t==='chk'?3:s.t==='kake'?s.c-s.c0+1:1;
 // 手を動かす所。R＝{si:いまの手, sm:この手のまちがい, hs:{手ごとのまちがい}, wrong, hints, hi:ヒントを出した手}
 function hisWork(st,R,full){
  const i=Math.min(R.si||0,st.length-1),s=st[i],ent=ui.he||'';
- const fig=`<div class="hs-wrap">${hisBoard(st,i,{act:i,entry:ent,see:full?i:0})}</div>`;
+ const fig=`<div class="hs-wrap">${hisBoard(st,i,{act:i,entry:ent,see:full?i:null})}</div>`;
  const P=[`<div class="hs-ask">${hChips(s.t==='next'?'':s.t)}<p class="q">${s.t==='chk'||s.t==='next'?'':`<b class="stp">${H_STEP[s.t]}</b>`}${hAsk(st,i,full)}</p><div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div></div>`];
  if(s.t==='shiki')P.push(`<div class="opts">${shuffle(s.o,st.n*7+st.d).map(t=>`<div class="opt"><button class="o" data-hv="${esc(t)}">${esc(t)}</button></div>`).join('')}</div>`);
  else if(s.t==='next')P.push(`<div class="hs-two"><button class="o" data-hv="down">⬇ つぎの数を おろす</button><button class="o" data-hv="end">■ これで おわり</button></div>`);
@@ -1517,7 +1518,7 @@ function lesPage(m,l,s){
  const nav=(nx,dis)=>`<div class="hs-nav"><button class="ghost" id="lesP"${i?'':' disabled'}>◀ もどる</button><button class="next" id="lesN"${dis?' disabled':''}>${nx}</button></div>`;
  if(i===0){m.innerHTML=`${head}${bar}<div class="grid hsg"><section><h2 class="hs-t">${esc(t)}</h2>${l.rep&&!l.rv?'<p class="lead">きのうと 同じ形を、ちがう数で もう一度 見てみよう。</p>':l.rv?'<p class="lead">まえに まちがえやすかった形を、もう一度 見てみよう。</p>':''}<div class="card"><b>きょうの ポイント</b><p>${esc(pt)}</p></div>${hChips('')}</section><section><p class="q">${oa.word?esc(oa.word.q):'この計算で、やり方を 見ていくよ。'}</p>${oa.word?'':`<p class="big hs-big">${ex}</p><div class="hs-wrap">${hisBoard(A,0,{rows:2})}</div>`}${nav('やり方を 見る ▶')}</section></div>`;return}
  if(i<=N){const k=i-1,x=A[k];
-  m.innerHTML=`${head}${bar}<div class="grid hsg"><section>${oa.word?`<p class="q hs-wq">${esc(oa.word.q)}</p>`:''}<div class="hs-wrap">${hisBoard(A,i,{hot:k,see:k})}</div></section><section>${hChips(x.t)}<div class="hs-say"><b class="stp">${H_STEP[x.t==='next'?(x.a==='down'?'down':'end'):x.t]}</b><p>${hSay(A,k)}</p>${k===N-1?`<p class="hs-fin">答え　${hAns(Math.floor(A.n/A.d),A.n%A.d,oa.word)}</p>`:''}${hPic(A,k)}</div>${nav('つぎへ ▶')}</section></div>`;return}
+  m.innerHTML=`${head}${bar}<div class="grid hsg"><section>${oa.word?`<p class="q hs-wq">${esc(oa.word.q)}</p>`:''}<div class="hs-wrap">${hisBoard(A,i,{hot:k,see:k,posAt:x.t==='pos'?x.a:null})}</div></section><section>${hChips(x.t)}<div class="hs-say"><b class="stp">${H_STEP[x.t==='next'?(x.a==='down'?'down':'end'):x.t]}</b><p>${hSay(A,k)}</p>${k===N-1?`<p class="hs-fin">答え　${hAns(Math.floor(A.n/A.d),A.n%A.d,oa.word)}</p>`:''}${hPic(A,k)}</div>${nav('つぎへ ▶')}</section></div>`;return}
  if(i===N+1){const T=l.rep?E.hisSteps(...E.lesPair({...l,rep:0})[0],{}):A;m.innerHTML=`${head}${bar}<div class="hs-trap">${hTrap(T,l)}${nav('いっしょに やってみる ▶')}</div>`;return}
  const R=l.tr||(l.tr={si:0,sm:0,wrong:0,hints:0,hs:{},hi:null}),fin=R.si>=B.length;
  const q=ob.word?`<p class="q hs-wq">${esc(ob.word.q)}</p>`:`<p class="big hs-big">${B.n} ÷ ${B.d}</p>`;
