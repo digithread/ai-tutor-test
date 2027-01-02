@@ -229,6 +229,67 @@ body:has(.upd:not([hidden])){padding-bottom:84px}
 .kj-boxes.big .kj-cell.on{order:1;flex:1 0 100%}
 .kj-boxes.big .kj-cell.on .kj-box{width:min(100%,600px,64vh);width:min(100%,600px,64svh)}
 footer a{color:inherit}
+/* 算数：わり算の筆算 */
+.hs{--hc:clamp(38px,10vw,54px);display:inline-grid;justify-content:start;font-weight:900;font-size:calc(var(--hc)*.72);line-height:1;font-variant-numeric:tabular-nums;font-family:Andika,var(--round)}
+.hs.mini{--hc:clamp(28px,7.4vw,38px)}
+.hs>*{display:grid;place-items:center}
+.hs .pl{font:700 calc(var(--hc)*.28)/1 var(--round);color:var(--sub)}
+.hs .par{width:100%;height:100%;display:block;overflow:visible}
+.hs .par path{fill:none;stroke:var(--ink);stroke-width:3px}
+.hs .c{position:relative;min-height:0;padding:0;border-radius:6px}
+.hs .hn{border-top:3px solid var(--ink);border-radius:0}
+.hs .ln{border-bottom:3px solid var(--ink);border-radius:0}
+.hs .see{background:color-mix(in srgb,var(--tape) 38%,transparent)}
+.hs .hot{color:var(--red)}
+.hs .act{background:color-mix(in srgb,var(--acc) 12%,var(--card));outline:3px dashed var(--acc);outline-offset:-3px;color:var(--acc);border-radius:8px}
+.hs .tapc{background:var(--card);border:3px dashed var(--acc);color:var(--acc);border-radius:10px;font-size:calc(var(--hc)*.5);width:calc(100% - 4px);height:calc(100% - 4px);place-self:center}
+.hs-wrap{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 14px 12px;display:flex;justify-content:center;margin:0 0 12px;overflow-x:auto}
+.hs-big{font-size:clamp(32px,7vw,48px);margin:2px 0 10px}
+.hs-ch{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 10px}
+.hs-ch span{font-weight:700;font-size:15px;border:2px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--sub);background:var(--card);white-space:nowrap}
+.hs-ch span.on{background:var(--acc);border-color:var(--acc);color:var(--onblue)}
+.hs-ch i{font-style:normal;color:var(--mute);font-size:13px}
+.stp{display:inline-block;font:900 16px/1.6 var(--round);background:var(--tape);color:var(--onTape);border-radius:6px;padding:1px 10px;margin-right:8px}
+.hs-ask .q{margin:4px 0 6px;min-height:2.6em;line-height:1.5}
+.hs-ask .msg{font-size:18px;margin:0 0 8px;min-height:3.2em}
+#kid .hs-ask .msg.good::before{width:1.8em!important;height:1.8em!important}
+.hs-two{display:grid;gap:10px}
+.hs-two .o{background:var(--key);border:2px solid var(--line);border-bottom-width:5px;font-size:21px;font-weight:700;min-height:66px;border-radius:12px}
+.pad .hgo{--sh:var(--reddeep);background:var(--red);color:light-dark(#fff,#2a1210);font-size:19px;border:0;padding:4px}
+.hs-say{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--tape);border-radius:6px;padding:12px 16px;min-height:220px}
+.hs-say p{font:600 21px/1.75 var(--hand);margin:8px 0 6px}
+.hs-say p b{color:var(--red);font-size:1.15em}
+.hs-fin{font:900 clamp(26px,5vw,34px)/1.4 var(--round)!important;color:var(--red);margin:4px 0 8px}
+.hs-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:10px;align-items:stretch;margin-top:14px}
+.hs-nav .next{margin-top:0}
+.hs-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 14px}
+.hs-bar i{display:block;height:100%;background:var(--acc)}
+.hs-t{font-size:clamp(26px,5vw,36px);font-weight:900;line-height:1.35;margin:4px 0 12px}
+.hs-wq{font-size:clamp(18px,3vw,21px);line-height:1.6;margin:0 0 10px}
+.hs-pic .cap{font-size:14px;color:var(--sub);font-weight:700;margin:4px 0}
+.hs-pic .gr{display:flex;flex-wrap:wrap;gap:6px}
+.hs-pic .gr>span{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;align-content:flex-end;border:2px solid var(--line);border-radius:8px;padding:5px 6px;min-width:34px;min-height:44px;max-width:88px;background:var(--paper)}
+.hs-pic .gr>span.rest{border-style:dashed;border-color:var(--red)}
+.hs-pic small{font-size:12px;color:var(--sub);width:100%;line-height:1.2}
+.hs-pic i{display:block;background:color-mix(in srgb,var(--acc) 70%,var(--card));border-radius:2px}
+.hs-pic .b1{width:10px;height:10px;border-radius:50%}.hs-pic .b10{width:7px;height:32px}.hs-pic .b100{width:26px;height:26px;background-image:linear-gradient(var(--card) 1px,transparent 1px),linear-gradient(90deg,var(--card) 1px,transparent 1px);background-size:5.2px 5.2px}
+.hs-trap{max-width:760px;margin:0 auto}
+.hs-cmp{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hs-cmp figure{margin:0;flex:1 1 150px;max-width:340px;text-align:center}
+.hs-cmp .hs-wrap{margin-bottom:4px;min-height:100%;border-color:var(--red);border-width:3px;padding:6px 8px 10px}
+.hs-cmp figure{display:flex;flex-direction:column}.hs-cmp .hs-wrap{min-height:0;flex:1}
+.hs-cmp .ng .hs-wrap{border-color:var(--mute);border-style:dashed}
+.hs-cmp figcaption{font-weight:900;font-size:18px;color:var(--red)}.hs-cmp .ng figcaption{color:var(--sub)}
+.hs-st{display:grid;gap:4px;margin:6px 0}
+.hs-st div{display:grid;grid-template-columns:11em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.hs-st i{display:block;height:14px;border-radius:4px;background:var(--red)}
+.hsg{gap:18px}
+@media(max-width:760px){.hsg{gap:6px}.hs-wrap{padding:4px 10px 8px;margin-bottom:8px}.hs:not(.mini){--hc:clamp(34px,8.6vw,44px)}}
+@media(min-width:560px) and (max-width:900px){.hsg{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:16px}}
+/* スマホの幅：筆算と数字ボタンが1画面に入るように小さめに */
+@media(max-width:559px){.hs:not(.mini){--hc:clamp(32px,8.4vw,37px)}.hs-ch{margin-bottom:4px}.hs-ch span{font-size:13px;padding:0 8px}
+ .hs-ask .q{min-height:0;margin:2px 0;font-size:20px}.hs-ask .msg{font-size:16px;line-height:1.4;min-height:2.8em;margin:0 0 4px}
+ .hpad{gap:6px;margin-top:4px}.hpad button,.hpad .hgo{min-height:50px}.hpad button:not(.sm,.hgo){font-size:25px}.hpad .hgo{font-size:18px}.hs-big{font-size:28px;margin:0 0 4px}.hs-say{min-height:0}.hs-say p{font-size:19px;line-height:1.65}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -390,8 +451,8 @@ const ENGINE=(()=>{
 // ===== 1か月の決まり =====
 const IV=[1,3,7,14,30];               // 復習の間かく（日）。段階0〜4
 const DONE_STAGE=3;                     // この段階まで来たら「おぼえた」（7日後の復習を2回続けてヒントなしで正解）
-const NEW_CAP={en:6,math:5,ja:8};            // 1日に出すあたらしい問題の上限（前の日の残りを含む）
-const REV_CAP={en:20,math:15,ja:11};          // 1日に出す復習の上限（まとめの日は1.5倍）
+const NEW_CAP={en:6,math:4,ja:8};            // 1日に出すあたらしい問題の上限（前の日の残りを含む）。算数はほかに筆算のわり算を H_PER_DAY 問
+const REV_CAP={en:20,math:10,ja:11};          // 1日に出す復習の上限（まとめの日は1.5倍）。算数はほかに筆算のわり算を H_REV 問
 const EXTRA_CAP=6;                      // まとめの日の「にがてチャレンジ」の数
 const MORE_NEW={en:3,math:3,ja:4},MORE_WEAK={en:3,math:3,ja:4}; // 「もっと学ぶ」1回分：次の日からの新しい問題と、苦手の復習を半分ずつ
 const SOFT=17*60, HARD=20*60;           // 17分をこえたら新しい問題をやめて「もう一回」へ。20分でおわり
@@ -780,8 +841,113 @@ function studyDayFor(S,subj,date){const s=S.ses[sesKey(subj,date)];if(s)return s
 // 「もっと学ぶ」で先に進んだ日数。ふだんの日も、その分先の問題まで出す
 const lead=(S,subj)=>(S.lead&&S.lead[subj])||0;
 const NEW_ORDER=(a,b)=>a.day-b.day||(a.type==='sent')-(b.type==='sent')||a.k-b.k||a.id.localeCompare(b.id);
+// ===== わり算の筆算（2027-01-02）：1日1回の「教えるページ」24回ぶんと、問題 24回×4問＝96問 =====
+// 1回ぶん＝[題, ポイント, つまずき[種類, 文]]。数は HIS_N に [例, やってみよう, 例2, やってみよう2, 問題1〜4] の順（例2は、もう一度教えるとき用）
+const H_PER_DAY=2;        // 1日のあたらしい筆算の問題（教えるページと同じ形）
+const H_REV=4;            // 1日の筆算の復習の上限（まとめの日も同じ）
+const H_AGAIN=3;          // 「やってみよう」でこの回数以上まちがえたら、つぎの日にもう一度同じ形を教える（1回まで）
+const HIS_N=[["A",[[56,7],[32,4],[24,4],[30,5],[63,9],[64,8],[12,3],[20,4]]],["B",[[45,7],[38,5],[44,6],[65,7],[22,9],[21,4],[28,5],[65,9]]],["C",[[52,6],[61,8],[52,9],[67,8],[41,7],[51,8],[80,9],[34,6]]],["D",[[69,3],[84,4],[48,2],[36,3],[84,2],[39,3],[28,2],[93,3]]],["E",[[72,3],[56,4],[32,2],[58,2],[81,3],[85,5],[38,2],[90,6]]],["E",[[75,5],[96,4],[70,2],[65,5],[54,2],[51,3],[60,5],[92,4]]],["F",[[76,3],[95,4],[74,3],[81,5],[59,4],[96,7],[77,4],[94,5]]],["F",[[83,3],[77,6],[91,2],[67,5],[71,2],[53,3],[87,7],[78,5]]],["G",[[62,3],[81,4],[82,8],[95,9],[60,3],[80,8],[96,9],[64,6]]],["G",[[80,4],[92,3],[42,4],[51,5],[97,9],[60,6],[92,9],[85,8]]],["M",[[73,3],[58,4],[77,2],[76,5],[31,2],[78,4],[86,3],[95,2]]],["R",[[87,5],[61,2],[41,4],[68,5],[84,3],[61,5],[90,9],[61,4]]],["H",[[548,4],[735,3],[663,5],[507,2],[974,4],[819,6],[344,3],[485,2]]],["H",[[739,3],[587,2],[707,5],[826,2],[674,5],[525,2],[936,3],[926,5]]],["I",[[612,6],[824,4],[739,7],[506,5],[824,8],[803,2],[926,3],[607,2]]],["I",[[743,7],[419,2],[413,4],[648,6],[907,3],[417,2],[420,4],[809,8]]],["J",[[650,5],[960,4],[921,4],[841,3],[915,7],[782,6],[481,3],[940,2]]],["Q",[[843,6],[921,3],[902,5],[605,3],[601,5],[617,6],[571,3],[878,8]]],["K",[[256,4],[378,6],[332,4],[352,8],[190,5],[513,9],[300,4],[846,9]]],["K",[[435,5],[196,7],[504,9],[138,3],[504,8],[336,7],[294,3],[301,7]]],["L",[[365,7],[259,4],[120,7],[350,8],[332,7],[317,4],[286,6],[356,8]]],["Z",[[423,6],[562,7],[725,9],[303,5],[242,4],[633,7],[724,8],[404,5]]],["N",[[74,4],[85,3],[57,4],[84,7],[75,6],[75,3],[93,8],[96,6]]],["P",[[258,6],[173,5],[138,4],[385,5],[285,6],[345,5],[558,7],[510,6]]]];
+const HIS=[
+['筆算の 形を おぼえよう','わり算の筆算は「立てる → かける → ひく」の じゅん番で すすむよ。まず、数を書く場所を おぼえよう。',['shift','答えの 8を、5の上に 書いてしまう まちがいだよ。「56の中に 7がいくつ」と 考えたから、8は 56のおわりの 6の上（一の位）に 書くよ。']],
+['あまりが 出る 筆算','ひいて のこった数が「あまり」だよ。あまりは、わる数より かならず 小さくなるよ。',['noamari','あまりを 書きわすれる まちがいだよ。ひいて のこった 3も、答えに 書こう。']],
+['立てる数の 見つけ方','わる数のだんの九九で、わられる数を こえない いちばん大きい数を 立てるよ。',['small','立てる数が 小さすぎる まちがいだよ。のこりが わる数と 同じか、それより 大きかったら、もう1つ 大きい数を 立てられるよ。']],
+['十の位から じゅんばんに わろう','答えが 2けたに なるときは、十の位から わるよ。十の位が おわったら、一の位の数を「おろす」よ。',['noorosu','一の位の 9を おろしわすれた まちがいだよ。まだ わっていない数が ないか、かならず 見よう。']],
+['十の位で のこりが 出るとき','十の位で わって のこりが 出たら、おろした数と くっつけて、つづきを わるよ。',['drop','のこりの 1を わすれて、おろした 2だけを わろうとした まちがいだよ。のこりの 1と おろした 2で、12に なるよ。']],
+['のこりと おろした数を くっつけよう','のこった 10のたばを ばらにして、一の位の数と あわせて わるよ。',['drop','のこりの 2を わすれた まちがいだよ。のこりの 2と おろした 5で、25に なるよ。']],
+['2けたの答えと あまり','「立てる・かける・ひく・おろす」を くりかえして、おろす数が なくなったら おわり。さいごの のこりが あまりだよ。',['noamari','あまりを 書きわすれる まちがいだよ。さいごに のこった数を、かならず 見よう。']],
+['あまりが 大きすぎないか 見よう','さいごの あまりを、わる数と くらべよう。あまりの ほうが 小さければ だいじょうぶ。',['small','あまりが わる数と 同じか、それより 大きいね。まだ わけられるから、立てる数を 1つ 大きくしよう。']],
+['一の位に 0が 立つとき','おろした数が わる数より 小さいときは、0を立てるよ。0を わすれると、答えの けたが かわってしまうよ。',['zero','一の位の 0を わすれた まちがいだよ。これだと、答えが 20でなくて 2に なってしまうよ。']],
+['0を わすれない コツ','わられる数の 一の位まで、答えの数字が ならんでいるか 見よう。あいていたら、0の書きわすれかも。',['zero','一の位の 上が あいているね。1人分が 20なのか 2なのか、ぜんぜん ちがうよ。0を 書こう。']],
+['答えの たしかめ方','「わる数 × 答え ＋ あまり」が わられる数と 同じに なれば、正かいだよ。自分で たしかめられるね。',['tip','筆算が おわったら、たしかめの 計算を する くせを つけると、まちがいを 自分で 見つけられるよ。']],
+['4つの手じゅんの ふくしゅう','「立てる → かける → ひく → おろす」。声に出しながら、じゅん番に やってみよう。',['tip','こまったら「いまは 4つの どれかな？」と 考えよう。ひいたら、つぎは おろす。おろしたら、また 立てるよ。']],
+['3けたの わり算は 百の位から','けたが ふえても、やり方は 同じ。百の位、十の位、一の位の じゅんに、4つの手じゅんを くりかえすよ。',['noorosu3','十の位で やめてしまった まちがいだよ。一の位の数が まだ のこっているね。おろして、もう一度 わろう。']],
+['4つの手じゅんを 3回','百の位・十の位・一の位で、同じことを 3回 するよ。位を たてに きちんと そろえて 書こう。',['drop','百の位の のこりの 1を わすれた まちがいだよ。のこりの 1と おろした 3で、13に なるよ。']],
+['とちゅうに 0が 立つとき','おろした数が わる数より 小さかったら、0を立てて、つぎの数を おろすよ。',['zero','十の位の 0を わすれた まちがいだよ。答えの 102が 12に なってしまうね。']],
+['十の位の 0を わすれない','0を立てたら、かける・ひくは 書かなくて いいよ。すぐに つぎの数を おろそう。',['zero','十の位の 0を わすれた まちがいだよ。百の位の 1の となりに、0を 書いてから 6だよ。']],
+['おわりに 0が 立つとき','一の位まで おろして、わる数より 小さかったら 0を立てるよ。0も 答えの 大事な 1けただよ。',['zero','一の位の 0を わすれた まちがいだよ。答えの 130が 13に なってしまうね。']],
+['0の場所を 見分けよう','位ごとに 1つずつ 答えを 書くよ。わる数より 小さくて わけられない位には、0を 書こう。',['zero','一の位の 0を わすれた まちがいだよ。位の上が あいていないか、さいごに 見よう。']],
+['百の位に 立たないとき','百の位の数が わる数より 小さいときは、十の位まで あわせて 考えるよ。答えは 十の位から はじまるよ。',['shift','6を 百の位の 上に 書いてしまった まちがいだよ。「25の中に 4がいくつ」と 考えたから、5の上（十の位）に 書くよ。']],
+['はじめの 2けたで 考えよう','はじめに「どの位から 立つかな？」と 考えよう。それが わかると、答えが 何けたかも わかるよ。',['shift','はじめの数字の 場所が ずれた まちがいだよ。43の中に 5がいくつ、と 考えたから、3の上（十の位）だよ。']],
+['十の位から はじまって あまりも 出るとき','はじめの場所を きめてから、4つの手じゅん。さいごに、あまりと わる数を くらべよう。',['small','あまりが わる数と 同じか、それより 大きいね。まだ わけられるから、一の位に 立てる数を 1つ 大きくしよう。']],
+['一の位の 0と あまり','おろした数が わる数より 小さいときは、一の位に 0を立てて、のこりが そのまま あまりに なるよ。',['zero','一の位の 0を わすれた まちがいだよ。答えの 70が 7に なってしまうね。']],
+['文しょう題を 筆算で（2けた）','「同じ数ずつ 分ける」「何こずつ 入れる」は わり算。まず 式を 考えて、それから 筆算しよう。',['tip','筆算が おわったら、もう一度 問題を 読もう。「1人分」かな、「何人」かな。聞かれていることに 答えよう。']],
+['文しょう題を 筆算で（3けた）','数が 大きくなっても、考え方は 同じ。式を 考えて、どの位から 立つかを 見よう。',['tip','答えが 出たら、「わる数 × 答え ＋ あまり」で たしかめると あんしんだよ。']],
+];
+const HIS_W=[
+ (n,d,r)=>({q:`${n}まいの カードを、${d}人で 同じ数ずつ 分けます。1人分は 何まい${r?'で、何まい あまります':'です'}か。`,u:'まい',v:'まい'}),
+ (n,d,r)=>({q:`${n}cmの リボンを、${d}cmずつ 切ります。${d}cmの リボンは 何本 できて、何cm あまりますか。`.replace(r?/$^/:/ できて、何cm あまりますか/,' できますか'),u:'本',v:'cm'}),
+ (n,d,r)=>({q:`${n}この あめを、1ふくろに ${d}こずつ 入れます。何ふくろ できて、何こ あまりますか。`.replace(r?/$^/:/ できて、何こ あまりますか/,' できますか'),u:'ふくろ',v:'こ'}),
+ (n,d,r)=>({q:`${n}本の えんぴつを、${d}つの はこに 同じ数ずつ 入れます。1はこは 何本${r?'で、何本 あまります':'に なります'}か。`,u:'本',v:'本'}),
+];
+// 1手ずつの手じゅんを作る。t: shiki 式／pos はじめの位／tate 立てる／kake かける／hiku ひく／next おろす・おわり／chk たしかめ
+// w: 書く数 [行,列,数]、x: 消す数、ln: 線。行 0=答え 1=わられる数 2〜=計算。fq: わざと小さく立てる（まちがいの見本）
+function hisSteps(n,d,o={}){
+ const D=String(n).split('').map(Number),L=D.length,s=D[0]>=d?0:1,out=[];
+ if(o.word)out.push({t:'shiki',a:`${n} ÷ ${d}`,o:[`${n} ÷ ${d}`,`${n} × ${d}`,`${n} − ${d}`]});
+ out.push({t:'pos',a:s,c:s,cur:s?D[0]*10+D[1]:D[0]});
+ let col=s,row=1,cur=s?D[0]*10+D[1]:D[0],g=0;
+ for(;;){
+  let q=Math.floor(cur/d);if(o.fq&&col===L-1)q-=1;
+  const c0=row===1?(s&&col===1?0:col):(cur>9?col-1:col);
+  out.push({t:'tate',a:q,cur,c:col,c0,row,g,w:[[0,col,q]]});
+  let rem=cur;
+  if(q>0){const p=q*d,P=String(p).split('').map(Number);
+   out.push({t:'kake',a:p,q,cur,c:col,c0,row:row+1,g,w:P.map((x,i)=>[row+1,col-P.length+1+i,x]),ln:[row+1,c0,col]});
+   rem=cur-p;const R=String(rem).split('').map(Number);
+   out.push({t:'hiku',a:rem,cur,p,q,c:col,c0,row:row+2,g,w:R.map((x,i)=>[row+2,col-R.length+1+i,x])});row+=2}
+  if(col<L-1){const e=D[col+1];
+   out.push({t:'next',a:'down',dig:e,rem,q,c:col+1,row,g,w:[[row,col+1,e]],x:rem===0?[[row,col]]:[]});cur=rem*10+e;col++;g++}
+  else{if(L-1>s)out.push({t:'next',a:'end',rem,q,c:col,row,g});
+   if(o.chk)out.push({t:'chk',a:d*Math.floor(n/d),q:Math.floor(n/d),rem:n%d});
+   out.rows=row+1;out.s=s;out.L=L;out.D=D;out.n=n;out.d=d;return out}}}
+// k番（0〜23）の j番目の数の組。2つ目の戻り値は文章題
+const hisN=(k,j)=>HIS_N[k][1][j];
+const hisOpt=(k,j)=>({chk:HIS_N[k][0]==='M',word:HIS_N[k][0]==='N'||HIS_N[k][0]==='P'?HIS_W[(k+j)%4](...hisN(k,j),hisN(k,j)[0]%hisN(k,j)[1]):null});
+HIS.forEach((x,k)=>{for(let j=0;j<4;j++){const[n,d]=hisN(k,4+j),q=Math.floor(n/d),r=n%d,o=hisOpt(k,4+j),w=o.word;
+ add({id:`m.h.${pad2(k+1)}.${j+1}`,subj:'math',day:100+k,theme:'わり算の 筆算',type:'hissan',les:k,n,d,o,q:w?w.q:'筆算で 計算しよう',big:w?'':`${n} ÷ ${d}`,f:r?[{a:q,post:(w?w.u:'')+' あまり'},{a:r,post:w?w.v:''}]:[{a:q,post:w?w.u:''}],h:[],k:j})}});
+const isH=c=>c.type==='hissan';
+// きょう教える回をきめる。1日1回、学習した日だけすすむ。24回がおわったら、筆算の問題でいちばん苦手な形にもどる
+function mathLes(S){return Object.values(S.ses).filter(x=>x.subj==='math'&&x.les)}
+function lesToday(S,date){const L=mathLes(S).filter(x=>x.date===date);return(L.find(x=>x.les.done)||L[0]||{}).les||null}
+function nextLes(S,date){
+ const done=mathLes(S).filter(x=>x.les.done&&x.date<date).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>x.les),last=done[done.length-1];
+ const mk=(k,rep,rv)=>({k,rep,rv:!!rv,i:0,done:null,miss:0,hs:{},tr:null});
+ if(!last)return mk(0,0);
+ if(!last.rv&&last.miss>=H_AGAIN&&!last.rep)return mk(last.k,1);
+ const top=Math.max(...done.map(x=>x.k));
+ if(top+1<HIS.length)return mk(top+1,0);
+ const rec=new Set(done.slice(-5).map(x=>x.k)),w=k=>BY.math.filter(c=>isH(c)&&c.les===k).reduce((a,c)=>{const s=S.cs[c.id];return s?a+s.ng*2+s.lapses*2+s.hint+(s.last==='ng'?3:0):a},0);
+ const ks=HIS.map((_,k)=>k).filter(k=>!rec.has(k)).sort((a,b)=>w(b)-w(a)||done.filter(x=>x.k===a).length-done.filter(x=>x.k===b).length||a-b),k=ks[0];
+ return mk(k,1-done.filter(x=>x.k===k).length%2,true)}
+const lesPair=l=>[hisN(l.k,l.rep?2:0),hisN(l.k,l.rep?3:1)];
+// あたらしい筆算の問題：きょうの回と同じ形 → 前に教わった形ののこり
+function hisNew(S,les,cap){const top=Math.max(les.k,...mathLes(S).filter(x=>x.les.done).map(x=>x.les.k));
+ return BY.math.filter(c=>isH(c)&&!S.cs[c.id]?.reps&&c.les<=top).sort((a,b)=>(b.les===les.k)-(a.les===les.k)||b.les-a.les||a.k-b.k).slice(0,cap)}
+// 前の版ではじめた今日の回にも、教えるページと筆算の問題を足す
+function ensureLes(S,ses,date){
+ if(!ses||ses.subj!=='math'||ses.les||ses.date!==date||lesToday(S,date))return false;
+ ses.les=nextLes(S,date);
+ if(!ses.ended){const at=Math.min(ses.cur+(ses.r[ses.cur]&&(ses.r[ses.cur].res||ses.r[ses.cur].t0!=null)?1:0),ses.plan.length),have=new Set(ses.plan.map(p=>p.id)),add=hisNew(S,ses.les,H_PER_DAY).filter(c=>!have.has(c.id));
+  ses.plan.splice(at,0,...add.map(c=>({id:c.id,kind:'new'})));ses.r.splice(at,0,...add.map(()=>blankR()))}
+ return true}
+function lesDone(les,now){les.done=now;les.miss=les.tr?les.tr.wrong:0;les.hs=les.tr?les.tr.hs||{}:{};les.tr=null}
+// 算数の1日の並び：教えるページ（ses.les）→ 同じ形の筆算 → 復習（筆算は上限つきで間にはさむ）→ ほかのあたらしい問題
+const DIV_UNITS=new Set([3,4,11,12]);   // わり算の単元。3日目からは先に出す
+function mathPlan(S,date){
+ const sd=studyDayFor(S,'math',date),type=dayType(sd),st=id=>S.cs[id],les=lesToday(S,date)||nextLes(S,date);
+ const due=BY.math.filter(c=>st(c.id)?.reps&&st(c.id).due<=date).sort((a,b)=>st(a.id).due.localeCompare(st(b.id).due)||st(b.id).lapses-st(a.id).lapses||a.day-b.day||a.id.localeCompare(b.id));
+ const dH=due.filter(isH),dO=due.filter(c=>!isH(c)),full=dH.length-H_REV>=4,hr=H_REV+(full?1:0),rH=dH.slice(0,hr),rO=dO.slice(0,Math.round(REV_CAP.math*(type==='new'?1:type==='matome'?1.5:1.2)));   // 筆算の復習がたまったら、あたらしい筆算を1問へらして復習を1問ふやす
+ const base=type==='matome'?2:NEW_CAP.math,newCap=dO.length-rO.length>=5?Math.max(2,base-2):base;
+ const nH=hisNew(S,les,full?1:H_PER_DAY);
+ const nO=BY.math.filter(c=>!isH(c)&&!st(c.id)?.reps&&(c.day<=sd+lead(S,'math')||(sd>=3&&DIV_UNITS.has(c.day)))).sort((a,b)=>(sd>=3?DIV_UNITS.has(b.day)-DIV_UNITS.has(a.day):0)||NEW_ORDER(a,b)).slice(0,newCap);
+ const rev=[];for(let i=0,j=0;i<rO.length||j<rH.length;){if(i<rO.length)rev.push(rO[i++]);if(i<rO.length)rev.push(rO[i++]);if(j<rH.length)rev.push(rH[j++])}
+ let ex=[];
+ if(type!=='new'){const inRev=new Set(rev.map(c=>c.id)),lo=type==='matome'?sd-6:1;let hc=0;
+  ex=BY.math.filter(c=>{const s=st(c.id);return s?.reps&&!inRev.has(c.id)&&c.day>=lo&&(s.lapses>0||s.last!=='ok'||s.ng>0)}).sort((a,b)=>st(b.id).lapses-st(a.id).lapses||st(b.id).ng-st(a.id).ng||a.day-b.day).filter(c=>!isH(c)||(rH.length+hc<H_REV&&hc++<2)).slice(0,EXTRA_CAP)}
+ return{studyDay:sd,type,newCap,les,plan:[...nH.map(c=>({id:c.id,kind:'new'})),...rev.map(c=>({id:c.id,kind:'rev'})),...nO.map(c=>({id:c.id,kind:'new'})),...ex.map(c=>({id:c.id,kind:'extra'}))],overflow:due.length-rev.length}}
 // その日の問題の並びを作る
 function buildPlan(S,subj,date){
+ if(subj==='math')return mathPlan(S,date);
  const sd=studyDayFor(S,subj,date),type=dayType(sd),st=id=>S.cs[id];
  const due=BY[subj].filter(c=>st(c.id)?.reps&&st(c.id).due<=date).sort((a,b)=>st(a.id).due.localeCompare(st(b.id).due)||st(b.id).lapses-st(a.id).lapses||a.day-b.day||a.id.localeCompare(b.id));
  const cap=type==='new'?REV_CAP[subj]:Math.round(REV_CAP[subj]*1.5);
@@ -806,6 +972,7 @@ function startSession(S,subj,date,now){
  const k=sesKey(subj,date);if(S.ses[k])return S.ses[k];
  const b=buildPlan(S,subj,date);
  const ses={subj,date,studyDay:b.studyDay,type:b.type,plan:b.plan,r:b.plan.map(()=>blankR()),cur:0,started:now,ended:null,face:null,overflow:b.overflow};
+ if(b.les&&!lesToday(S,date))ses.les=b.les;
  S.ses[k]=ses;return ses}
 // ===== 「もっと学ぶ」：その日の分がおわったあとに、もう1回分（何回でも）。次の日からの新しい問題と苦手の復習を半分ずつ =====
 const moreKey=(subj,date,n)=>sesKey(subj,date)+'|m'+n;
@@ -818,7 +985,9 @@ function buildMore(S,subj,date){
  const seen=new Set();Object.values(S.ses).forEach(x=>{if(x.subj===subj&&x.date===date)x.plan.forEach((p,i)=>{if(x.r[i].res)seen.add(p.id)})});
  const NN=MORE_NEW[subj],tot=NN+MORE_WEAK[subj];
  // 先に進む：まだ出していない問題を、次の日の分から順に（漢字は1回に1字まで）
- let nw=BY[subj].filter(c=>!st(c.id)?.reps).sort(NEW_ORDER);
+ let nw=BY[subj].filter(c=>!st(c.id)?.reps&&!isH(c)).sort(NEW_ORDER);
+ // 算数は、先に進む3問のうち1問を、もう教わった形の筆算にする（ほかの問題が足りないときは筆算を多めに）
+ if(subj==='math'){const h=hisNew(S,lesToday(S,date)||nextLes(S,date),NN);nw=[...h.slice(0,1),...nw.slice(0,NN-1),...h.slice(1),...nw.slice(NN-1)]}
  {let kc=0;nw=nw.filter(c=>c.type!=='kanji'||kc++<KANJI_PER_DAY)}
  // 苦手の復習：①復習日が来ているのに出せなかった問題（ふつうの復習）②苦手（さいごが×・前に忘れた・ヒントを使った）③練習中で復習日が近い問題
  // 同じ日にもう出した問題は、あとにまわす
@@ -838,8 +1007,9 @@ function startMore(S,subj,date,now){
  const n=moreList(S,subj,date).length+1;
  const ses={subj,date,more:n,studyDay:b.studyDay,type:'more',plan:b.plan,r:b.plan.map(()=>blankR()),cur:0,started:now,ended:null,face:null,overflow:0};
  // 先に進んだ分だけ、次の日からのふだんの新しい問題も先へ（その日の新しい問題の数はかわらない）
- const mx=Math.max(0,...b.plan.filter(p=>p.kind==='new').map(p=>CARDS[p.id].day));
+ const mx=Math.max(0,...b.plan.filter(p=>p.kind==='new'&&!isH(CARDS[p.id])).map(p=>CARDS[p.id].day));
  if(!S.lead)S.lead={};S.lead[subj]=Math.max(lead(S,subj),mx-b.studyDay);
+ if(subj==='math'&&!lesToday(S,date))ses.les=nextLes(S,date);
  S.ses[moreKey(subj,date,n)]=ses;return ses}
 function blankR(){return{res:null,wrong:0,hints:0,tried:[],listens:0,said:0,mic:0,heard:[],t0:null,secs:null,cut:false,step:1}}
 // 1問の結果をきめる
@@ -849,7 +1019,7 @@ function decide(S,ses,i,res,now,extra){
  if(p.kind==='rev'||p.kind==='new')schedule(s,res,p.kind,ses.date);
  else if(p.kind==='extra'||p.kind==='test'){if(res==='ng')schedule(s,'ng','rev',ses.date);else{s.hist=(s.hist+HIST[res]).slice(-14)}}
  if(res==='ng'&&p.kind!=='again'&&!ses.plan.some((q,j)=>j>i&&q.id===p.id&&q.kind==='again')){ses.plan.push({id:p.id,kind:'again',f:p.f});ses.r.push(blankR())}
- S.log.push({date:ses.date,subj:ses.subj,card:p.id,kind:p.kind,res,hints:r.hints,wrong:r.wrong,secs:r.secs,said:r.said||0,heard:(r.heard||[]).slice(-1)[0]||null,stage_after:s.stage,due_after:s.due,sim:!!(extra&&extra.sim),at:now})}
+ S.log.push({date:ses.date,subj:ses.subj,card:p.id,kind:p.kind,res,hints:r.hints,wrong:r.wrong,secs:r.secs,said:r.said||0,heard:(r.heard||[]).slice(-1)[0]||null,stage_after:s.stage,due_after:s.due,sim:!!(extra&&extra.sim),at:now,...(r.hs?{hs:r.hs}:{})})}
 // 一時停止：ses.pa=止めた時刻、ses.pz=止めていた合計（ミリ秒）。止めていた時間は学習時間・20分の決まりに数えない
 const pausedMs=(ses,now)=>(ses.pz||0)+(ses.pa&&!ses.ended?Math.max(0,now-ses.pa):0);
 const elapsed=(ses,now)=>ses.started?Math.max(0,Math.floor(((ses.ended||now)-ses.started-pausedMs(ses,now))/1000)):0;
@@ -867,7 +1037,7 @@ function endSession(S,ses,now,face){resumeSes(ses,now);ses.ended=now;ses.face=fa
 // テスト用：自動で1回分やる
 function simulate(S,subj,date,acc,now,rand=Math.random){
  const ses=startSession(S,subj,date,now);if(ses.ended)return ses;
- let t=now;
+ let t=now;if(ses.les&&!ses.les.done){t+=200000;lesDone(ses.les,t);ses.les.miss=rand()<acc?0:H_AGAIN}
  for(let i=ses.cur;i<ses.plan.length;i++){
   if(ses.r[i].res||ses.r[i].cut)continue;
   const k=ses.plan[i].kind,x=rand();
@@ -890,13 +1060,13 @@ function exportRows(S){
  const ses=Object.values(SR);
  const rv=S.log.map(l=>({card_id:l.card,subject:SUBJ_DB[l.subj],study_date:l.date,kind:l.kind==='test'?'extra':l.kind,result:l.res,hints:l.hints,wrong:l.wrong,seconds:l.secs,said:l.said,heard:l.heard,stage_after:l.stage_after,due_after:l.due_after,simulated:l.sim,answered_at:new Date(l.at).toISOString()}));
  return{format:'ai-tutor-month-v1',exported_at:new Date().toISOString(),intervals_days:IV,card_states:cs,study_sessions:ses,card_reviews:rv}}
-return{MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,pausedMs,pauseSes,resumeSes,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
+return{HIS,HIS_N,H_PER_DAY,H_REV,H_AGAIN,hisSteps,hisN,hisOpt,lesPair,nextLes,lesToday,ensureLes,lesDone,MORE_NEW,MORE_WEAK,lead,moreList,curSes,canMore,buildMore,startMore,IV,DONE_STAGE,NEW_CAP,REV_CAP,SOFT,HARD,DAYS,dayType,TYPE_NAME,EN_DAYS,MATH_DAYS,JA_DAYS,CONTENT_DAYS,CARDS,BY,ymd,addDays,diffDays,blankState,status,STATUS_NAME,RES_NAME,HIST,schedule,fresh,sesKey,studyDayFor,buildPlan,startSession,decide,elapsed,pausedMs,pauseSes,resumeSes,advance,endSession,simulate,forecast,counts,exportRows,kanji,rng}
 })();
 /*ENGINE-END*/
 {
 const E=ENGINE;
 // 版の名前。直したら、ここと version.json の "v" を同じ値にして一緒に上げる（開いている端末が自動で新しい版になる）。
-const APP_VER='12/31-5';
+const APP_VER='1/2-1';
 const SUBJ={en:{name:'えいご',full:'英語'},math:{name:'さんすう',full:'算数'},ja:{name:'こくご',full:'国語'}};
 const ORDER=['en','math','ja'];
 const KIND={test:['かんじの 小テスト','again'],rev:['ふくしゅう','rev'],new:['あたらしい','new'],extra:['にがてチャレンジ','again'],again:['もう一回','again']};
@@ -923,7 +1093,7 @@ const ses=()=>E.curSes(S,subj,today());
 const grade=()=>S.grade||3;
 const PZ=()=>grade()<=2?{b:'いちじていし',t:'いちじていし ちゅう',r:'さいかい'}:{b:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止<rt>ていし</rt></ruby>',t:'<ruby>一時<rt>いちじ</rt></ruby><ruby>停止中<rt>ていしちゅう</rt></ruby>',r:'<ruby>再開<rt>さいかい</rt></ruby>'};
 const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
-const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc=''};
+const resetUi=()=>{ui.entry=[];ui.fi=0;ui.msg='';ui.msgc='';ui.he=''};
 // ---------- 読み上げ・聞き取り ----------
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
@@ -974,20 +1144,22 @@ function bars(){
  $('subj').innerHTML=ORDER.map(k=>`<button data-s="${k}" aria-pressed="${subj===k}">${SUBJ[k].name}<small>${E.studyDayFor(S,k,today())>E.DAYS?"おまけ":E.studyDayFor(S,k,today())+"日目"}・${sesState(k)}</small></button>`).join('');
  $('subj').hidden=view!=='kid';
  const s=ses();
- $('dots').innerHTML=view!=='kid'||!s||s.ended?'':s.plan.map((p,i)=>{const r=s.r[i];let c=r.cut?'cut':r.res||'';if(i===s.cur)c+=' cur';return`<span class="${c}" title="${KIND[p.kind][0]}">${i+1}</span>`}).join('');
+ $('dots').innerHTML=view!=='kid'||!s||s.ended?'':(s.les?`<span class="${s.les.done?'ok':'cur'}" title="わり算の きょうかしょ">本</span>`:'')+s.plan.map((p,i)=>{const r=s.r[i];let c=r.cut?'cut':r.res||'';if(i===s.cur&&!(s.les&&!s.les.done))c+=' cur';return`<span class="${c}" title="${KIND[p.kind][0]}">${i+1}</span>`}).join('');
 }
 function kid(){
  const m=$('kid'),s=ses();
  if(!s)return startScreen(m);
+ if(subj==='math'){if(!s.ended&&!s.les&&E.ensureLes(S,s,today())){save();bars()}const l=s.pa&&!s.ended?null:lesCur();if(l)return lesPage(m,l,s)}
  if(s.ended)return doneScreen(m,s);
- if(s.cur>=s.plan.length)return refl(m,s);
  if(s.pa)return pauseScreen(m,s);
+ if(s.cur>=s.plan.length)return refl(m,s);
  const p=s.plan[s.cur],r=s.r[s.cur],c=E.CARDS[p.id];
  if(r.t0==null){r.t0=now();save()}
  const kinds=s.plan.filter(x=>x.kind===p.kind),pos=s.plan.slice(0,s.cur+1).filter(x=>x.kind===p.kind).length;
  const head=`<div class="pzh"><div class="num">${esc(KIND[p.kind][0])}　${pos} / ${kinds.length}<span class="tag ${KIND[p.kind][1]}">${esc(c.theme)}</span></div><button class="ghost pzb" id="pause" aria-label="${grade()<=2?'いちじていし':'一時停止'}">⏸ ${PZ().b}</button></div>`;
  if(c.subj==='en')return enItem(m,s,p,r,c,head);
  if(c.subj==='ja')return jaItem(m,s,p,r,c,head);
+ if(c.type==='hissan')return hisItem(m,s,p,r,c,head);
  return mathItem(m,s,p,r,c,head)}
 function pauseScreen(m,s){
  m.innerHTML=`<div class="done pop"><h2>⏸ ${PZ().t}</h2>
@@ -995,12 +1167,13 @@ function pauseScreen(m,s){
  <button class="next rsb" id="resume" aria-label="${grade()<=2?'さいかい':'再開'}">▶ ${PZ().r}</button></div>`}
 function startScreen(m){
  const b=E.buildPlan(S,subj,today()),n=k=>b.plan.filter(p=>p.kind===k).length;
- const theme=b.type==='new'?(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
+ const nx1=subj==='math'?b.plan.find(p=>p.kind==='new'&&E.CARDS[p.id].type!=='hissan'):null,theme=b.type==='new'?subj==='math'?(nx1?E.CARDS[nx1.id].theme:''):(E.BY[subj].find(c=>!S.cs[c.id]?.reps&&c.day<=b.studyDay+E.lead(S,subj))?.theme||''):'';
  const last=Object.values(S.ses).filter(x=>x.subj===subj&&x.date<today()).sort((a,c)=>c.date.localeCompare(a.date))[0];
  const gap=last?E.diffDays(last.date,today()):0;
  m.innerHTML=`<div class="done pop"><h2>${esc(SUBJ[subj].name)}　${Math.min(b.studyDay,E.DAYS)}日目${b.studyDay>E.DAYS?'（おまけ）':''} / ${E.DAYS}日</h2>
  <p class="q">${esc(E.TYPE_NAME[b.type])}${theme?`：${esc(theme)}`:''}</p>
  <div class="plan"><div><span>ふくしゅう</span><strong>${n('rev')}</strong></div><div><span>あたらしい</span><strong>${n('new')}</strong></div>${n('test')?`<div><span>かんじテスト</span><strong>${n('test')}</strong></div>`:''}${n('extra')?`<div><span>にがてチャレンジ</span><strong>${n('extra')}</strong></div>`:''}</div>
+ ${b.les?`<p class="q" style="margin:0 0 12px">さいしょに「わり算の きょうかしょ」<br><strong>${esc(E.HIS[b.les.k][0])}</strong></p>`:''}
  ${gap>2?`<p class="lead">${gap}日ぶりだね。わすれていても大じょうぶ。ゆっくりやろう。</p>`:''}
  ${S.moreAsk&&S.moreAsk[subj]===today()?'<p class="lead">きょうの分のあとに、おうちの人からの ついかの問題が あるよ。</p>':''}
  ${b.plan.length?'':`<p class="q">きょうは復習する問題がありません。</p>`}<button class="next" id="start" style="max-width:420px">${b.plan.length?'はじめる':'きょうはこれでおわりにする'}</button></div>`}
@@ -1015,6 +1188,7 @@ function doneScreen(m,s){
  <p class="q">${ng?'できなかった問題は、あしたまた出てくるよ。':'よくがんばったね。'}${tomorrow?`あしたのふくしゅうは ${tomorrow}もん。`:''}</p>
  ${ni&&!asked?`<button class="next" data-s="${ni}" style="max-width:420px">つぎは ${esc(SUBJ[ni].name)}</button>`:''}
  <div>${more}</div>
+ ${s.subj==='math'?`<p><button class="${E.lesToday(S,today())?.done?'ghost':'next'}" id="lesGo" style="max-width:420px">${E.lesToday(S,today())?.done?'きょうの「わり算の きょうかしょ」を もう一度 見る':'「わり算の きょうかしょ」を 見る'}</button></p>`:''}
  ${ni&&asked?`<button class="ghost" data-s="${ni}" style="max-width:420px">つぎは ${esc(SUBJ[ni].name)}</button>`:''}
  <p><button class="ghost" id="toPar">おうちの人に見てもらう</button></p></div>`}
 const FACE=[['good','よくできた','M18 34q14 12 28 0'],['ok','まあまあ','M20 38h24'],['hard','むずかしかった','M18 42q14 -10 28 0']];
@@ -1220,6 +1394,176 @@ function kjPlay(){
  (function step(){if(KJ.tok!==tok||!$('kjBig'))return;if(i>=n){kjDraw(n);return}const a=kjDraw(i,true);const go=()=>{if(KJ.tok!==tok)return;i++;setTimeout(step,250)};if(a)a.onfinish=go;else setTimeout(go,650)})();
 }
 function ansText(c){if(c.type==='choice')return c.o[0];return c.f.map(f=>String(f.a)+(f.post||'')).join(' ')}
+// ---------- わり算の筆算（教えるページ と 1手ずつの問題） ----------
+const H_STEP={shiki:'式',pos:'どこから',tate:'立てる',kake:'かける',hiku:'ひく',down:'おろす',next:'おろす',end:'おわり',chk:'たしかめ'};
+const H_PL=L=>['百','十','一'].slice(3-L);
+const H_UN=L=>['100のたば','10のたば','ばら'].slice(3-L);
+const hGo=st=>st.a==='end'?'end':st.t;
+// 筆算の形。upto＝ここまでの手が書いてある。act＝いま書く手（わくを光らせる）。o.entry＝入力中の数
+function hisBoard(st,upto,o={}){
+ const{L,D,rows,d}=st,cell={},mk=new Set(),lines=[];
+ D.forEach((x,i)=>cell['1,'+i]=String(x));
+ for(let i=0;i<upto;i++){const s=st[i];(s.x||[]).forEach(([r,c])=>delete cell[r+','+c]);(s.w||[]).forEach(([r,c,t])=>{cell[r+','+c]=String(t);if(i===o.hot)mk.add(r+','+c)});if(s.ln)lines.push(s.ln)}
+ (o.extra||[]).forEach(([r,c,t])=>{if(t==='')delete cell[r+','+c];else{cell[r+','+c]=String(t);mk.add(r+','+c)}});
+ const a=o.act!=null?st[o.act]:null,box={};let tap=false;
+ if(a){if(a.t==='pos')tap=true;
+  else if(a.t==='tate')box['0,'+a.c]=o.entry||'';
+  else if(a.t==='kake'){const E=(o.entry||'').split(''),n=a.c-a.c0+1;for(let c=a.c0;c<=a.c;c++)box[a.row+','+c]=E[c-a.c0-(n-E.length)]||''}
+  else if(a.t==='hiku')box[a.row+','+a.c]=o.entry||''}
+ const see=new Set();if(o.see){const s=st[o.see];if(s&&s.cur!=null&&s.c0!=null){const r=s.row-(s.t==='kake'?1:s.t==='hiku'?2:0);for(let c=s.c0;c<=s.c;c++)see.add(r+','+c)}else if(s&&s.t==='pos')for(let c=0;c<=s.c;c++)see.add('1,'+c)}
+ const H=[`<span class="dv" style="grid-row:3;grid-column:1">${d}</span><svg class="par" style="grid-row:3;grid-column:2" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 2Q20 50 4 98" vector-effect="non-scaling-stroke"/><path d="M4 2H20" vector-effect="non-scaling-stroke"/></svg>`];
+ H_PL(L).forEach((t,i)=>H.push(`<span class="pl" style="grid-row:1;grid-column:${i+3}">${t}</span>`));
+ for(let r=0;r<(o.rows||rows);r++)for(let c=0;c<L;c++){const k=r+','+c,v=cell[k],cl=['c'];
+  if(r===1)cl.push('hn');if(mk.has(k))cl.push('hot');if(see.has(k))cl.push('see');
+  if(lines.some(([lr,a0,b0])=>lr===r&&c>=a0&&c<=b0))cl.push('ln');
+  const at=`style="grid-row:${r+2};grid-column:${c+3}"`;
+  if(tap&&r===0)H.push(`<button class="c tapc" ${at} data-hp="${c}" aria-label="${H_PL(L)[c]}の位の上">？</button>`);
+  else if(k in box)H.push(`<span class="${cl.join(' ')} act" ${at}>${esc(box[k])}</span>`);
+  else if(v!=null||cl.length>1)H.push(`<span class="${cl.join(' ')}" ${at}>${v==null?'':esc(v)}</span>`)}
+ return`<div class="hs${o.mini?' mini':''}" style="grid-template-columns:var(--hc) calc(var(--hc)*.42) repeat(${L},var(--hc));grid-template-rows:calc(var(--hc)*.5) repeat(${o.rows||rows},var(--hc))" role="group" aria-label="${st.n} ÷ ${d} の筆算">${H.join('')}</div>`}
+const hChips=t=>`<div class="hs-ch" aria-hidden="true">${[['tate','立てる'],['kake','かける'],['hiku','ひく'],['next','おろす']].map(([k,n],i)=>`<span class="${t===k?'on':''}">${i+1} ${n}</span>`).join('<i>→</i>')}</div>`;
+const hAns=(q,r,w)=>`${q}${w?w.u:''}${r?` あまり ${r}${w?w.v:''}`:''}`;
+// 分けているところの絵（たば・ばらが少ないときだけ）
+function hPic(st,i){const s=st[i];if(!s||!['tate','kake','hiku'].includes(s.t)||s.cur>30||s.cur<1)return'';
+ const q=Math.floor(s.cur/st.d),rm=s.cur-q*st.d,u=H_UN(st.L)[s.c],cl=u==='ばら'?'b1':u==='10のたば'?'b10':'b100',t=n=>`<i class="${cl}"></i>`.repeat(n);
+ return`<div class="hs-pic"><div class="cap">${u} ${s.cur}こを、${st.d}人で 分けると…</div><div class="gr">${Array.from({length:st.d},()=>`<span>${q?t(q):'<small>0</small>'}</span>`).join('')}${rm?`<span class="rest"><small>のこり</small>${t(rm)}</span>`:''}</div></div>`}
+// 教えるページの説明（1手ずつ）
+function hSay(st,i){const s=st[i],{d,L,D}=st,P=H_PL(L);
+ if(s.t==='shiki')return`同じ数ずつ 分けるから、わり算だよ。式は <b>${esc(s.a)}</b>。わられる数は ${st.n}、わる数は ${d} だね。`;
+ if(s.t==='pos')return s.a===0?`まず、いちばん左の <b>${D[0]}</b> を 見るよ。${D[0]}の中に ${d}は あるね。だから、答えは <b>${P[0]}の位の 上</b>から はじまるよ。`
+  :`まず、いちばん左の <b>${D[0]}</b> を 見るよ。${D[0]}は ${d}より 小さいから、ここには 立たないね。となりの ${D[1]}も いっしょに <b>${s.cur}</b>で 考えよう。答えは <b>${P[1]}の位の 上</b>から はじまるよ。`;
+ if(s.t==='tate'){const{a:q,cur}=s;
+  if(!q)return`<b>${cur}</b>の中に ${d}は ないね。こういうときは、${P[s.c]}の位に <b>0</b>を 立てるよ。わすれずに 書こう。`;
+  if(q*d===cur)return`<b>${cur}</b>の中に ${d}は いくつ？ ${d} × ${q} ＝ ${q*d} で ちょうど！ だから、${P[s.c]}の位に <b>${q}</b>を 立てるよ。`;
+  return`<b>${cur}</b>の中に ${d}は いくつ？ ${d} × ${q} ＝ ${q*d}${q<9?`、${d} × ${q+1} ＝ ${(q+1)*d}。${(q+1)*d}は ${cur}より 大きいから`:'。だから'}、${P[s.c]}の位に <b>${q}</b>を 立てるよ。`}
+ if(s.t==='kake')return`立てた ${s.q}と、わる数の ${d}を かけるよ。${d} × ${s.q} ＝ <b>${s.a}</b>。${s.cur}の 下に、位を そろえて 書こう。`;
+ if(s.t==='hiku')return`上から下を ひくよ。${s.cur} − ${s.p} ＝ <b>${s.a}</b>。`+(s.a?`のこりの ${s.a}は、わる数の ${d}より 小さいから だいじょうぶ。`:`のこりは 0、ぴったりだね。`);
+ if(s.t==='next'&&s.a==='down')return(s.q===0?'0を かけて ひく計算は、書かなくて いいよ。':'')+`${P[s.c]}の位の <b>${s.dig}</b>を、まっすぐ 下に おろすよ。`+(s.rem?`のこりの ${s.rem}と ならんで <b>${s.rem*10+s.dig}</b>に なったね。`:`のこりが 0だから、0は 書かずに <b>${s.dig}</b>だけに するよ。`);
+ if(s.t==='next')return`もう おろす数は ないね。これで おわり！${s.rem?`さいごの のこりの ${s.rem}が <b>あまり</b>だよ。`:''}`;
+ return`たしかめよう。${d} × ${s.q} ＝ ${s.a}。${s.rem?`あまりの ${s.rem}を たすと ${s.a} ＋ ${s.rem} ＝ <b>${st.n}</b>。`:''}わられる数の ${st.n}と 同じだから、正かい！`}
+// 問題のときの問いかけ。full＝式まで見せる（はじめて・やってみよう）、ふくしゅうでは見せない
+function hAsk(st,i,full){const s=st[i],{d,L,D}=st,P=H_PL(L);
+ if(s.t==='shiki')return'どんな式に なるかな？';
+ if(s.t==='pos')return'答えの さいしょの数字は、どの位の 上に 書くかな？ 「？」を おしてね。';
+ if(s.t==='tate')return full?`${s.cur}の中に ${d}は いくつ？ ${P[s.c]}の位に 立てよう。`:`${P[s.c]}の位に 立てる数は？`;
+ if(s.t==='kake')return full?`${d} × ${s.q} は いくつ？`:'かけた数は いくつ？';
+ if(s.t==='hiku')return full?`${s.cur} − ${s.p} は いくつ？`:'ひいた のこりは いくつ？';
+ if(s.t==='next')return'つぎは どうする？';
+ return`たしかめよう。わる数 × 答え、${d} × ${s.q} は いくつ？`}
+function hHint(st,i){const s=st[i],{d,L,D}=st,P=H_PL(L);
+ if(s.t==='shiki')return'「同じ数ずつ 分ける」「〜ずつ 入れる（切る）」は、わり算だよ。ぜんぶの数が わられる数に なるよ。';
+ if(s.t==='pos')return`いちばん左の ${D[0]}と、わる数の ${d}を くらべよう。${D[0]}の ほうが 小さかったら、となりの数も いっしょに 考えるよ。`;
+ if(s.t==='tate')return`${d}のだん：${[1,2,3,4,5,6,7,8,9].map(x=>x*d).join('、')}<br>${s.cur}を こえない、いちばん大きい 答えを さがそう。${s.cur<d?`1つも なければ、0だよ。`:''}`;
+ if(s.t==='kake')return`立てた数は ${s.q}、わる数は ${d}。${d}のだんの九九で ${s.q}ばんめだよ。`;
+ if(s.t==='hiku')return`上の ${s.cur}から、下の ${s.p}を ひこう。`;
+ if(s.t==='next')return`わられる数 ${st.n}の中に、まだ 下に おろしていない数は あるかな？`;
+ return`${s.q}を ${Math.floor(s.q/10)*10}と ${s.q%10}に 分けて、それぞれに ${d}を かけて たそう。`}
+function hWrong(st,i,v){const s=st[i],{d,L,D}=st,P=H_PL(L);
+ if(s.t==='shiki')return'もう一度 問題を 読もう。同じ数ずつ 分けるから…？';
+ if(s.t==='pos')return Number(v)<s.a?`${D[0]}は ${d}より 小さいから、${P[0]}の位には 立たないよ。`:s.a===0?`${D[0]}の中に ${d}は あるよ。もっと 左から はじめられるね。`:`${s.cur}の中に ${d}は あるよ。もっと 左から はじめられるね。`;
+ if(s.t==='tate'){const x=Number(v)*d;return x>s.cur?`${d} × ${v} ＝ ${x}。${s.cur}より 大きくて ひけないよ。もっと 小さい数だね。`:`${d} × ${v} ＝ ${x} だと、${s.cur-x}も のこるよ。まだ ${d}が 入るから、もっと 大きい数だね。`}
+ if(s.t==='kake')return`かけ算を もう一度。${d}のだんを となえてみよう。`;
+ if(s.t==='hiku')return'ひき算を もう一度。位を そろえて ひこう。';
+ if(s.t==='next')return s.a==='down'?`まだ おわりじゃないよ。${P[s.c]}の位の ${s.dig}が のこっているね。`:'もう おろす数は ないよ。一の位まで おわったね。';
+ return'かけ算を もう一度 やってみよう。'}
+const hNum=s=>s.t==='tate'||s.t==='kake'||s.t==='hiku'||s.t==='chk';
+const hMax=s=>s.t==='chk'?3:s.t==='kake'?s.c-s.c0+1:1;
+// 手を動かす所。R＝{si:いまの手, sm:この手のまちがい, hs:{手ごとのまちがい}, wrong, hints, hi:ヒントを出した手}
+function hisWork(st,R,full){
+ const i=Math.min(R.si||0,st.length-1),s=st[i],ent=ui.he||'';
+ const fig=`<div class="hs-wrap">${hisBoard(st,i,{act:i,entry:ent,see:full?i:0})}</div>`;
+ const P=[`<div class="hs-ask">${hChips(s.t==='next'?'':s.t)}<p class="q">${s.t==='chk'||s.t==='next'?'':`<b class="stp">${H_STEP[s.t]}</b>`}${hAsk(st,i,full)}</p><div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div></div>`];
+ if(s.t==='shiki')P.push(`<div class="opts">${shuffle(s.o,st.n*7+st.d).map(t=>`<div class="opt"><button class="o" data-hv="${esc(t)}">${esc(t)}</button></div>`).join('')}</div>`);
+ else if(s.t==='next')P.push(`<div class="hs-two"><button class="o" data-hv="down">⬇ つぎの数を おろす</button><button class="o" data-hv="end">■ これで おわり</button></div>`);
+ else if(hNum(s)){if(s.t==='chk')P.push(`<div class="fields"><span class="t">${st.d} × ${s.q} ＝</span><span class="fbox" style="display:inline-grid;place-items:center">${ent||'□'}</span></div>`);
+  P.push(`<div class="pad hpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-hk="${n}">${n}</button>`).join('')}<button class="sm" data-hk="c">けす</button><button data-hk="0">0</button><button class="go hgo" id="hgo">きめる</button></div>`)}
+ P.push(R.hi===i?`<div class="card" style="margin-top:14px"><b>ヒント</b><p>${hHint(st,i)}</p></div>`:`<div class="acts one"><button class="hint" id="hhint">ヒント</button></div>`);
+ return[fig,P.join('')]}
+// 1手の答えあわせ。おわったら true
+function hisTry(st,R,v){const i=R.si||0,s=st[i];if(!s)return true;
+ const ok=hNum(s)||s.t==='pos'?Number(v)===s.a:v===s.a;ui.he='';
+ if(ok){R.si=i+1;R.sm=0;ui.msg=s.t==='next'||s.t==='shiki'?'そうだね！':'いいね！';ui.msgc='good';return R.si>=st.length}
+ R.wrong=(R.wrong||0)+1;R.sm=(R.sm||0)+1;(R.hs||(R.hs={}))[s.t]=(R.hs[s.t]||0)+1;
+ if(R.sm>=3){R.rv=1;R.si=i+1;R.sm=0;ui.msg=`ここは「${s.t==='next'?(s.a==='down'?'おろす':'おわり'):s.t==='pos'?H_PL(st.L)[s.a]+'の位の 上':s.a}」だよ。つづきを やってみよう。`;ui.msgc='bad';return R.si>=st.length}
+ ui.msg=hWrong(st,i,v);ui.msgc='bad';return false}
+const hisSt=c=>c.st||(Object.defineProperty(c,'st',{value:E.hisSteps(c.n,c.d,c.o),enumerable:false}),c.st);
+function hisItem(m,s,p,r,c,head){
+ const st=hisSt(c),w=c.o.word,Q=c.q&&w?`<p class="q">${esc(c.q)}</p>`:`<p class="q" style="margin-bottom:0">${esc(c.q)}</p><p class="big hs-big">${esc(c.big)}</p>`;
+ if(r.res){const[t,cl]=feedback(r);ui.msg=ui.msg||t;ui.msgc=ui.msgc||cl;
+  m.innerHTML=`<div class="grid"><section>${head}${Q}<div class="hs-wrap">${hisBoard(st,st.length)}</div></section><section><div class="card ans"><b>こたえ</b><p>${w?`${c.n} ÷ ${c.d} ＝ ${hAns(Math.floor(c.n/c.d),c.n%c.d)}<br>`:''}<strong style="font-size:1.4em">${hAns(Math.floor(c.n/c.d),c.n%c.d,w)}</strong>${c.o.chk?`<br>たしかめ：${c.d} × ${Math.floor(c.n/c.d)} ＋ ${c.n%c.d} ＝ ${c.n}`:''}</p></div><div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div><button class="next" id="next">つぎへ</button></section></div>`;return}
+ const[fig,pan]=hisWork(st,r,p.kind==='new'||p.kind==='again');
+ m.innerHTML=`<div class="grid hsg"><section>${head}${Q}${fig}</section><section>${pan}${r.wrong||r.hints?`<div class="prow"><button class="ghost" id="skip">わからない（こたえを見る）</button></div>`:''}</section></div>`}
+// ----- 教えるページ -----
+const lesMain=()=>{const s=ses();return subj==='math'&&s&&!s.ended&&s.les&&!s.les.done?s.les:null};
+// ui.les：'day'＝その日の分がおわったあとに見る今日の回（記録の中のものを毎回読む）、{…}＝もう一度見る用の写し
+const lesCur=()=>subj!=='math'||view!=='kid'?null:lesMain()||(ui.les==='day'?E.lesToday(S,today()):ui.les)||null;
+function lesSt(l){const[a,b]=E.lesPair(l),j=l.rep?2:0;return[E.hisSteps(a[0],a[1],E.hisOpt(l.k,j)),E.hisSteps(b[0],b[1],E.hisOpt(l.k,j+1)),E.hisOpt(l.k,j),E.hisOpt(l.k,j+1)]}
+function hTrap(st,l){const[,,[k,txt]]=E.HIS[l.k],{n,d,s,L}=st,q=Math.floor(n/d),r=n%d,fin=st.findIndex(x=>x.t==='chk'),N=fin<0?st.length:fin;
+ if(k==='tip')return`<div class="card"><b>コツ</b><p>${esc(txt)}</p></div><div class="hs-cmp"><figure><div class="hs-wrap">${hisBoard(st,N,{mini:1})}</div><figcaption>○ ${hAns(q,r)}</figcaption></figure></div>`;
+ let W='',cap='';const Qd=String(q);
+ if(k==='shift'){W=hisBoard(st,N,{mini:1,extra:[...Array(L).keys()].map(c=>[0,c,'']).concat(Qd.split('').map((x,i)=>[0,s-1+i,x]))});cap='書く場所が ちがう'}
+ else if(k==='noamari'){W=hisBoard(st,N,{mini:1});cap=`答え ${q}`}
+ else if(k==='small'){const f=E.hisSteps(n,d,{fq:1});W=hisBoard(f,f.length,{mini:1,rows:st.rows});cap=`あまり ${r+d}？`}
+ else if(k==='noorosu'||k==='noorosu3'){const i=st.reduce((a,x,j)=>x.t==='next'&&x.a==='down'?j:a,0);W=hisBoard(st,i,{mini:1});cap=`答え ${Qd.slice(0,-1)}？`}
+ else if(k==='drop'){const i=st.findIndex(x=>x.t==='next'&&x.a==='down'),x=st[i];W=hisBoard(st,i+1,{mini:1,extra:[[x.row,x.c-1,'']],hot:i});cap=`${x.dig}だけで わる？`}
+ else if(k==='zero'){const z=Qd.replace(/0/g,'');W=hisBoard(st,N,{mini:1,rows:2,extra:[...Array(L).keys()].map(c=>[0,c,'']).concat(z.split('').map((x,i)=>[0,s+i,x]))});cap=`答え ${hAns(z,r)}？`}
+ return`<div class="card ans"><b>こんな まちがいに 気をつけよう</b><p>${esc(txt)}</p></div><div class="hs-cmp"><figure class="ng"><div class="hs-wrap">${W}</div><figcaption>× ${cap}</figcaption></figure><figure><div class="hs-wrap">${hisBoard(st,N,{mini:1,rows:k==='zero'?2:undefined})}</div><figcaption>○ ${hAns(q,r)}</figcaption></figure></div>`}
+function lesPage(m,l,s){
+ const[A,B,oa,ob]=lesSt(l),[t,pt]=E.HIS[l.k],N=A.length,i=l.i,act=!!(s&&!s.ended);
+ // 手だけに見せたい説明：例2のとき、つまずきの文は例1の数なので例1の筆算で見せる
+ const ex=`${A.n} ÷ ${A.d}`,nm=l.rv?'もう一度 やってみよう':`だい${l.k+1}回${l.rep?'（もう一度）':''}`;
+ const head=`<div class="pzh"><div class="num">わり算の きょうかしょ　${nm}<span class="tag new">${esc(t)}</span></div>${act?`<button class="ghost pzb" id="pause" aria-label="${grade()<=2?'いちじていし':'一時停止'}">⏸ ${PZ().b}</button>`:`<button class="ghost" id="lesX">とじる</button>`}</div>`;
+ const bar=`<div class="hs-bar" role="img" aria-label="${i+1} / ${N+3}"><i style="width:${Math.round(100*(i+1)/(N+3))}%"></i></div>`;
+ const nav=(nx,dis)=>`<div class="hs-nav"><button class="ghost" id="lesP"${i?'':' disabled'}>◀ もどる</button><button class="next" id="lesN"${dis?' disabled':''}>${nx}</button></div>`;
+ if(i===0){m.innerHTML=`${head}${bar}<div class="grid hsg"><section><h2 class="hs-t">${esc(t)}</h2>${l.rep&&!l.rv?'<p class="lead">きのうと 同じ形を、ちがう数で もう一度 見てみよう。</p>':l.rv?'<p class="lead">まえに まちがえやすかった形を、もう一度 見てみよう。</p>':''}<div class="card"><b>きょうの ポイント</b><p>${esc(pt)}</p></div>${hChips('')}</section><section><p class="q">${oa.word?esc(oa.word.q):'この計算で、やり方を 見ていくよ。'}</p>${oa.word?'':`<p class="big hs-big">${ex}</p><div class="hs-wrap">${hisBoard(A,0,{rows:2})}</div>`}${nav('やり方を 見る ▶')}</section></div>`;return}
+ if(i<=N){const k=i-1,x=A[k];
+  m.innerHTML=`${head}${bar}<div class="grid hsg"><section>${oa.word?`<p class="q hs-wq">${esc(oa.word.q)}</p>`:''}<div class="hs-wrap">${hisBoard(A,i,{hot:k,see:k})}</div></section><section>${hChips(x.t)}<div class="hs-say"><b class="stp">${H_STEP[x.t==='next'?(x.a==='down'?'down':'end'):x.t]}</b><p>${hSay(A,k)}</p>${k===N-1?`<p class="hs-fin">答え　${hAns(Math.floor(A.n/A.d),A.n%A.d,oa.word)}</p>`:''}${hPic(A,k)}</div>${nav('つぎへ ▶')}</section></div>`;return}
+ if(i===N+1){const T=l.rep?E.hisSteps(...E.lesPair({...l,rep:0})[0],{}):A;m.innerHTML=`${head}${bar}<div class="hs-trap">${hTrap(T,l)}${nav('いっしょに やってみる ▶')}</div>`;return}
+ const R=l.tr||(l.tr={si:0,sm:0,wrong:0,hints:0,hs:{},hi:null}),fin=R.si>=B.length;
+ const q=ob.word?`<p class="q hs-wq">${esc(ob.word.q)}</p>`:`<p class="big hs-big">${B.n} ÷ ${B.d}</p>`;
+ if(fin){m.innerHTML=`${head}${bar}<div class="grid hsg"><section>${q}<div class="hs-wrap">${hisBoard(B,B.length)}</div></section><section><p class="hs-fin">答え　${hAns(Math.floor(B.n/B.d),B.n%B.d,ob.word)}</p><div class="msg good" role="status">${R.wrong?'さいごまで できたね！':'ぜんぶ 1回で できた！ すごい！'}</div><button class="next" id="lesE">${act?'きょうの 問題に すすむ ▶':'おわる'}</button><div class="prow"><button class="ghost" id="lesR">はじめから もう一度 見る</button></div></section></div>`;return}
+ const[fig,pan]=hisWork(B,R,true);
+ m.innerHTML=`${head}${bar}<div class="grid hsg"><section><p class="num">いっしょに やってみよう</p>${q}${fig}</section><section>${pan}<div class="prow"><button class="ghost" id="lesP">◀ やり方に もどる</button></div></section></div>`}
+// 操作。この部分のボタンなら true
+function hisClick(b){
+ const l=lesCur(),s=ses();
+ const keep=()=>{if(!l.re)save()};
+ if(b.id==='lesGo'){const t=today(),L=E.lesToday(S,t);ui.he='';ui.msg='';ui.msgc='';
+  if(L&&L.done)ui.les={...L,i:0,done:null,tr:null,re:1};else if(s&&s.ended){E.ensureLes(S,s,t);ui.les='day';save()}
+  render();scrollTo(0,0);return true}
+ if(l){const A=lesSt(l),N=A[0].length;
+  if(b.id==='lesN'){l.i=Math.min(l.i+1,N+2);ui.he='';ui.msg='';ui.msgc='';keep();render();return true}
+  if(b.id==='lesP'){l.i=Math.max(0,l.i-1);ui.he='';ui.msg='';ui.msgc='';keep();render();return true}
+  if(b.id==='lesR'){l.i=0;if(!l.m0)l.m0=l.tr;l.tr=null;ui.msg='';ui.msgc='';keep();render();return true}
+  if(b.id==='lesX'){ui.les=null;ui.he='';ui.msg='';ui.msgc='';render();return true}
+  if(b.id==='lesE'){if(!l.re){if(l.m0)l.tr=l.m0;delete l.m0;E.lesDone(l,now())}ui.les=null;ui.he='';ui.msg='';ui.msgc='';save();render();scrollTo(0,0);return true}}
+ const dk=b.dataset,isV=dk.hk!=null||dk.hp!=null||dk.hv!=null||b.id==='hgo'||b.id==='hhint';if(!isV)return false;
+ let st,R,card=null;
+ if(l){st=lesSt(l)[1];R=l.tr}else{if(!s||s.ended||!s.plan[s.cur])return true;card=E.CARDS[s.plan[s.cur].id];if(card.type!=='hissan')return true;st=hisSt(card);R=s.r[s.cur];if(R.res)return true}
+ if(!R)return true;const x=st[R.si||0];if(!x)return true;
+ if(dk.hk!=null){const mx=hMax(x);let v=ui.he||'';v=dk.hk==='c'?'':mx===1?dk.hk:v.length<mx?(v==='0'?'':v)+dk.hk:v;ui.he=v;ui.msg='';ui.msgc='';render();return true}
+ if(b.id==='hhint'){R.hi=R.si||0;R.hints=(R.hints||0)+1;save();render();return true}
+ let v;if(b.id==='hgo'){if(!ui.he){ui.msg='数字を 入れてから「きめる」を おしてね';ui.msgc='bad';render();return true}v=ui.he}else v=dk.hp!=null?dk.hp:dk.hv;
+ const end=hisTry(st,R,v);
+ if(card&&end){ui.msg='';ui.msgc='';judge(R.rv?'ng':R.wrong||R.hints?'hint':'ok')}
+ save();render();return true}
+// おうちの人画面：筆算の進み具合とつまずき
+const H_FORM={A:'九九1回（あまりなし）',B:'九九1回（あまりあり）',C:'立てる数の見当',D:'2桁÷1桁（十の位の残りなし）',E:'2桁÷1桁（十の位に残りあり）',F:'2桁÷1桁（あまりあり）',G:'2桁÷1桁（一の位に0）',M:'確かめ算',R:'2桁÷1桁のまとめ',H:'3桁÷1桁（答えが3桁）',I:'3桁÷1桁（途中に0）',J:'3桁÷1桁（終わりに0）',Q:'3桁÷1桁（0の位置）',K:'3桁÷1桁（答えが2桁）',L:'3桁÷1桁（答えが2桁・あまりあり）',Z:'3桁÷1桁（一の位に0・あまりあり）',N:'文章題（2桁）',P:'文章題（3桁）'};
+const H_SN={shiki:'式を選ぶ',pos:'最初の位の場所',tate:'立てる',kake:'かける',hiku:'ひく',next:'おろす・終わりの判断',chk:'確かめ算'};
+function hisBox(d){
+ const all=Object.values(S.ses).filter(x=>x.les).sort((a,b)=>a.date.localeCompare(b.date)),dn=all.filter(x=>x.les.done),L=E.lesToday(S,d),nx=L||E.nextLes(S,d),hs={};
+ const since=E.addDays(d,-13);
+ S.log.filter(x=>x.hs&&x.date>=since&&x.date<=d).forEach(x=>{for(const k in x.hs)hs[k]=(hs[k]||0)+x.hs[k]});
+ dn.filter(x=>x.date>=since&&x.date<=d).forEach(x=>{for(const k in x.les.hs||{})hs[k]=(hs[k]||0)+x.les.hs[k]});
+ const rank=Object.entries(hs).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rank.map(x=>x[1]));
+ const top=new Set(dn.map(x=>x.les.k)).size,cards=E.BY.math.filter(c=>c.type==='hissan'),seen=cards.filter(c=>S.cs[c.id]?.reps);
+ const F={};seen.forEach(c=>{const t=E.HIS_N[c.les][0],s=S.cs[c.id];(F[t]||(F[t]=[0,0,0]))[0]+=s.ok;F[t][1]+=s.hint;F[t][2]+=s.ng});
+ return`<div class="box"><h3 style="margin-top:0">割り算の筆算</h3>
+ <p class="lead" style="margin-top:0">算数の最初に、筆算のやり方を1手ずつ教えるページを1日1回出します（全${E.HIS.length}回、教科書のように易しい形から順番）。見終わったら同じ形の問題を1問一緒に解き、続けて筆算の問題に進みます。</p>
+ <div class="stats"><div class="stat"><span>教えるページ</span><strong>${top} / ${E.HIS.length}回</strong></div><div class="stat"><span>解いた筆算の問題</span><strong>${seen.length} / ${cards.length}問</strong></div></div>
+ <p style="margin:0 0 8px"><b>${L?'今日':'次'}の回：</b>第${nx.k+1}回「${esc(plain(E.HIS[nx.k][0]))}」${L?(L.done?'（終了）':'（途中）'):''}<br><span style="color:var(--sub);font-size:14px">${H_FORM[E.HIS_N[nx.k][0]]}${nx.rep&&!nx.rv?'・同じ形をもう一度':nx.rv?'・苦手な形の復習':''}</span></p>
+ ${rank.length?`<b style="font-size:14px;color:var(--sub)">直近14日間に間違えた手順（回数）</b><div class="hs-st">${rank.map(([k,n])=>`<div><span>${H_SN[k]||k}</span><i style="width:${Math.round(100*n/mx)}%"></i><b>${n}</b></div>`).join('')}</div>`:dn.length?'<p class="lead">直近14日間に、筆算の手順の間違いはありません。</p>':''}
+ ${Object.keys(F).length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">形ごとの結果（復習も含む）</b><table class="stack"><thead><tr><th>筆算の形</th><th>正解</th><th>ヒントで正解</th><th>不正解</th></tr></thead><tbody>${Object.entries(F).map(([t,x])=>`<tr><td>${H_FORM[t]}</td><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 // ---------- こたえあわせ ----------
 function judge(res){const s=ses();E.decide(S,s,s.cur,res,now());save()}
 function mathAnswer(){
@@ -1254,6 +1598,7 @@ function parent(){
   <div class="prow"><span>20分ルール：</span><button class="ghost" id="ff">時間を5分進める</button><span>（進めた合計 ${Math.round(S.msOff/60000)}分）</span></div>
   <p class="lead" style="margin:0">自動学習では、問題ごとの結果を乱数で決めて記録します（記録に「自動」と表示）。戻した日付より先の記録はそのまま残ります。</p></div>`}
  <div class="box"><h3 style="margin-top:0">お子さんの学年</h3><div class="prow"><select id="grade" aria-label="お子さんの学年">${[1,2,3,4,5,6].map(g=>`<option value="${g}"${grade()===g?' selected':''}>${g}年生</option>`).join('')}</select><span>1・2年生にすると、子ども画面の「一時停止」「再開」のボタンを平仮名で表示します。問題は今のところ3年生向けのままです。</span></div></div>
+ ${hisBox(d)}
  ${moreBox(d)}
  ${ORDER.map(k=>summary(k,d)).join('')}
  <h3 class="sec">学習カレンダー</h3>${calendar()}
@@ -1266,8 +1611,10 @@ function parent(){
  <li>初めての問題を<b>ヒントなしで正解</b> → 3日後に復習。<b>ヒントで正解</b> → 1日後。<b>不正解</b> → その回の最後に再出題し、さらに1日後。</li>
  <li>復習でヒントなしで正解するたびに、間隔を 1日 → 3日 → 7日 → 14日 → 30日 と延ばします。ヒントで正解なら同じ間隔のまま、不正解なら1日後に戻します。</li>
  <li>7日後の復習までヒントなしで正解すると「習得済み」。直近が不正解の問題は「苦手」です。</li>
- <li>1日の新出問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つ・国語${E.NEW_CAP.ja}つまで（国語は文章の問題5つ・語彙2語・漢字1字。漢字は途中から始めても1日1字ずつ）、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}・国語${E.REV_CAP.ja}まで（多い時は古い順・間違いが多い順）。入りきらない復習は翌日に回します。</li>
+ <li>1日の新出問題は英語${E.NEW_CAP.en}つ・算数${E.NEW_CAP.math}つと割り算の筆算${E.H_PER_DAY}つ・国語${E.NEW_CAP.ja}つまで（国語は文章の問題5つ・語彙2語・漢字1字。漢字は途中から始めても1日1字ずつ）、復習は英語${E.REV_CAP.en}・算数${E.REV_CAP.math}と割り算の筆算${E.H_REV}・国語${E.REV_CAP.ja}まで（多い時は古い順・間違いが多い順）。入りきらない復習は翌日に回します。</li>
  <li>7・14・21・28日目は「まとめの日」（その週の苦手に再挑戦。新出問題は前日までに出し切れなかったものを3問まで）。国語では、その週に初めて出た漢字の小テストも行います（字を隠し、読みと例文の空欄を見てお手本なしで書く）。小テストで書けなかった字は1日後の復習に戻し、書けた字は今の復習予定のままにします。29・30日目は「総復習」で、未出題の問題があれば全て出します。</li><li>復習が上限を5問以上超えた日は、新出問題を2問減らして、溜まった復習を優先します。</li>
+ <li>算数では毎日、最初に割り算の筆算を教えるページを1回分出します（まとめの日・総復習の日も同じ）。全${E.HIS.length}回で、九九1回の筆算から、2桁÷1桁、3桁÷1桁、文章題まで易しい順に進みます。その日の「やってみよう」で${E.H_AGAIN}回以上間違えた時は、翌日に同じ形を別の数でもう一度教えます（1回まで）。${E.HIS.length}回が終わった後は、筆算の問題の結果で一番苦手な形に戻ります。割り算の他の単元（九九を1回使う割り算・文章題・余り）は、3日目以降は先に出します。</li>
+ <li>筆算の問題は「最初の位の場所・立てる・かける・ひく・おろす」を1手ずつ答えます。一度も間違えなければ「正解」、途中で間違えるかヒントを使ったら「ヒントで正解」、同じ手で3回間違えるか「こたえを見る」を押すと「不正解」です。</li>
  <li>漢字は3年生の学年別漢字配当表の順に1日1字。初めての字は、薄いお手本を2回なぞってから、お手本なしで1回書きます。結果はお手本なしの枠で決めます（一度も外れずに書けたら「正解」、外れがあれば「ヒントで正解」、同じ画で2回続けて外れたら「不正解」）。復習では字を隠し、読みと例文（字の所が空欄）を見て書きます。復習で同じ画を3回外すか「こたえを見る」を押すと「不正解」です。書き順・書く向き・お手本からの外れは1画ずつ自動で確かめますが、とめ・はね・はらいや字の整い具合は確かめません。</li>
  <li>「もっと学ぶ」：その日の分が終わった後、お子さんが「もっと学びたい」を押すか、保護者がこの画面で「もっと問題を出す」を選ぶと、追加で1回分を出します（何回でも可）。半分は翌日以降の新出問題（漢字は1回1字まで）、半分は苦手な問題の復習です。復習は、復習日が来ているのに出し切れなかった問題、直近が不正解・ヒントで正解・以前に忘れた問題、練習中で復習日が近い問題の順に選び、その日にもう出した問題は後回しにします。苦手が少ない時は新出を、新出がもう無い時は復習を多めにします。追加で出した新出問題は通常と同じ間隔で復習に入り、翌日からの新出もその分先に進みます（1日の新出の数は変わりません）。苦手の再挑戦で正解しても復習予定は変えず、不正解なら1日後に戻します。</li>
  <li>17分を超えたら新出問題を止めて再出題に進み、20分で終了します。子ども画面の「一時停止」で止めている間は、時間に数えません。出せなかった新出問題は翌日に出します。</li>
@@ -1297,7 +1644,7 @@ function summary(k,d){
  <div class="fc">${fc.map((x,i)=>`<div><b>${x.count}</b><i style="height:${Math.round(80*x.count/mx)}%"></i>${i===0?'今日':esc(x.date.slice(5).replace('-','/'))}</div>`).join('')}</div>
  ${weak.length?`<b style="font-size:14px;color:var(--sub);display:block;margin-top:12px">苦手になりやすい問題</b><table class="stack"><thead><tr><th>問題</th><th>履歴</th><th>次の復習</th></tr></thead><tbody>${weak.map(x=>`<tr><td>${fx(label(x))}</td><td class="hist">${esc(S.cs[x.id].hist)}</td><td>${esc(dueText(S.cs[x.id],d))}</td></tr>`).join('')}</tbody></table>`:''}
  </div>`}
-const label=c=>{if(c.type==='kanji')return`【漢字】${c.c}`;if(c.type==='vocab')return`【語彙】${c.w}`;if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;const raw=String(c.q).replace(/《[^》]*》/g,'');return c.big?c.big:q.length>34?q.slice(0,34)+'…':raw};
+const label=c=>{if(c.type==='hissan')return`【筆算】${c.n} ÷ ${c.d}${c.o.word?'（文章題）':''}`;if(c.type==='kanji')return`【漢字】${c.c}`;if(c.type==='vocab')return`【語彙】${c.w}`;if(c.subj==='en')return`${c.en}（${c.ja}）`;const q=plain(c.q);if(c.subj==='ja')return`【${c.kind}】${q.length>40?q.slice(0,40)+'…':q}`;const raw=String(c.q).replace(/《[^》]*》/g,'');return c.big?c.big:q.length>34?q.slice(0,34)+'…':raw};
 const dueText=(st,d)=>{if(!st||!st.reps)return'－';const n=E.diffDays(d,st.due);return`${fmtD(st.due)}${n<0?`（${-n}日遅れ）`:n===0?'（今日）':`（${n}日後）`}`};
 function calendar(){
  const dates=[...new Set(Object.values(S.ses).map(x=>x.date))].sort().reverse();
@@ -1305,13 +1652,13 @@ function calendar(){
  const moreTxt=(k,dt)=>{const L=E.moreList(S,k,dt);if(!L.length)return'';const n=t=>L.reduce((a,x)=>a+x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length,0),rs=L.reduce((a,x)=>a.concat(x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again')),[]);
   return`<br>追加 ${L.length}回：新出${n('new')}・復習${n('rev')+n('extra')}・正解 ${rs.filter(r=>r.res!=='ng').length}/${rs.length}${L.some(x=>!x.ended)?'（途中）':''}`};
  const cell=(k,dt)=>{const x=S.ses[E.sesKey(k,dt)];if(!x)return'－';const rs=x.r.filter((r,i)=>r.res&&x.plan[i].kind!=='again');const ok=rs.filter(r=>r.res!=='ng').length;const n=t=>x.plan.filter((p,i)=>p.kind===t&&x.r[i].res).length;
-  return`${x.studyDay}日目 ${x.ended?'':x.pa?'（一時停止中）':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('test')?`・漢字テスト${n('test')}`:''}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}${x.pz>=1000?`（一時停止 ${mmss(Math.round(x.pz/1000))} を除く）`:''}`:''}${moreTxt(k,dt)}`};
+  return`${x.studyDay}日目 ${x.ended?'':x.pa?'（一時停止中）':'（途中）'}${x.sim?'（自動）':''}<br>復習${n('rev')}・新出${n('new')}${n('test')?`・漢字テスト${n('test')}`:''}${n('extra')?`・苦手再挑戦${n('extra')}`:''}<br>${x.les?`筆算の教えるページ：第${x.les.k+1}回${x.les.done?'':'（途中）'}<br>`:''}正解 ${ok}/${rs.length}${x.r.some(r=>r.cut)?`・時間切れ ${x.r.filter(r=>r.cut).length}`:''}${x.ended&&!x.sim?`・${mmss(E.elapsed(x,0))}${x.pz>=1000?`（一時停止 ${mmss(Math.round(x.pz/1000))} を除く）`:''}`:''}${moreTxt(k,dt)}`};
  return`<div class="scroll"><table class="stack"><thead><tr><th>日付</th>${ORDER.map(k=>`<th>${SUBJ[k].full}</th>`).join('')}</tr></thead><tbody>${dates.map(dt=>`<tr><td>${esc(fmtD(dt))}</td>${ORDER.map(k=>`<td>${cell(k,dt)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 const mmss=s=>`${Math.floor(s/60)}分${String(s%60).padStart(2,'0')}秒`;
 function cardTable(k,stf,d){
  const list=E.BY[k].filter(c=>{const st=S.cs[c.id];if(stf==='all')return true;if(stf==='due')return st?.reps&&st.due<=d;return E.status(st)===stf});
  if(!list.length)return'<p class="lead">該当する問題はありません。</p>';
- return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>学習日</th><th>状態</th><th>次の復習</th><th>履歴（○正解 △ヒントで正解 ×不正解）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${fx(label(c))}</td><td>${c.day}日目</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間隔${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+ return`<div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>学習日</th><th>状態</th><th>次の復習</th><th>履歴（○正解 △ヒントで正解 ×不正解）</th></tr></thead><tbody>${list.map(c=>{const st=S.cs[c.id],s=E.status(st);return`<tr><td>${fx(label(c))}</td><td>${c.type==='hissan'?`筆算 第${c.les+1}回`:`${c.day}日目`}</td><td class="st ${s}">${E.STATUS_NAME[s]}${st?.reps?`<br><small style="font-weight:500;color:var(--sub)">間隔${E.IV[st.stage]}日</small>`:''}</td><td>${esc(dueText(st,d))}</td><td class="hist">${esc(st?.hist||'')}</td></tr>`}).join('')}</tbody></table></div>`}
 // ---------- おうちの人の暗証番号（学習の記録とは別に、この端末に保存） ----------
 const PKEY='ai-tutor-month-pin';
 const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}};
@@ -1385,7 +1732,8 @@ document.addEventListener('click',e=>{
  if(b.id==='tKid'){view='kid';return render()}
  if(b.id==='tPar'||b.id==='toPar'){if(view!=='par')openLock();return}
  if(b.id==='pinChg')return openLock('set1','chg');
- if(b.dataset.s){subj=b.dataset.s;view='kid';resetUi();ui.face=null;return render()}
+ if(b.dataset.s){subj=b.dataset.s;view='kid';resetUi();ui.face=null;ui.les=null;return render()}
+ if(view==='kid'&&subj==='math'&&hisClick(b))return;
  if(b.id==='start'){E.startSession(S,subj,today(),now());resetUi();save();return render()}
  if(b.id==='more'){if(E.startMore(S,subj,today(),now())&&S.moreAsk)delete S.moreAsk[subj];resetUi();ui.face=null;save();return render()}
  if(b.dataset.ask){const k=b.dataset.ask,d=today(),main=S.ses[E.sesKey(k,d)];if(!S.moreAsk)S.moreAsk={};S.moreAsk[k]=d;ui.moreMsg=main&&main.ended?`${SUBJ[k].full}の追加の問題を用意しました。お子さんの画面で${SUBJ[k].full}を開くと始められます。`:`今日の${SUBJ[k].full}が終わった後に、続けて追加の問題が出せるようにしました。`;save();return render()}
@@ -1600,7 +1948,7 @@ setInterval(()=>{if(view==='par'&&document.visibilityState==='visible')sbCheck()
 // ---------- 新しい版の自動チェック（GitHub Pages）----------
 // 開いたとき・画面にもどったとき・15分ごとに version.json を見る。版がちがえば、とちゅうでなければ自動で読み直す。
 const UPD={want:null};
-function updSafe(){if(lk.mode||(SB&&SB.busy))return false;if(view==='kid'){const s=ses();return!s||!!s.ended}
+function updSafe(){if(lk.mode||(SB&&SB.busy))return false;if(view==='kid'){if(ui.les)return false;const s=ses();return!s||!!s.ended}
  const a=document.activeElement;return!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))}
 function updBar(){const b=$('upd');if(!b)return;if(!UPD.want){b.hidden=true;b.innerHTML='';return}
  b.innerHTML=`<span>${view==='kid'&&!updSafe()?'新しい版があります。いまの回がおわってから「新しくする」をおしてね。':'新しい版があります。'}</span><button id="updGo">新しくする</button>`;b.hidden=false}
