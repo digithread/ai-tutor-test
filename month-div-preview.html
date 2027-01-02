@@ -237,7 +237,7 @@ footer a{color:inherit}
 .hs .par{width:100%;height:100%;display:block;overflow:visible}
 .hs .par path{fill:none;stroke:var(--ink);stroke-width:3px}
 .hs .c{position:relative;min-height:0;padding:0;border-radius:6px}
-.hs .top{border-top:3px solid var(--ink);border-radius:0}
+.hs .hn{border-top:3px solid var(--ink);border-radius:0}
 .hs .ln{border-bottom:3px solid var(--ink);border-radius:0}
 .hs .see{background:color-mix(in srgb,var(--tape) 38%,transparent)}
 .hs .hot{color:var(--red)}
@@ -844,7 +844,7 @@ const H_REV=4;            // 1日の筆算の復習の上限（まとめの日�
 const H_AGAIN=3;          // 「やってみよう」でこの回数以上まちがえたら、つぎの日にもう一度同じ形を教える（1回まで）
 const HIS_N=[["A",[[56,7],[32,4],[24,4],[30,5],[63,9],[64,8],[12,3],[20,4]]],["B",[[45,7],[38,5],[44,6],[65,7],[22,9],[21,4],[28,5],[65,9]]],["C",[[52,6],[61,8],[52,9],[67,8],[41,7],[51,8],[80,9],[34,6]]],["D",[[69,3],[84,4],[48,2],[36,3],[84,2],[39,3],[28,2],[93,3]]],["E",[[72,3],[56,4],[32,2],[58,2],[81,3],[85,5],[38,2],[90,6]]],["E",[[75,5],[96,4],[70,2],[65,5],[54,2],[51,3],[60,5],[92,4]]],["F",[[76,3],[95,4],[74,3],[81,5],[59,4],[96,7],[77,4],[94,5]]],["F",[[83,3],[77,6],[91,2],[67,5],[71,2],[53,3],[87,7],[78,5]]],["G",[[62,3],[81,4],[82,8],[95,9],[60,3],[80,8],[96,9],[64,6]]],["G",[[80,4],[92,3],[42,4],[51,5],[97,9],[60,6],[92,9],[85,8]]],["M",[[73,3],[58,4],[77,2],[76,5],[31,2],[78,4],[86,3],[95,2]]],["R",[[87,5],[61,2],[41,4],[68,5],[84,3],[61,5],[90,9],[61,4]]],["H",[[548,4],[735,3],[663,5],[507,2],[974,4],[819,6],[344,3],[485,2]]],["H",[[739,3],[587,2],[707,5],[826,2],[674,5],[525,2],[936,3],[926,5]]],["I",[[612,6],[824,4],[739,7],[506,5],[824,8],[803,2],[926,3],[607,2]]],["I",[[743,7],[419,2],[413,4],[648,6],[907,3],[417,2],[420,4],[809,8]]],["J",[[650,5],[960,4],[921,4],[841,3],[915,7],[782,6],[481,3],[940,2]]],["Q",[[843,6],[921,3],[902,5],[605,3],[601,5],[617,6],[571,3],[878,8]]],["K",[[256,4],[378,6],[332,4],[352,8],[190,5],[513,9],[300,4],[846,9]]],["K",[[435,5],[196,7],[504,9],[138,3],[504,8],[336,7],[294,3],[301,7]]],["L",[[365,7],[259,4],[120,7],[350,8],[332,7],[317,4],[286,6],[356,8]]],["Z",[[423,6],[562,7],[725,9],[303,5],[242,4],[633,7],[724,8],[404,5]]],["N",[[74,4],[85,3],[57,4],[84,7],[75,6],[75,3],[93,8],[96,6]]],["P",[[258,6],[173,5],[138,4],[385,5],[285,6],[345,5],[558,7],[510,6]]]];
 const HIS=[
-['ひっ算の 形を おぼえよう','わり算の筆算は「立てる → かける → ひく」の じゅん番で すすむよ。まず、数を書く場所を おぼえよう。',['shift','答えの 8を、5の上に 書いてしまう まちがいだよ。「56の中に 7がいくつ」と 考えたから、8は 56のおわりの 6の上（一の位）に 書くよ。']],
+['筆算の 形を おぼえよう','わり算の筆算は「立てる → かける → ひく」の じゅん番で すすむよ。まず、数を書く場所を おぼえよう。',['shift','答えの 8を、5の上に 書いてしまう まちがいだよ。「56の中に 7がいくつ」と 考えたから、8は 56のおわりの 6の上（一の位）に 書くよ。']],
 ['あまりが 出る 筆算','ひいて のこった数が「あまり」だよ。あまりは、わる数より かならず 小さくなるよ。',['noamari','あまりを 書きわすれる まちがいだよ。ひいて のこった 3も、答えに 書こう。']],
 ['立てる数の 見つけ方','わる数のだんの九九で、わられる数を こえない いちばん大きい数を 立てるよ。',['small','立てる数が 小さすぎる まちがいだよ。のこりが わる数と 同じか、それより 大きかったら、もう1つ 大きい数を 立てられるよ。']],
 ['十の位から じゅんばんに わろう','答えが 2けたに なるときは、十の位から わるよ。十の位が おわったら、一の位の数を「おろす」よ。',['noorosu','一の位の 9を おろしわすれた まちがいだよ。まだ わっていない数が ないか、かならず 見よう。']],
@@ -900,7 +900,7 @@ function hisSteps(n,d,o={}){
 const hisN=(k,j)=>HIS_N[k][1][j];
 const hisOpt=(k,j)=>({chk:HIS_N[k][0]==='M',word:HIS_N[k][0]==='N'||HIS_N[k][0]==='P'?HIS_W[(k+j)%4](...hisN(k,j),hisN(k,j)[0]%hisN(k,j)[1]):null});
 HIS.forEach((x,k)=>{for(let j=0;j<4;j++){const[n,d]=hisN(k,4+j),q=Math.floor(n/d),r=n%d,o=hisOpt(k,4+j),w=o.word;
- add({id:`m.h.${pad2(k+1)}.${j+1}`,subj:'math',day:100+k,theme:'わり算の ひっ算',type:'hissan',les:k,n,d,o,q:w?w.q:'ひっ算で 計算しよう',big:w?'':`${n} ÷ ${d}`,f:r?[{a:q,post:(w?w.u:'')+' あまり'},{a:r,post:w?w.v:''}]:[{a:q,post:w?w.u:''}],h:[],k:j})}});
+ add({id:`m.h.${pad2(k+1)}.${j+1}`,subj:'math',day:100+k,theme:'わり算の 筆算',type:'hissan',les:k,n,d,o,q:w?w.q:'筆算で 計算しよう',big:w?'':`${n} ÷ ${d}`,f:r?[{a:q,post:(w?w.u:'')+' あまり'},{a:r,post:w?w.v:''}]:[{a:q,post:w?w.u:''}],h:[],k:j})}});
 const isH=c=>c.type==='hissan';
 // きょう教える回をきめる。1日1回、学習した日だけすすむ。24回がおわったら、筆算の問題でいちばん苦手な形にもどる
 function mathLes(S){return Object.values(S.ses).filter(x=>x.subj==='math'&&x.les)}
@@ -1410,7 +1410,7 @@ function hisBoard(st,upto,o={}){
  const H=[`<span class="dv" style="grid-row:3;grid-column:1">${d}</span><svg class="par" style="grid-row:3;grid-column:2" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 2Q20 50 4 98" vector-effect="non-scaling-stroke"/><path d="M4 2H20" vector-effect="non-scaling-stroke"/></svg>`];
  H_PL(L).forEach((t,i)=>H.push(`<span class="pl" style="grid-row:1;grid-column:${i+3}">${t}</span>`));
  for(let r=0;r<(o.rows||rows);r++)for(let c=0;c<L;c++){const k=r+','+c,v=cell[k],cl=['c'];
-  if(r===1)cl.push('top');if(mk.has(k))cl.push('hot');if(see.has(k))cl.push('see');
+  if(r===1)cl.push('hn');if(mk.has(k))cl.push('hot');if(see.has(k))cl.push('see');
   if(lines.some(([lr,a0,b0])=>lr===r&&c>=a0&&c<=b0))cl.push('ln');
   const at=`style="grid-row:${r+2};grid-column:${c+3}"`;
   if(tap&&r===0)H.push(`<button class="c tapc" ${at} data-hp="${c}" aria-label="${H_PL(L)[c]}の位の上">？</button>`);
@@ -1440,7 +1440,7 @@ function hSay(st,i){const s=st[i],{d,L,D}=st,P=H_PL(L);
 // 問題のときの問いかけ。full＝式まで見せる（はじめて・やってみよう）、ふくしゅうでは見せない
 function hAsk(st,i,full){const s=st[i],{d,L,D}=st,P=H_PL(L);
  if(s.t==='shiki')return'どんな式に なるかな？';
- if(s.t==='pos')return'答えの さいしょの数字は、どの位の 上に 書くかな？ 上の「？」を おしてね。';
+ if(s.t==='pos')return'答えの さいしょの数字は、どの位の 上に 書くかな？ 「？」を おしてね。';
  if(s.t==='tate')return full?`${s.cur}の中に ${d}は いくつ？ ${P[s.c]}の位に 立てよう。`:`${P[s.c]}の位に 立てる数は？`;
  if(s.t==='kake')return full?`${d} × ${s.q} は いくつ？`:'かけた数は いくつ？';
  if(s.t==='hiku')return full?`${s.cur} − ${s.p} は いくつ？`:'ひいた のこりは いくつ？';
@@ -1469,12 +1469,11 @@ function hisWork(st,R,full){
  const i=Math.min(R.si||0,st.length-1),s=st[i],ent=ui.he||'';
  const fig=`<div class="hs-wrap">${hisBoard(st,i,{act:i,entry:ent,see:full?i:0})}</div>`;
  const P=[`<div class="hs-ask">${hChips(s.t)}<p class="q">${s.t==='chk'?'':`<b class="stp">${H_STEP[s.t==='next'?'down':s.t]==='おろす'?'つぎ':H_STEP[s.t]}</b>`}${hAsk(st,i,full)}</p><div class="msg ${ui.msgc}" role="status">${esc(ui.msg)}</div></div>`];
- if(R.hi===i)P.push(`<div class="card"><b>ヒント</b><p>${hHint(st,i)}</p></div>`);
  if(s.t==='shiki')P.push(`<div class="opts">${shuffle(s.o,st.n*7+st.d).map(t=>`<div class="opt"><button class="o" data-hv="${esc(t)}">${esc(t)}</button></div>`).join('')}</div>`);
  else if(s.t==='next')P.push(`<div class="hs-two"><button class="o" data-hv="down">⬇ つぎの数を おろす</button><button class="o" data-hv="end">■ これで おわり</button></div>`);
  else if(hNum(s)){if(s.t==='chk')P.push(`<div class="fields"><span class="t">${st.d} × ${s.q} ＝</span><span class="fbox" style="display:inline-grid;place-items:center">${ent||'□'}</span></div>`);
   P.push(`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-hk="${n}">${n}</button>`).join('')}<button class="sm" data-hk="c">けす</button><button data-hk="0">0</button><button class="go hgo" id="hgo">きめる</button></div>`)}
- P.push(`<div class="acts one"><button class="hint" id="hhint"${R.hi===i?' disabled':''}>ヒント</button></div>`);
+ P.push(R.hi===i?`<div class="card" style="margin-top:14px"><b>ヒント</b><p>${hHint(st,i)}</p></div>`:`<div class="acts one"><button class="hint" id="hhint">ヒント</button></div>`);
  return[fig,P.join('')]}
 // 1手の答えあわせ。おわったら true
 function hisTry(st,R,v){const i=R.si||0,s=st[i];if(!s)return true;
